@@ -66,10 +66,10 @@ export const education: EducationEntry[] = [
     summary:
       "Developed a strong computer-science and artificial-intelligence foundation while building production-oriented software, culminating in the Virtual Clinic / Dr. Robot graduation project.",
     highlights: [
-      "Cumulative A-grade with Honors",
+      "A+ with Honors",
       "Graduation project: Virtual Clinic / Dr. Robot — A+",
     ],
-    grade: "Cumulative A-grade with Honors",
+    grade: "A+ with Honors",
     link: null,
     featured: true,
     sortOrder: 2,
@@ -78,4 +78,4 @@ export const education: EducationEntry[] = [
 
 /** Compact public wording for dense UI (hero, cards). */
 export const EDUCATION_COMPACT_UNIVERSITY_RESULT =
-  "A-grade with Honors · Capstone graded A+";
+  "A+ with Honors · Capstone graded A+";

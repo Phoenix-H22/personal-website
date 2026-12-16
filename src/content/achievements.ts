@@ -56,14 +56,14 @@ export const achievements: Achievement[] = [
     organization: "University of Sadat City",
     date: "2025-08",
     summary:
-      "Graduation project graded A+. Separate from the cumulative university result (A-grade with Honors).",
+      "Graduation project graded A+. Separate from the overall university result (A+ with Honors).",
     proof: null,
     logo: null,
     featured: true,
   },
   {
     id: "university-cumulative-honors",
-    title: "Cumulative A-grade with Honors",
+    title: "A+ with Honors",
     organization: "University of Sadat City",
     date: "2025-08",
     summary:

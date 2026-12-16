@@ -80,7 +80,7 @@ export function EducationCredential() {
       <div className={styles.body}>
         <p className={styles.degree}>B.Sc. Computer &amp; AI</p>
         <p className={styles.proofs}>
-          <span className={styles.honors}>A-grade with Honors</span>
+          <span className={styles.honors}>A+ with Honors</span>
           <span className={styles.sep} aria-hidden="true">
             ·
           </span>
@@ -88,8 +88,8 @@ export function EducationCredential() {
         </p>
       </div>
       <span className={styles.srOnly}>
-        Bachelor of Computers and Artificial Intelligence, cumulative
-        A-grade with Honors, capstone graded A+.
+        Bachelor of Computers and Artificial Intelligence,
+        A+ with Honors, capstone graded A+.
       </span>
     </div>
   );

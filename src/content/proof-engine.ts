@@ -136,7 +136,7 @@ export const proofEngineHero: ProofEngineHeroContent = {
           institution: "University of Sadat City",
           period: "2021–2025",
           qualification: "Bachelor of Computers and Artificial Intelligence",
-          highlight: "A-grade with Honors · Capstone graded A+",
+          highlight: "A+ with Honors · Capstone graded A+",
           mark: {
             src: portfolioAssets.education.universityOfSadatCity,
             alt: "University of Sadat City — Faculty of Computers and Artificial Intelligence",

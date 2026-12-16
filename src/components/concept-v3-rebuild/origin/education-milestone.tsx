@@ -71,12 +71,11 @@ export function EducationMilestone({ entry, variant }: EducationMilestoneProps) 
       {entry.highlights.length > 0 ? (
         <ul className={styles.milestoneHighlights}>
           {entry.highlights.slice(0, 3).map((highlight) => {
+            const isHonors = highlight.toLowerCase().includes("honors");
             const isCapstone =
-              highlight.includes("A+") ||
-              highlight.toLowerCase().includes("graduation project");
-            const isHonors =
-              highlight.toLowerCase().includes("honors") ||
-              highlight.toLowerCase().includes("a-grade");
+              !isHonors &&
+              (highlight.includes("A+") ||
+                highlight.toLowerCase().includes("graduation project"));
             return (
               <li
                 key={highlight}
