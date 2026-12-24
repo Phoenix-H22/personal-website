@@ -858,7 +858,7 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
   ),
   "smart-analyst:0x01": () => (
     <Drawing
-      note="YOU READ WHILE IT WRITES"
+      note="FIRST TOKEN UNDER 2 S"
       noteAt={[120, 108]}
       routes={[
         { path: "M 44 64 H 196", seconds: 2.4 },
@@ -867,13 +867,13 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
     >
       <Arrow from={[76, 64]} to={[88, 64]} />
       <Arrow from={[152, 64]} to={[164, 64]} tone="ok" dashed />
-      <Box at={[COL[0], 50]} label="QUESTION" />
-      <Box at={[COL[1], 50]} label="MODEL" tone="accent" />
-      <Box at={[COL[2], 50]} label="ANSWER" tone="ok" />
+      <Box at={[COL[0], 50]} label="PROMPT" />
+      <Box at={[COL[1], 50]} label="LLM" tone="accent" />
+      <Box at={[COL[2], 50]} label="TOKENS" tone="ok" />
     </Drawing>
   ),
   "smart-analyst:0x02": () => (
-    <Drawing note="ONE SESSION, ONE STORE" routes={[{ path: "M 44 60 H 120 L 196 38", seconds: 3 }]}>
+    <Drawing note="CONTEXT FROM ONE TENANT" routes={[{ path: "M 44 60 H 120 L 196 38", seconds: 3 }]}>
       <Arrow from={[76, 60]} to={[88, 60]} />
       <Arrow from={[152, 54]} to={[164, 42]} tone="ok" />
       <Arrow from={[152, 66]} to={[164, 78]} tone="stop" dashed />
@@ -885,7 +885,7 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
   ),
   "smart-analyst:0x03": () => (
     <Drawing
-      note="LESS TEXT, LOWER COST"
+      note="FEWER TOKENS IN"
       noteAt={[158, 104]}
       routes={[{ path: "M 44 63 H 196", seconds: 3 }]}
     >
@@ -896,8 +896,8 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
       <Box at={[COL[0], 20]} h={22} label="CUSTOMERS" />
       <Box at={[COL[0], 52]} h={22} label="ORDERS" tone="ok" />
       <Box at={[COL[0], 84]} h={22} label="PRODUCTS" />
-      <Box at={[COL[1], 49]} label="CHOOSE" tone="accent" />
-      <Box at={[COL[2], 49]} label="MODEL" tone="info" />
+      <Box at={[COL[1], 49]} label="SELECT" tone="accent" />
+      <Box at={[COL[2], 49]} label="PROMPT" tone="info" />
     </Drawing>
   ),
   "wasfaty-smart-vending:0x01": () => (

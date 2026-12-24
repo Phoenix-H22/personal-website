@@ -255,25 +255,25 @@ const PICTURES = {
   },
   "smart-analyst": {
     title: "Smart Analyst",
-    line: "How a merchant's question becomes an answer",
-    tech: "Laravel, OpenAI, Gemini, Server-Sent Events",
-    credit: "Built at Mohssilh, with the front-end team",
+    line: "From an Arabic question to a grounded, streamed answer",
+    tech: "OpenAI, Gemini, prompt engineering, context engineering, Server-Sent Events, Laravel",
+    credit: "Built at Mohssilh, with the front-end team on the chat",
     lanes: [
       ["Merchant", [
         [1, "Opens the chat", "From inside the Mohssilh dashboard."],
         [3, "Asks in Arabic", "Typed, or picked from suggested topics."],
       ]],
-      ["Session", [
-        [2, "Session created", "Tied to one user and one store."],
-        [4, "Limit checked", "Each store has its own limit."],
+      ["Tenant isolation", [
+        [2, "Scoped session", "A token tied to one user and one store."],
+        [4, "Rate limit", "Each store has its own limit."],
       ]],
-      ["Store data", [
-        [5, "Data chosen", "Only the figures the question needs."],
-        [null, "What it can use", "Orders, products, customers and key figures."],
+      ["Context engineering", [
+        [5, "Context selected", "Only the KPIs, orders, products or customers the question needs."],
+        [6, "Prompt assembled", "Instructions, the selected store data and the question."],
       ]],
-      ["Answer", [
-        [6, "Model writes", "OpenAI or Gemini."],
-        [7, "Sent as written", "Text and cards arrive as soon as they are ready."],
+      ["Inference", [
+        [7, "LLM", "The prompt runs on OpenAI or Gemini."],
+        [8, "Token streaming", "Text chunks and typed JSON cards, sent over SSE."],
       ]],
     ],
   },

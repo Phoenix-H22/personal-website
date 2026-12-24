@@ -597,27 +597,27 @@ const ORBIT_DOSSIERS: Record<CanonicalProjectSlug, DossierContent> = {
     madeFor: "Merchants who use Mohssilh",
     team: "Worked with the front-end team",
     problem:
-      "A store's numbers are spread over reports for sales, orders, products and customers. Finding out why a month was weak means opening several of them and comparing. Many merchants would rather ask the question in Arabic and get an answer.",
+      "Finding out why a month was weak means opening several reports and comparing them. An LLM can answer that question in Arabic, but on its own it knows nothing about the store. Sending it everything is slow and expensive, and one store's data must never reach another store's answer.",
     built:
-      "I built Smart Analyst inside Mohssilh, a reporting platform for online stores on Salla. A merchant asks in Arabic, and an OpenAI or Gemini model writes the answer from that store's own figures. Dozens of merchants used it.",
+      "I built the LLM backend of Smart Analyst inside Mohssilh, a reporting platform for online stores on Salla. It turns an Arabic question into a prompt grounded in that store's figures, runs it on OpenAI or Gemini, and streams back text and typed JSON cards.",
     mechanisms: [
       {
         code: "0x01",
-        title: "The answer appears as it is written",
-        front: "The first words arrive in under two seconds.",
-        how: "The browser opens one connection and the server sends the answer through it in small pieces, using Server-Sent Events. The merchant starts reading while the model is still writing the rest. The same connection carries progress messages and cards for figures, comparisons, alerts and suggestions, so an answer can hold more than text.",
+        title: "Token streaming",
+        front: "Time to first token is under two seconds.",
+        how: "The model's output is streamed over Server-Sent Events, so the merchant starts reading while the rest is still being generated. The stream is typed. It carries status updates, text chunks and JSON cards for KPIs, comparisons, alerts and recommendations, then a final done or error event, so the interface always knows what it has received.",
       },
       {
         code: "0x02",
-        title: "Each store sees only its own data",
-        front: "A session belongs to one user and one store.",
-        how: "When the chat opens, the platform creates a session for that user and that store. Every question carries the session, so the answer is built from the data of that store and no other. The services behind the chat sign their calls to each other, and each store has its own limit on how often it can ask.",
+        title: "Tenant isolation",
+        front: "One scoped session, one store's context.",
+        how: "Opening the chat issues a session token scoped to one user and one store. Every question carries it, so the context given to the model is built from that tenant's data and no other. Calls between the internal services are signed, and each store has its own rate limit, which keeps model usage under control.",
       },
       {
         code: "0x03",
-        title: "Only the data the question needs",
-        front: "Less text goes to the model, so an answer costs less.",
-        how: "Sending everything a store has with every question would be slow and expensive. The assistant chooses the figures that fit the question, such as sales, orders, products or customers, and sends those with the instructions for the model. I kept refining both parts, which lowered the cost of an answer and improved its quality.",
+        title: "Context engineering",
+        front: "Fewer tokens in, a grounded answer out.",
+        how: "The context window is treated as a budget. The assistant does not send a store's whole history. It selects the KPIs, orders, products or customers that fit the question and puts them in the prompt, so the answer is grounded in real figures. I kept refining the prompts and the selection, which cut inference cost and improved the answers.",
       },
     ],
     architecture: [
@@ -628,7 +628,7 @@ const ORBIT_DOSSIERS: Record<CanonicalProjectSlug, DossierContent> = {
       },
       {
         id: "session",
-        label: "Session created",
+        label: "Scoped session token issued",
         detail: "Tied to one user and one store.",
       },
       {
@@ -638,23 +638,28 @@ const ORBIT_DOSSIERS: Record<CanonicalProjectSlug, DossierContent> = {
       },
       {
         id: "limit",
-        label: "Store limit checked",
+        label: "Rate limit checked",
         detail: "Each store has its own limit.",
       },
       {
-        id: "data",
-        label: "Store data chosen",
-        detail: "Only the figures the question needs.",
+        id: "context",
+        label: "Context selected",
+        detail: "Only the KPIs, orders, products or customers the question needs.",
       },
       {
-        id: "model",
-        label: "Model writes the answer",
-        detail: "OpenAI or Gemini.",
+        id: "prompt",
+        label: "Prompt assembled",
+        detail: "Instructions, the selected store data and the question.",
+      },
+      {
+        id: "inference",
+        label: "LLM inference",
+        detail: "The prompt runs on OpenAI or Gemini.",
       },
       {
         id: "stream",
-        label: "Answer sent as it is written",
-        detail: "Text and cards arrive as soon as they are ready.",
+        label: "Tokens streamed over SSE",
+        detail: "Text chunks and typed JSON cards, as they are generated.",
       },
     ],
   },

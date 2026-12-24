@@ -380,15 +380,26 @@ export const ORBIT_SYSTEMS: readonly OrbitSystem[] = [
   {
     slug: "smart-analyst",
     name: "Smart Analyst",
-    systemType: "AI assistant",
+    systemType: "LLM analytics assistant",
     summary:
-      "An Arabic assistant that answers a merchant's questions from the store's own data.",
-    myPart: "I built the assistant and worked with the front-end team on the chat.",
+      "An Arabic LLM assistant that answers a merchant's questions, grounded in the store's own data.",
+    myPart:
+      "I built the LLM backend: prompts, context, token streaming and store isolation. I worked with the front-end team on the chat.",
     ownership: "Built at Mohssilh",
     status: "Completed",
     statusNote: "My work ended in April 2026",
-    results: [{ value: "Under 2 s", label: "to the first words of an answer" }],
-    tech: ["Laravel", "OpenAI", "Gemini", "Server-Sent Events"],
+    results: [
+      { value: "Under 2 s", label: "time to first token" },
+      { value: "Dozens", label: "of merchants used it" },
+    ],
+    tech: [
+      "OpenAI",
+      "Gemini",
+      "Prompt engineering",
+      "Context engineering",
+      "Server-Sent Events",
+      "Laravel",
+    ],
     domains: ["AI & Data", "Commerce"],
     links: [],
     ...pictures("smart-analyst", {

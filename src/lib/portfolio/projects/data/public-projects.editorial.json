@@ -258,18 +258,26 @@
     {
       "slug": "smart-analyst",
       "secondaryCategory": "commerce",
-      "systemType": "AI assistant",
-      "strongestCapability": "Answering a merchant's question from the store's own data",
+      "systemType": "LLM analytics assistant",
+      "strongestCapability": "LLM answers grounded in one store's data",
       "technologies": [
-        "Laravel",
         "OpenAI",
         "Gemini",
-        "Server-Sent Events"
+        "Prompt engineering",
+        "Context engineering",
+        "Server-Sent Events",
+        "Laravel"
       ],
       "verifiedMetrics": [
         {
           "value": "Under 2 s",
-          "label": "to the first words of an answer",
+          "label": "time to first token",
+          "context": null,
+          "evidence": "owner-confirmed"
+        },
+        {
+          "value": "Dozens",
+          "label": "of merchants used it",
           "context": null,
           "evidence": "owner-confirmed"
         }
