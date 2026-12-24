@@ -26,7 +26,7 @@ export const profile: Profile = {
   summary:
     "I’m Abdalrhman M. Alkady, a Software Engineer with a strong backend foundation. I build APIs, integrations, online stores and web products, and I work with teams to ship and support them.",
   location: "Egypt",
-  mobility: "Open to remote work, or relocation to Saudi Arabia or the UAE",
+  mobility: "Open to remote work, or relocation to any country",
   availability: {
     isAvailable: true,
     label: "Open to Software Engineer roles and selected projects",

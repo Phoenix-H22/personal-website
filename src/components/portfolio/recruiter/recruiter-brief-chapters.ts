@@ -29,7 +29,7 @@ export function getBriefChapters({
       title: "Software Engineer in Egypt.",
       lines: [
         "I build backends, APIs and integrations, and the web and mobile apps that use them.",
-        "Open to remote work, or relocation to Saudi Arabia or the UAE.",
+        "Open to remote work, or relocation to any country.",
       ],
     },
     {

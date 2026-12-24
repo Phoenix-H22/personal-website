@@ -177,7 +177,7 @@ export function ContactSignalHub() {
               </div>
               <div>
                 <dt>Relocation</dt>
-                <dd>Saudi Arabia, UAE</dd>
+                <dd>Any country</dd>
               </div>
             </dl>
           </div>

@@ -8,7 +8,7 @@ export const ADAPTIVE_HERO_CONTENT = {
   eyebrow: "BUILDING PRODUCTION SOFTWARE SINCE 2021",
   name: "Abdalrhman M. Alkady",
   location:
-    "Based in Egypt. Open to remote work, or relocation to Saudi Arabia or the UAE.",
+    "Based in Egypt. Open to remote work, or relocation to any country.",
   stack:
     "Laravel, PHP, Node.js, Python, MySQL, PostgreSQL, Redis, Vue, React, Next.js, Flutter, Docker",
   proof: [
