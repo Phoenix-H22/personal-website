@@ -472,6 +472,54 @@
       "caseStudy": null
     },
     {
+      "id": "smart-analyst",
+      "slug": "smart-analyst",
+      "title": "Smart Analyst",
+      "shortTagline": "An Arabic assistant that answers a merchant's questions from the store's own data.",
+      "publicSummary": "An Arabic assistant that answers a merchant's questions from the store's own data. I built the assistant and worked with the front-end team on the chat.",
+      "role": "Backend Software Engineer",
+      "ownership": "Built at Mohssilh",
+      "ownershipType": "built-entirely",
+      "status": "completed",
+      "primaryCategory": "ai-data",
+      "secondaryCategory": "commerce",
+      "systemType": "AI assistant",
+      "strongestCapability": "Answering a merchant's question from the store's own data",
+      "technologies": [
+        "Laravel",
+        "OpenAI",
+        "Gemini",
+        "Server-Sent Events"
+      ],
+      "capabilities": [
+        "Backend Architecture",
+        "AI / OCR",
+        "Real-Time Updates",
+        "External APIs"
+      ],
+      "verifiedMetrics": [
+        {
+          "value": "Under 2 s",
+          "label": "to the first words of an answer",
+          "context": null,
+          "evidence": "owner-confirmed"
+        }
+      ],
+      "links": {
+        "website": null,
+        "publicGitHub": null,
+        "appStore": null,
+        "googlePlay": null
+      },
+      "featured": false,
+      "featuredOrder": null,
+      "listingOrder": 10,
+      "lastReviewed": "2026-12-24",
+      "confidentiality": "public-limited",
+      "caseStudyAvailability": "planned",
+      "caseStudy": null
+    },
+    {
       "id": "wasfaty-smart-vending",
       "slug": "wasfaty-smart-vending",
       "title": "Wasfaty Smart Vending",
@@ -504,7 +552,7 @@
       },
       "featured": false,
       "featuredOrder": null,
-      "listingOrder": 10,
+      "listingOrder": 11,
       "lastReviewed": "2026-12-24",
       "confidentiality": "public-limited",
       "caseStudyAvailability": "planned",
@@ -556,7 +604,7 @@
       },
       "featured": false,
       "featuredOrder": null,
-      "listingOrder": 11,
+      "listingOrder": 12,
       "lastReviewed": "2026-12-24",
       "confidentiality": "public",
       "caseStudyAvailability": "planned",
@@ -600,7 +648,7 @@
       },
       "featured": false,
       "featuredOrder": null,
-      "listingOrder": 12,
+      "listingOrder": 13,
       "lastReviewed": "2026-12-24",
       "confidentiality": "public-limited",
       "caseStudyAvailability": "planned",
@@ -646,7 +694,7 @@
       },
       "featured": false,
       "featuredOrder": null,
-      "listingOrder": 13,
+      "listingOrder": 14,
       "lastReviewed": "2026-12-24",
       "confidentiality": "public-limited",
       "caseStudyAvailability": "planned",
@@ -693,7 +741,7 @@
       },
       "featured": false,
       "featuredOrder": null,
-      "listingOrder": 14,
+      "listingOrder": 15,
       "lastReviewed": "2026-12-24",
       "confidentiality": "public-limited",
       "caseStudyAvailability": "planned",
@@ -736,7 +784,7 @@
       },
       "featured": false,
       "featuredOrder": null,
-      "listingOrder": 15,
+      "listingOrder": 16,
       "lastReviewed": "2026-12-24",
       "confidentiality": "public-limited",
       "caseStudyAvailability": "planned",

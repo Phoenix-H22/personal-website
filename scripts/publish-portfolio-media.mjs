@@ -209,6 +209,30 @@ function page(x, y, scale, kind) {
   return `<g transform="translate(${x} ${y}) scale(${scale})"><rect width="360" height="480" rx="26" fill="${COLOR.raised}" stroke="${COLOR.control}" stroke-width="3"/>${body}</g>`;
 }
 
+/** Arabic text. Geist has no Arabic letters, so this uses a Windows font. */
+function arabicLine(value, { x, y, size, fill = COLOR.primary }) {
+  return `<text x="${x}" y="${y}" font-family="Segoe UI" font-weight="600" font-size="${size}" text-anchor="middle" fill="${fill}">${escapeXml(value)}</text>`;
+}
+
+/** An answer: lines of text still being written, and a chart. 640 x 400 at scale 1. */
+function answer(x, y, scale = 1) {
+  const bars = [150, 196, 172, 226, 118]
+    .map((height, index) => {
+      const last = index === 4;
+      return `<rect x="${44 + index * 58}" y="${340 - height}" width="40" height="${height}" rx="8" fill="${last ? COLOR.accent : COLOR.control}"/>`;
+    })
+    .join("");
+  const lines = [226, 226, 190, 226, 118]
+    .map((width, index) => `<rect x="${596 - width}" y="${132 + index * 46}" width="${width}" height="16" rx="8" fill="${COLOR.secondary}"/>`)
+    .join("");
+  return `<g transform="translate(${x} ${y}) scale(${scale})">
+    <path d="M32 0 H608 A32 32 0 0 1 640 32 V368 A32 32 0 0 1 608 400 H84 L28 446 V400 A32 32 0 0 1 0 368 V32 A32 32 0 0 1 32 0 Z" fill="${COLOR.high}" stroke="${COLOR.control}" stroke-width="3"/>
+    ${icon("sparkles", 570, 72, 60, COLOR.accent)}
+    ${bars}<path d="M36 340 H330" stroke="${COLOR.control}" stroke-width="4" stroke-linecap="round"/>
+    ${lines}<rect x="452" y="304" width="10" height="40" rx="4" fill="${COLOR.accent}"/>
+  </g>`;
+}
+
 /** NABD's own mark without its dark wordmark, 510 x 280 at scale 1. */
 async function nabdMark(width) {
   return sharp(path.join(PUBLIC_IMAGES, "nabd-logo-new.png"))
@@ -226,7 +250,7 @@ const DRAWING_ICONS = [
   "badge-check", "banknote", "card-sim", "clipboard-check", "credit-card", "file-text",
   "hand-heart", "id-card", "list-checks", "megaphone", "message-circle",
   "package", "package-check", "pill", "pill-bottle", "receipt-text", "scan-text", "send",
-  "shield-check", "shopping-bag", "signal", "tablets",
+  "shield-check", "shopping-bag", "signal", "sparkles", "tablets", "users",
 ];
 
 const DRAWINGS = {
@@ -277,6 +301,26 @@ const DRAWINGS = {
     async emblem(width, height) {
       const scale = (height * 0.88) / 700;
       return sharp(svg(width, height, kiosk((width - 400 * scale) / 2, height * 0.06, scale)));
+    },
+  },
+  "smart-analyst": {
+    async card() {
+      const question = "لماذا انخفضت مبيعات هذا الشهر؟";
+      const body = `${signal("M324 166 H440 V700 H324")}${signal("M324 433 H560")}
+        ${step({ x: 250, y: 166, name: "shopping-bag", lines: ["Orders"] })}
+        ${step({ x: 250, y: 433, name: "package", lines: ["Products"] })}
+        ${step({ x: 250, y: 700, name: "users", lines: ["Customers"] })}
+        <rect x="560" y="70" width="920" height="760" rx="36" fill="${COLOR.raised}" stroke="${COLOR.control}" stroke-width="3"/>
+        <rect x="750" y="120" width="680" height="108" rx="32" fill="${COLOR.accent}"/>
+        ${arabicLine(question, { x: 1090, y: 189, size: 42, fill: COLOR.onAccent })}
+        ${answer(620, 292, 1.12)}`;
+      return sharp(svg(1600, 900, body));
+    },
+    async emblem(width, height) {
+      const scale = Math.min((width * 0.8) / 640, (height * 0.8) / 446);
+      return sharp(
+        svg(width, height, answer((width - 640 * scale) / 2, (height - 446 * scale) / 2, scale)),
+      );
     },
   },
   "pdf-extractor": {
@@ -645,6 +689,11 @@ const MEDIA = [
     slug: "nabd",
     alt: "A store event goes through NABD and out to WhatsApp and Telegram",
     caption: ILLUSTRATION,
+  },
+  {
+    slug: "smart-analyst",
+    alt: "A merchant asks in Arabic why sales fell this month, and the assistant answers with text and a chart drawn from orders, products and customers",
+    caption: "Illustration, not a real screen.",
   },
   {
     slug: "wasfaty-smart-vending",

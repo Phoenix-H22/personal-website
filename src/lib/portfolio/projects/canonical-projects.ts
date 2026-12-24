@@ -1,5 +1,5 @@
 /**
- * The 15 projects in the order the site lists them. Titles and slugs run in
+ * The 16 projects in the order the site lists them. Titles and slugs run in
  * parallel; every other list of projects is checked against these two.
  */
 export const CANONICAL_PROJECT_TITLES = [
@@ -12,6 +12,7 @@ export const CANONICAL_PROJECT_TITLES = [
   "Atlas Med",
   "Alzahaby Loyalty App",
   "Chocolate Smart Vending",
+  "Smart Analyst",
   "Wasfaty Smart Vending",
   "Riders Integrations",
   "SIM Express",
@@ -30,6 +31,7 @@ export const CANONICAL_PROJECT_SLUGS = [
   "atlas-med",
   "alzahaby-loyalty-app",
   "chocolate-smart-vending",
+  "smart-analyst",
   "wasfaty-smart-vending",
   "riders-shopify-wordpress",
   "sim-express",

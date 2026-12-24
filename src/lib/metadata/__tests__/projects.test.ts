@@ -29,7 +29,7 @@ describe("page metadata", () => {
   it("describes the home page the same way in search and in shared links", () => {
     const metadata = getHomePageMetadata();
     const description =
-      "Software engineer in Egypt. I build backends, APIs and integrations, and the web and mobile apps that use them. 15 systems built, 9 live today.";
+      "Software engineer in Egypt. I build backends, APIs and integrations, and the web and mobile apps that use them. 16 systems built, 9 live today.";
 
     expect(metadata.title).toEqual({ absolute: "Abdalrhman M. Alkady, Software Engineer" });
     expect(metadata.description).toBe(description);
@@ -43,7 +43,7 @@ describe("page metadata", () => {
 
     expect(metadata.title).toEqual({ absolute: "Projects by Abdalrhman M. Alkady" });
     expect(metadata.description).toBe(
-      "15 systems built, 9 live today: online stores, payments, messaging, smart lockers and mobile apps. Each has a case study.",
+      "16 systems built, 9 live today: online stores, payments, messaging, smart lockers and mobile apps. Each has a case study.",
     );
     expect(metadata.alternates?.canonical).toBe("/projects");
     expect(metadata.robots).toMatchObject({ index: true, follow: true });

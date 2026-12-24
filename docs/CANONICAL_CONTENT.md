@@ -155,7 +155,7 @@ NABD is founder-built, but other developers also contributed. Do not say "alone"
 
 Added 24 December 2026. Each one has no source, contradicts its source, or is private to a client:
 
-- "13 production systems" or "15 production systems". Say "15 systems built, 9 live today"
+- "13 production systems" or "15 production systems". Say "16 systems built, 9 live today"
 - Your Obour Guide: 397 and 143 tests, "7K+ locations", Redis
 - Autopay EG: MySQL (it runs on PostgreSQL), Horizon, "2 wallet methods"
 - Alzahaby: any backend work, including Laravel, Sanctum, server validation and the points ledger
@@ -174,7 +174,7 @@ Hero proof: maximum 2–3 strong points (currently Mohssilh merchants, monthly o
 
 ## 4. Projects
 
-**15 systems built, 9 live today, 4 founder-built products** (owner, 24 December 2026). The site derives these counts from `ORBIT_COUNTS` in `src/lib/portfolio/projects/orbit-systems.ts`. Never type them into a component.
+**16 systems built, 9 live today, 4 founder-built products** (owner, 24 December 2026). The site derives these counts from `ORBIT_COUNTS` in `src/lib/portfolio/projects/orbit-systems.ts`. Never type them into a component.
 
 | Project | Status | Ownership | What he did |
 |---------|--------|-----------|-------------|
@@ -187,6 +187,7 @@ Hero proof: maximum 2–3 strong points (currently Mohssilh merchants, monthly o
 | Atlas Med | Live | Client project | App, API, website |
 | Alzahaby Loyalty App | Live | Client project | **The app only.** The backend is the client's |
 | Chocolate Smart Vending | Live | Built at Theqah.sa | Backend |
+| Smart Analyst | Completed (his work ended April 2026) | Built at Mohssilh | The assistant, with the front-end team on the chat |
 | Wasfaty Smart Vending | Completed (ran in Hajj season) | Built at Theqah.sa | Backend. Past tense everywhere |
 | Riders Integrations | Completed | Client project | Shopify app and WooCommerce plugin |
 | SIM Express | Completed (handed over before launch) | Built at Theqah.sa | Backend, as part of a team |
@@ -194,7 +195,7 @@ Hero proof: maximum 2–3 strong points (currently Mohssilh merchants, monthly o
 | PDF Extractor | Completed (private internal tool) | Client project | Backend and web interface |
 | PinoyAid | Completed | Client project | Rebuilt from an existing script |
 
-Only the nine marked Live may be called live. The other six must never be.
+Only the nine marked Live may be called live. The other seven must never be.
 
 Strongest public project set for job search: NABD · Warqah Store · Smart Lockers Platform · Your Obour Guide · Autopay EG.
 

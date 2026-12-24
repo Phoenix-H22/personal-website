@@ -378,6 +378,26 @@ export const ORBIT_SYSTEMS: readonly OrbitSystem[] = [
     }),
   },
   {
+    slug: "smart-analyst",
+    name: "Smart Analyst",
+    systemType: "AI assistant",
+    summary:
+      "An Arabic assistant that answers a merchant's questions from the store's own data.",
+    myPart: "I built the assistant and worked with the front-end team on the chat.",
+    ownership: "Built at Mohssilh",
+    status: "Completed",
+    statusNote: "My work ended in April 2026",
+    results: [{ value: "Under 2 s", label: "to the first words of an answer" }],
+    tech: ["Laravel", "OpenAI", "Gemini", "Server-Sent Events"],
+    domains: ["AI & Data", "Commerce"],
+    links: [],
+    ...pictures("smart-analyst", {
+      kind: "illustration",
+      alt: "A merchant asks in Arabic why sales fell this month, and the assistant answers with text and a chart drawn from orders, products and customers",
+      caption: "Illustration, not a real screen.",
+    }),
+  },
+  {
     slug: "wasfaty-smart-vending",
     name: "Wasfaty Smart Vending",
     systemType: "Medicine vending",

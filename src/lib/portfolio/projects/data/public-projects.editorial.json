@@ -256,6 +256,31 @@
       "ownershipTypeOverride": null
     },
     {
+      "slug": "smart-analyst",
+      "secondaryCategory": "commerce",
+      "systemType": "AI assistant",
+      "strongestCapability": "Answering a merchant's question from the store's own data",
+      "technologies": [
+        "Laravel",
+        "OpenAI",
+        "Gemini",
+        "Server-Sent Events"
+      ],
+      "verifiedMetrics": [
+        {
+          "value": "Under 2 s",
+          "label": "to the first words of an answer",
+          "context": null,
+          "evidence": "owner-confirmed"
+        }
+      ],
+      "featured": false,
+      "featuredOrder": null,
+      "listingOrder": 10,
+      "caseStudyAvailability": "planned",
+      "ownershipTypeOverride": null
+    },
+    {
       "slug": "wasfaty-smart-vending",
       "secondaryCategory": "healthcare",
       "systemType": "Medicine vending",
@@ -269,7 +294,7 @@
       "verifiedMetrics": [],
       "featured": false,
       "featuredOrder": null,
-      "listingOrder": 10,
+      "listingOrder": 11,
       "caseStudyAvailability": "planned",
       "ownershipTypeOverride": null
     },
@@ -296,7 +321,7 @@
       ],
       "featured": false,
       "featuredOrder": null,
-      "listingOrder": 11,
+      "listingOrder": 12,
       "caseStudyAvailability": "planned",
       "ownershipTypeOverride": null
     },
@@ -316,7 +341,7 @@
       "verifiedMetrics": [],
       "featured": false,
       "featuredOrder": null,
-      "listingOrder": 12,
+      "listingOrder": 13,
       "caseStudyAvailability": "planned",
       "ownershipTypeOverride": null
     },
@@ -339,7 +364,7 @@
       "verifiedMetrics": [],
       "featured": false,
       "featuredOrder": null,
-      "listingOrder": 13,
+      "listingOrder": 14,
       "caseStudyAvailability": "planned",
       "ownershipTypeOverride": null
     },
@@ -362,7 +387,7 @@
       "verifiedMetrics": [],
       "featured": false,
       "featuredOrder": null,
-      "listingOrder": 14,
+      "listingOrder": 15,
       "caseStudyAvailability": "planned",
       "ownershipTypeOverride": null
     },
@@ -382,7 +407,7 @@
       "verifiedMetrics": [],
       "featured": false,
       "featuredOrder": null,
-      "listingOrder": 15,
+      "listingOrder": 16,
       "caseStudyAvailability": "planned",
       "ownershipTypeOverride": null
     }

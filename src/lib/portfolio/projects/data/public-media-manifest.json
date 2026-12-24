@@ -181,6 +181,33 @@
       ]
     },
     {
+      "slug": "smart-analyst",
+      "assets": [
+        {
+          "role": "cover-card",
+          "src": "/portfolio/projects/smart-analyst/thumb.webp",
+          "width": 640,
+          "height": 400,
+          "aspectRatio": 1.6,
+          "alt": "A merchant asks in Arabic why sales fell this month, and the assistant answers with text and a chart drawn from orders, products and customers",
+          "caption": "Illustration, not a real screen.",
+          "order": 0,
+          "sha256": "d8d40e1893e59397a85c7bc9d32199fec25d5ce0e281d8385b516304a1077de0"
+        },
+        {
+          "role": "cover",
+          "src": "/portfolio/projects/smart-analyst/card.webp",
+          "width": 1600,
+          "height": 900,
+          "aspectRatio": 1.7778,
+          "alt": "A merchant asks in Arabic why sales fell this month, and the assistant answers with text and a chart drawn from orders, products and customers",
+          "caption": "Illustration, not a real screen.",
+          "order": 1,
+          "sha256": "4073899e5260804aaa127214112dce53fc4f8d995b7b3620a28434a06e6a208e"
+        }
+      ]
+    },
+    {
       "slug": "wasfaty-smart-vending",
       "assets": [
         {

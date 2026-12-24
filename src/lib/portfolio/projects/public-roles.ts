@@ -14,6 +14,7 @@ export const PUBLIC_PROJECT_ROLE_BY_SLUG = {
   "atlas-med": "Software Engineer",
   "alzahaby-loyalty-app": "Flutter Software Engineer",
   "chocolate-smart-vending": "Backend Software Engineer",
+  "smart-analyst": "Backend Software Engineer",
   "wasfaty-smart-vending": "Backend Software Engineer",
   "riders-shopify-wordpress": "Software Engineer",
   "sim-express": "Backend Software Engineer",

@@ -8,7 +8,7 @@ import type {
 } from "@/types/portfolio-ui";
 
 /**
- * Case-study text for all 15 projects. The short facts (name, status, stack,
+ * Case-study text for all 16 projects. The short facts (name, status, stack,
  * links, results) are in `orbit-systems.ts`; this file holds only what the case
  * study adds. A fact nobody could confirm is left out, never explained.
  *
@@ -593,6 +593,71 @@ const ORBIT_DOSSIERS: Record<CanonicalProjectSlug, DossierContent> = {
       },
     ],
   },
+  "smart-analyst": {
+    madeFor: "Merchants who use Mohssilh",
+    team: "Worked with the front-end team",
+    problem:
+      "A store's numbers are spread over reports for sales, orders, products and customers. Finding out why a month was weak means opening several of them and comparing. Many merchants would rather ask the question in Arabic and get an answer.",
+    built:
+      "I built Smart Analyst inside Mohssilh, a reporting platform for online stores on Salla. A merchant asks in Arabic, and an OpenAI or Gemini model writes the answer from that store's own figures. Dozens of merchants used it.",
+    mechanisms: [
+      {
+        code: "0x01",
+        title: "The answer appears as it is written",
+        front: "The first words arrive in under two seconds.",
+        how: "The browser opens one connection and the server sends the answer through it in small pieces, using Server-Sent Events. The merchant starts reading while the model is still writing the rest. The same connection carries progress messages and cards for figures, comparisons, alerts and suggestions, so an answer can hold more than text.",
+      },
+      {
+        code: "0x02",
+        title: "Each store sees only its own data",
+        front: "A session belongs to one user and one store.",
+        how: "When the chat opens, the platform creates a session for that user and that store. Every question carries the session, so the answer is built from the data of that store and no other. The services behind the chat sign their calls to each other, and each store has its own limit on how often it can ask.",
+      },
+      {
+        code: "0x03",
+        title: "Only the data the question needs",
+        front: "Less text goes to the model, so an answer costs less.",
+        how: "Sending everything a store has with every question would be slow and expensive. The assistant chooses the figures that fit the question, such as sales, orders, products or customers, and sends those with the instructions for the model. I kept refining both parts, which lowered the cost of an answer and improved its quality.",
+      },
+    ],
+    architecture: [
+      {
+        id: "open",
+        label: "Chat opened",
+        detail: "From inside the merchant's Mohssilh dashboard.",
+      },
+      {
+        id: "session",
+        label: "Session created",
+        detail: "Tied to one user and one store.",
+      },
+      {
+        id: "ask",
+        label: "Question asked in Arabic",
+        detail: "Typed, or picked from suggested topics.",
+      },
+      {
+        id: "limit",
+        label: "Store limit checked",
+        detail: "Each store has its own limit.",
+      },
+      {
+        id: "data",
+        label: "Store data chosen",
+        detail: "Only the figures the question needs.",
+      },
+      {
+        id: "model",
+        label: "Model writes the answer",
+        detail: "OpenAI or Gemini.",
+      },
+      {
+        id: "stream",
+        label: "Answer sent as it is written",
+        detail: "Text and cards arrive as soon as they are ready.",
+      },
+    ],
+  },
   "wasfaty-smart-vending": {
     problem:
       "Patients needed a way to collect prescribed medicine from a machine during Hajj season. The machine had to give the right medicine to the right person, only for a valid prescription, and leave a clear record of what came out.",
@@ -999,6 +1064,7 @@ const ARCHITECTURE_PICTURES: ReadonlySet<CanonicalProjectSlug> = new Set([
   "nabd",
   "alzahaby-loyalty-app",
   "chocolate-smart-vending",
+  "smart-analyst",
   "wasfaty-smart-vending",
   "sim-express",
   "tawfir",

@@ -29,6 +29,7 @@ const ownershipLabelSchema = z.enum([
   "My own product",
   "Client project",
   "Built at Theqah.sa",
+  "Built at Mohssilh",
 ]);
 
 const publicStatusSchema = z.enum([

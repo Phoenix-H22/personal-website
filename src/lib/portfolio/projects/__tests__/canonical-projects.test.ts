@@ -15,11 +15,11 @@ const validSelection = CANONICAL_PROJECT_TITLES.map((title) => ({
 }));
 
 describe("canonical portfolio projects", () => {
-  it("defines 15 unique titles and slugs", () => {
-    expect(CANONICAL_PROJECT_TITLES).toHaveLength(15);
-    expect(CANONICAL_PROJECT_SLUGS).toHaveLength(15);
-    expect(new Set(CANONICAL_PROJECT_TITLES).size).toBe(15);
-    expect(new Set(CANONICAL_PROJECT_SLUGS).size).toBe(15);
+  it("defines 16 unique titles and slugs", () => {
+    expect(CANONICAL_PROJECT_TITLES).toHaveLength(16);
+    expect(CANONICAL_PROJECT_SLUGS).toHaveLength(16);
+    expect(new Set(CANONICAL_PROJECT_TITLES).size).toBe(16);
+    expect(new Set(CANONICAL_PROJECT_SLUGS).size).toBe(16);
     expect(CANONICAL_PROJECT_TITLES.some((title) => /backup/i.test(title))).toBe(false);
   });
 
@@ -43,6 +43,7 @@ describe("canonical portfolio projects", () => {
       "atlas-med",
       "alzahaby-loyalty-app",
       "chocolate-smart-vending",
+      "smart-analyst",
       "wasfaty-smart-vending",
       "riders-shopify-wordpress",
       "sim-express",

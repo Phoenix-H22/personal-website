@@ -18,7 +18,7 @@ import {
 describe("public project share URLs", () => {
   it("maps every canonical project to /projects/[slug], never a hash fragment", () => {
     expect(PROJECTS_INDEX_PATH).toBe("/projects");
-    expect(allProjectPaths()).toHaveLength(15);
+    expect(allProjectPaths()).toHaveLength(16);
     expect(allProjectPaths()).toEqual(
       CANONICAL_PROJECT_SLUGS.map((slug) => `/projects/${slug}`),
     );

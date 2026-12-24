@@ -38,7 +38,7 @@ describe("project list", () => {
   });
 
   it("matches the counts the owner approved on 24 December 2026", () => {
-    expect(ORBIT_COUNTS).toEqual({ total: 15, live: 9, own: 4, completed: 6 });
+    expect(ORBIT_COUNTS).toEqual({ total: 16, live: 9, own: 4, completed: 7 });
   });
 
   it("calls only the nine projects he named live", () => {
@@ -151,6 +151,7 @@ describe("claims the owner ruled out", () => {
 
   it.each([
     ["alzahaby-loyalty-app", /laravel|sanctum|php|blade|ledger/i],
+    ["smart-analyst", /\blive\b|langchain|\brag\b|embedding|mysql/i],
     ["wasfaty-smart-vending", /oauth|hmac|mqtt|horizon|laravel 9|\blive\b/i],
     ["autopay-eg", /mysql|horizon|gateway/i],
     ["your-obour-guide", /redis|laravel 11/i],

@@ -253,6 +253,30 @@ const PICTURES = {
       ]],
     ],
   },
+  "smart-analyst": {
+    title: "Smart Analyst",
+    line: "How a merchant's question becomes an answer",
+    tech: "Laravel, OpenAI, Gemini, Server-Sent Events",
+    credit: "Built at Mohssilh, with the front-end team",
+    lanes: [
+      ["Merchant", [
+        [1, "Opens the chat", "From inside the Mohssilh dashboard."],
+        [3, "Asks in Arabic", "Typed, or picked from suggested topics."],
+      ]],
+      ["Session", [
+        [2, "Session created", "Tied to one user and one store."],
+        [4, "Limit checked", "Each store has its own limit."],
+      ]],
+      ["Store data", [
+        [5, "Data chosen", "Only the figures the question needs."],
+        [null, "What it can use", "Orders, products, customers and key figures."],
+      ]],
+      ["Answer", [
+        [6, "Model writes", "OpenAI or Gemini."],
+        [7, "Sent as written", "Text and cards arrive as soon as they are ready."],
+      ]],
+    ],
+  },
   tawfir: {
     title: "Tawfir",
     line: "How surplus food goes from a restaurant to a customer",

@@ -8,7 +8,8 @@ export type ProjectStatusLabel = "Live" | "Completed";
 export type ProjectOwnershipLabel =
   | "My own product"
   | "Client project"
-  | "Built at Theqah.sa";
+  | "Built at Theqah.sa"
+  | "Built at Mohssilh";
 
 export interface ProjectLink {
   kind:

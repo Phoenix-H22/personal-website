@@ -36,7 +36,7 @@ describe("social crawler cards", () => {
     expect(home).toContain('og:url" content="https://alkady.dev/"');
     expect(home).toContain('og:title" content="Abdalrhman M. Alkady, Software Engineer"');
     expect(home).toContain('og:image" content="https://alkady.dev/share-home.jpg"');
-    expect(home).toContain("15 systems built, 9 live today.");
+    expect(home).toContain("16 systems built, 9 live today.");
     expect(home?.length).toBeLessThan(MAX_CARD_LENGTH);
   });
 

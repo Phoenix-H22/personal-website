@@ -50,7 +50,8 @@ const PLACEMENTS: Record<CanonicalProjectSlug, Placement> = {
   "atlas-med": { angleDeg: 137 },
   "alzahaby-loyalty-app": { angleDeg: 166.3 },
   "pdf-extractor": { angleDeg: 188.8 },
-  "riders-shopify-wordpress": { angleDeg: 234.9 },
+  "smart-analyst": { angleDeg: 223.5 },
+  "riders-shopify-wordpress": { angleDeg: 240.5, thumb: "below" },
 };
 
 export interface NodeGeometry {

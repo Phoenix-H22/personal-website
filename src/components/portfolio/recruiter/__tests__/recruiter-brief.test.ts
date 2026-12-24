@@ -7,7 +7,7 @@ import { RecruiterBriefDialog } from "@/components/portfolio/recruiter/recruiter
 import { RECRUITER_PROFILE } from "@/lib/portfolio/recruiter-profile";
 
 const chapters = getBriefChapters({
-  total: 15,
+  total: 16,
   live: 9,
   ownProducts: ["Autopay EG", "Your Obour Guide", "Cashly", "NABD"],
 });
@@ -17,7 +17,7 @@ describe("60-second brief", () => {
     expect(chapters).toHaveLength(6);
     expect(chapters[0].title).toBe("Software Engineer in Egypt.");
     expect(chapters[0].lines).toContain(RECRUITER_PROFILE.mobility + ".");
-    expect(chapters[1].title).toBe("15 systems built, 9 live today.");
+    expect(chapters[1].title).toBe("16 systems built, 9 live today.");
     expect(chapters[1].lines).toEqual([
       "Four of them are my own products: Autopay EG, Your Obour Guide, Cashly and NABD.",
     ]);

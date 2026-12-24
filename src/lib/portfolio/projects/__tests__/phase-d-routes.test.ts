@@ -96,7 +96,7 @@ describe("Phase D public work routes", () => {
         ),
       ),
     ).toBe(true);
-    expect(CANONICAL_PROJECT_SLUGS).toHaveLength(15);
+    expect(CANONICAL_PROJECT_SLUGS).toHaveLength(16);
   });
 
   it("backs every case study with canonical project data and explicit framing", async () => {
