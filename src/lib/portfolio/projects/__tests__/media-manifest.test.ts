@@ -5,14 +5,21 @@ import path from "node:path";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 
+import { CANONICAL_PROJECT_SLUGS } from "@/lib/portfolio/projects/canonical-projects";
 import manifest from "@/lib/portfolio/projects/data/public-media-manifest.json";
 import { PublicMediaRepository } from "@/lib/portfolio/projects/media-repository";
 import { publicMediaManifestSchema } from "@/lib/portfolio/projects/media-schema";
+import { ORBIT_SYSTEMS } from "@/lib/portfolio/projects/orbit-systems";
 
 const root = process.cwd();
 const publicRoot = path.join(root, "public", "portfolio", "projects");
 const unsafePublicPath =
   /(?:\.portfolio-private|notion|source-pack|candidate|rejected|original|backup|private|token|credential|secret|x-amz-|signature=)/i;
+
+/** Kept online for links already shared, but shown nowhere on the site. */
+const retiredPicture = /^(?:cover|cover-card|architecture|screenshot-0[1-3])\.webp$/;
+/** Share cards. Metadata uses these, not the manifest. */
+const shareCard = /^(?:share|share-index|opengraph)\.jpg$/;
 
 function listFiles(directory: string): string[] {
   return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -24,33 +31,39 @@ function listFiles(directory: string): string[] {
 describe("public media manifest", () => {
   it("parses and enforces canonical media contracts", () => {
     const parsed = publicMediaManifestSchema.parse(manifest);
-    expect(parsed.projects).toHaveLength(13);
+    expect(parsed.projects.map(({ slug }) => slug).sort()).toEqual(
+      [...CANONICAL_PROJECT_SLUGS].sort(),
+    );
     expect(() => new PublicMediaRepository(parsed)).not.toThrow();
-
-    const assets = parsed.projects.flatMap(({ assets }) => assets);
-    expect(assets).toHaveLength(52);
-    expect(assets.filter(({ role }) => role === "cover")).toHaveLength(13);
-    expect(assets.filter(({ role }) => role === "cover-card")).toHaveLength(13);
-    expect(assets.filter(({ role }) => role === "architecture")).toHaveLength(12);
-    expect(
-      assets.filter(({ role }) =>
-        [
-          "dashboard",
-          "product-screenshot",
-          "mobile-screenshot",
-          "machine-photo",
-          "product-photo",
-          "integration-flow",
-        ].includes(role),
-      ),
-    ).toHaveLength(14);
   });
 
-  it("keeps Riders architecture optional", () => {
-    const riders = manifest.projects.find(
-      ({ slug }) => slug === "riders-shopify-wordpress",
+  it("describes each picture exactly as the project data does", () => {
+    const repository = new PublicMediaRepository(manifest);
+    for (const { slug, cover, thumb } of ORBIT_SYSTEMS) {
+      const media = repository.getProjectMedia(slug);
+      expect(media.cover).toMatchObject({
+        src: cover.src,
+        width: cover.width,
+        height: cover.height,
+        alt: cover.alt,
+        caption: cover.caption ?? null,
+      });
+      expect(media.coverCard).toMatchObject({
+        src: thumb.src,
+        width: thumb.width,
+        height: thumb.height,
+        alt: thumb.alt,
+      });
+    }
+  });
+
+  it("never lists a retired poster", () => {
+    const names = manifest.projects.flatMap(({ assets }) =>
+      assets.map(({ src }) => path.basename(src)),
     );
-    expect(riders?.assets.some(({ role }) => role === "architecture")).toBe(false);
+    for (const retired of ["cover.webp", "cover-card.webp", "architecture.webp"]) {
+      expect(names).not.toContain(retired);
+    }
   });
 
   it("matches every published file, dimension, and hash", async () => {
@@ -84,7 +97,11 @@ describe("public media manifest", () => {
     }
 
     const diskFiles = new Set(listFiles(publicRoot).map(path.normalize));
-    expect(diskFiles).toEqual(manifestFiles);
+    const unlisted = [...diskFiles]
+      .filter((file) => !manifestFiles.has(file))
+      .map((file) => path.basename(file))
+      .filter((name) => !retiredPicture.test(name) && !shareCard.test(name));
+    expect(unlisted).toEqual([]);
     for (const file of diskFiles) {
       const publicPath = path.relative(publicRoot, file).replaceAll("\\", "/");
       expect(publicPath).not.toMatch(unsafePublicPath);

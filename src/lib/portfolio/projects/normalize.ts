@@ -40,7 +40,7 @@ export function toWorkIndexProjectDto(project: PublicProject): WorkIndexProjectD
 export function toProjectDetailDto(project: PublicProject): ProjectDetailDto {
   return {
     ...toWorkIndexProjectDto(project),
-    technologies: project.technologies.slice(0, 10),
+    technologies: project.technologies.slice(0, 14),
     capabilities: [...project.capabilities],
     verifiedMetrics: [...project.verifiedMetrics],
     architectureDiagram: project.architectureDiagram,

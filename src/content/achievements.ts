@@ -1,5 +1,8 @@
+import { GRADUATION_PROJECT, UNIVERSITY_RESULT } from "@/content/education";
+
 export type Achievement = {
   id: string;
+  kind: "certificate" | "academic-result";
   title: string;
   organization: string | null;
   date: string | null;
@@ -12,7 +15,8 @@ export type Achievement = {
 export const achievements: Achievement[] = [
   {
     id: "cnss",
-    title: "ICSI | CNSS Certified Network Security Specialist",
+    kind: "certificate",
+    title: "ICSI CNSS Certified Network Security Specialist",
     organization: "ICSI",
     date: null,
     summary: "Network security specialist certification.",
@@ -22,7 +26,8 @@ export const achievements: Achievement[] = [
   },
   {
     id: "csfpc",
-    title: "Cyber Security Foundation Professional Certificate — CSFPC™",
+    kind: "certificate",
+    title: "Cyber Security Foundation (CSFPC)",
     organization: null,
     date: null,
     summary: "Cyber security foundation professional certificate.",
@@ -32,8 +37,9 @@ export const achievements: Achievement[] = [
   },
   {
     id: "nanodegree-intro-programming",
-    title: "Nano-degree Intro to programming",
-    organization: null,
+    kind: "certificate",
+    title: "Introduction to Programming Nanodegree, Udacity and MCIT",
+    organization: "Udacity and MCIT",
     date: null,
     summary: "Introductory programming nanodegree.",
     proof: null,
@@ -42,6 +48,7 @@ export const achievements: Achievement[] = [
   },
   {
     id: "aws-academy-cloud-foundations",
+    kind: "certificate",
     title: "AWS Academy Cloud Foundations",
     organization: "AWS Academy",
     date: null,
@@ -52,24 +59,30 @@ export const achievements: Achievement[] = [
   },
   {
     id: "graduation-project-a-plus",
-    title: "Virtual Clinic / Dr. Robot — A+",
+    kind: "academic-result",
+    title: `${GRADUATION_PROJECT.title}, graded ${GRADUATION_PROJECT.grade}`,
     organization: "University of Sadat City",
     date: "2025-08",
     summary:
-      "Graduation project graded A+. Separate from the overall university result (A+ with Honors).",
+      `Graduation project. Separate from the overall university result (${UNIVERSITY_RESULT}).`,
     proof: null,
     logo: null,
     featured: true,
   },
   {
     id: "university-cumulative-honors",
-    title: "A+ with Honors",
+    kind: "academic-result",
+    title: UNIVERSITY_RESULT,
     organization: "University of Sadat City",
     date: "2025-08",
     summary:
-      "Overall bachelor’s program result. Not the graduation-project grade.",
+      "Overall bachelor's program result. Not the graduation-project grade.",
     proof: null,
     logo: null,
     featured: true,
   },
 ];
+
+export const certificates = achievements.filter(
+  (achievement) => achievement.kind === "certificate",
+);

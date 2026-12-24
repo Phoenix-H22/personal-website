@@ -42,7 +42,7 @@ describe("route-oriented project selectors", () => {
     expect(projects[0]).not.toHaveProperty("architectureDiagram");
   });
 
-  it("returns all 13 work-index DTOs", async () => {
+  it("returns every work-index DTO", async () => {
     const projects = await selectors.getWorkIndexProjects();
     expect(projects.map(({ slug }) => slug)).toEqual(LISTING_PROJECT_SLUGS);
     expect(projects.every(({ technologies }) => technologies.length <= 4)).toBe(true);

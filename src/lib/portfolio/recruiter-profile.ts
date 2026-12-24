@@ -1,11 +1,6 @@
 export const RECRUITER_PROFILE = {
   name: "Abdalrhman M. Alkady",
-  targetRoles: [
-    "Software Engineer",
-    "Full-Stack Software Engineer",
-  ],
-  identity:
-    "A Software Engineer with a strong backend foundation who can deliver frontend when needed, own meaningful features, and support production systems inside a team.",
+  targetRoles: ["Software Engineer", "Full-Stack Software Engineer"],
   location: "Egypt",
   availability: "Open to remote work",
   relocation: "Open to relocation opportunities in Saudi Arabia and the UAE",
@@ -35,13 +30,3 @@ export function formatPhoneDisplay(e164: string): string {
   }
   return e164;
 }
-
-export const RECRUITER_CORE_STACK = [
-  "Laravel & PHP",
-  "Node.js services",
-  "APIs & webhooks",
-  "Queues, retries & idempotency",
-  "Redis, PostgreSQL & MySQL",
-  "React, Vue & Livewire when needed",
-  "Docker, Linux & deployment",
-] as const;

@@ -33,7 +33,7 @@ export const publicMediaProjectSchema = z.object({
 
 export const publicMediaManifestSchema = z.object({
   schemaVersion: z.literal(1),
-  projects: z.array(publicMediaProjectSchema).length(13),
+  projects: z.array(publicMediaProjectSchema).length(CANONICAL_PROJECT_SLUGS.length),
 }).strict();
 
 export type PublicMediaRole = z.infer<typeof publicMediaRoleSchema>;

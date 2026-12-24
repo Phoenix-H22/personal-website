@@ -1,16 +1,12 @@
 import type { Metadata } from "next";
 
+import { HOME_DESCRIPTION, HOME_TITLE } from "@/lib/metadata/page-copy";
 import { homeSocialImagePath, socialJpeg } from "@/lib/metadata/social-image";
+import { RECRUITER_PROFILE } from "@/lib/portfolio/recruiter-profile";
 
 export const HOME_PATH = "/";
-export const HOME_TITLE = "Abdalrhman M. Alkady | Software Engineer";
-export const HOME_DESCRIPTION =
-  "Backend-focused software engineer building reliable APIs, integrations, commerce platforms, connected hardware, and production web products.";
-export const HOME_OG_DESCRIPTION =
-  "Backend systems, product engineering, integrations, commerce, and connected hardware with verified production evidence.";
-export const HOME_IMAGE_ALT = "Abdalrhman M. Alkady — Software Engineer";
 
-const HOME_IMAGE = socialJpeg(homeSocialImagePath(), HOME_IMAGE_ALT);
+const HOME_IMAGE = socialJpeg(homeSocialImagePath(), HOME_TITLE);
 
 export function getHomePageMetadata(): Metadata {
   return {
@@ -27,16 +23,17 @@ export function getHomePageMetadata(): Metadata {
     },
     openGraph: {
       type: "website",
+      locale: "en_US",
       title: HOME_TITLE,
-      description: HOME_OG_DESCRIPTION,
+      description: HOME_DESCRIPTION,
       url: HOME_PATH,
+      siteName: RECRUITER_PROFILE.name,
       images: [HOME_IMAGE],
     },
     twitter: {
       card: "summary_large_image",
       title: HOME_TITLE,
-      description:
-        "Backend systems, product engineering, integrations, commerce, and connected hardware.",
+      description: HOME_DESCRIPTION,
       images: [HOME_IMAGE],
     },
   };

@@ -395,6 +395,7 @@ export interface PublicProjectContent {
   shortTagline: string;
   publicSummary: string;
   role: string;
+  ownership: import("@/types/portfolio-ui").ProjectOwnershipLabel;
   ownershipType: PublicOwnershipType;
   status: PublicProjectStatus;
   primaryCategory: PublicProjectCategory;

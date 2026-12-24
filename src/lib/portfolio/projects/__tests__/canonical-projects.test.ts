@@ -15,11 +15,11 @@ const validSelection = CANONICAL_PROJECT_TITLES.map((title) => ({
 }));
 
 describe("canonical portfolio projects", () => {
-  it("defines the exact 13-title and slug allowlists", () => {
-    expect(CANONICAL_PROJECT_TITLES).toHaveLength(13);
-    expect(CANONICAL_PROJECT_SLUGS).toHaveLength(13);
-    expect(new Set(CANONICAL_PROJECT_TITLES).size).toBe(13);
-    expect(new Set(CANONICAL_PROJECT_SLUGS).size).toBe(13);
+  it("defines 15 unique titles and slugs", () => {
+    expect(CANONICAL_PROJECT_TITLES).toHaveLength(15);
+    expect(CANONICAL_PROJECT_SLUGS).toHaveLength(15);
+    expect(new Set(CANONICAL_PROJECT_TITLES).size).toBe(15);
+    expect(new Set(CANONICAL_PROJECT_SLUGS).size).toBe(15);
     expect(CANONICAL_PROJECT_TITLES.some((title) => /backup/i.test(title))).toBe(false);
   });
 
@@ -34,13 +34,21 @@ describe("canonical portfolio projects", () => {
       "alzahaby-loyalty-app",
     ]);
     expect(LISTING_PROJECT_SLUGS).toEqual([
-      ...FEATURED_PROJECT_SLUGS,
+      "warqah-store",
+      "smart-lockers-platform",
+      "autopay-eg",
+      "your-obour-guide",
+      "cashly",
+      "nabd",
+      "atlas-med",
+      "alzahaby-loyalty-app",
+      "chocolate-smart-vending",
+      "wasfaty-smart-vending",
       "riders-shopify-wordpress",
       "sim-express",
       "tawfir",
       "pdf-extractor",
       "pinoyaid",
-      "chocolate-smart-vending",
     ]);
   });
 
@@ -50,12 +58,12 @@ describe("canonical portfolio projects", () => {
 
   it.each([
     ["missing project", validSelection.slice(1)],
-    ["duplicate title", [...validSelection.slice(0, 12), validSelection[0]]],
+    ["duplicate title", [...validSelection.slice(0, -1), validSelection[0]]],
     [
       "backup title",
       [
-        ...validSelection.slice(0, 12),
-        { ...validSelection[12], title: "Wasfaty Smart Vending - Backup" },
+        ...validSelection.slice(0, -1),
+        { ...validSelection[0], title: "Wasfaty Smart Vending - Backup" },
       ],
     ],
     [

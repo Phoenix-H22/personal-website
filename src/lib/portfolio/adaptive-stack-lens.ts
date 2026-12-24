@@ -37,7 +37,7 @@ export const ADAPTIVE_STACK_LENS_MODES = [
         label: "ENGINEERING FOCUS",
         value: "Burst-safe order processing and infrastructure",
       },
-      { label: "PRODUCTION PROOF", value: "100K+ orders · 90K+ customers" },
+      { label: "PRODUCTION PROOF", value: "100K+ orders, 90K+ customers" },
     ],
   },
   {
@@ -47,12 +47,12 @@ export const ADAPTIVE_STACK_LENS_MODES = [
     slug: "smart-lockers-platform",
     caseStudyHref: "/projects/smart-lockers-platform",
     accent: "cool",
-    title: "Smart Medication Lockers",
+    title: "Smart Lockers Platform",
     category: "CONNECTED SYSTEMS",
     description:
-      "A payment-to-device platform that safely controls physical medication lockers.",
+      "A platform that lets business apps open and monitor locker doors through one signed API.",
     metadata: [
-      { label: "SYSTEM FLOW", value: "QR → Payment → MQTT → Device" },
+      { label: "SYSTEM FLOW", value: "Signed API → Redis → MQTT → Door" },
       {
         label: "ENGINEERING FOCUS",
         value: "Traceable commands and safe recovery",
@@ -75,7 +75,7 @@ export const ADAPTIVE_STACK_LENS_MODES = [
         label: "PRODUCT SCOPE",
         value: "Backend · Flutter · Web · Data pipeline",
       },
-      { label: "PRODUCTION PROOF", value: "7K+ locations processed" },
+      { label: "AVAILABLE ON", value: "App Store, Google Play and AppGallery" },
     ],
   },
   {
@@ -95,8 +95,8 @@ export const ADAPTIVE_STACK_LENS_MODES = [
         value: "Webhook reliability and recovery",
       },
       {
-        label: "PRODUCTION PROOF",
-        value: "200+ merchants · 20K+ monthly orders",
+        label: "RESULT",
+        value: "5,000+ messages a week",
       },
     ],
   },

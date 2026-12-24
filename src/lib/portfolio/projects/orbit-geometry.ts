@@ -7,24 +7,19 @@ import {
 } from "@/lib/portfolio/projects/orbit-systems";
 
 /**
- * Pure sonar geometry. Every node sits in its primary domain's sector at a
- * radius chosen by its tier; multiple systems in one sector fan out evenly.
- * All coordinates use the 0–100 space of the sonar's square viewBox, with the
- * centre at (50, 50). Angles follow SVG/CSS convention: 0° points right, +90°
- * points down, so "-90 + sector offset" starts sectors at the top.
+ * Starting positions for the map. Every node sits in its primary domain's
+ * sector, on the ring of its tier; projects in one sector fan out evenly.
+ * `map-layout.ts` then moves crowded nodes apart. Coordinates use a 0 to 100
+ * square with the centre at (50, 50). Angles follow SVG: 0 points right and 90
+ * points down, so sectors start at the top with -90.
  */
 
 const SECTOR_COUNT = ORBIT_DOMAINS.length;
 const SECTOR_STEP = 360 / SECTOR_COUNT;
 const SPREAD_FACTOR = 0.42;
 
-/** Radius at which spokes begin, just outside the core disc. */
-export const CORE_SPOKE_RADIUS = 16;
 /** Radius of the dashed outer ring the sector lines reach. */
 export const RIM_RADIUS = 47.5;
-/** Radius at which rim labels are anchored. */
-export const RIM_LABEL_RADIUS = 49.5;
-
 export interface NodeGeometry {
   x: number;
   y: number;
@@ -37,11 +32,6 @@ export interface NodeGeometry {
 export interface Point {
   x: number;
   y: number;
-}
-
-export interface RimAnchor extends Point {
-  key: string;
-  short: string;
 }
 
 export interface ScanTarget {
@@ -97,41 +87,10 @@ function buildNodeGeometry(): Record<string, NodeGeometry> {
   return geometry;
 }
 
-/** Node coordinates keyed by slug. Static — computed once at module load. */
+/** Node coordinates keyed by slug, computed once at module load. */
 export const ORBIT_NODE_GEOMETRY: Record<string, NodeGeometry> = buildNodeGeometry();
 
 /** Endpoints of the eight sector divider lines, at the outer ring. */
 export const ORBIT_SECTOR_LINES: readonly Point[] = ORBIT_DOMAINS.map((_, sector) =>
   pointAt(-90 + sector * SECTOR_STEP, RIM_RADIUS),
 );
-
-/** Rim label anchors at each sector's midpoint. */
-export const ORBIT_RIM_ANCHORS: readonly RimAnchor[] = ORBIT_DOMAINS.map(
-  (domain, sector) => ({
-    ...pointAt(-90 + sector * SECTOR_STEP + SECTOR_STEP / 2, RIM_LABEL_RADIUS),
-    key: domain.key,
-    short: domain.short,
-  }),
-);
-
-/** Inner endpoint of a node's spoke, on the core disc edge. */
-export function spokeInnerPoint(slug: string): Point {
-  const geo = ORBIT_NODE_GEOMETRY[slug];
-  return {
-    x: round(50 + CORE_SPOKE_RADIUS * Math.cos(geo.angleRad)),
-    y: round(50 + CORE_SPOKE_RADIUS * Math.sin(geo.angleRad)),
-  };
-}
-
-/** Clockwise-from-top angle the sweep points to when locked on a node. */
-export function conicAngle(slug: string): number {
-  const deg = ORBIT_NODE_GEOMETRY[slug].angleDeg;
-  return (((deg + 90) % 360) + 360) % 360;
-}
-
-/** Visible nodes ordered by sweep angle — the order the beam acquires them. */
-export function scanOrder(visibleSlugs: readonly string[]): ScanTarget[] {
-  return visibleSlugs
-    .map((slug) => ({ slug, conic: conicAngle(slug) }))
-    .sort((a, b) => a.conic - b.conic);
-}

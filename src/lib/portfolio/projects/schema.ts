@@ -25,6 +25,12 @@ const ownershipTypeSchema = z.enum([
   "major-contributor",
 ]);
 
+const ownershipLabelSchema = z.enum([
+  "My own product",
+  "Client project",
+  "Built at Theqah.sa",
+]);
+
 const publicStatusSchema = z.enum([
   "live",
   "active-development",
@@ -92,13 +98,14 @@ export const publicProjectContentSchema = z
     shortTagline: z.string().trim().min(1),
     publicSummary: z.string().trim().min(1),
     role: z.string().trim().min(1),
+    ownership: ownershipLabelSchema,
     ownershipType: ownershipTypeSchema,
     status: publicStatusSchema,
     primaryCategory: categorySchema,
     secondaryCategory: categorySchema.nullable(),
     systemType: z.string().trim().min(1),
     strongestCapability: z.string().trim().min(1),
-    technologies: z.array(z.string().trim().min(1)).min(1).max(10),
+    technologies: z.array(z.string().trim().min(1)).min(1).max(14),
     capabilities: z.array(capabilitySchema).min(1),
     verifiedMetrics: z.array(verifiedMetricSchema).max(4),
     links: z.object({
@@ -118,6 +125,16 @@ export const publicProjectContentSchema = z
   .superRefine((project, ctx) => {
     if (project.id !== project.slug) {
       ctx.addIssue({ code: "custom", path: ["id"], message: "id must equal slug" });
+    }
+    if (
+      (project.ownership === "My own product") !==
+      (project.ownershipType === "founder-built")
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["ownership"],
+        message: "ownership and ownershipType must agree",
+      });
     }
     if (project.featured !== (project.featuredOrder !== null)) {
       ctx.addIssue({
@@ -165,7 +182,7 @@ export const publicProjectContentSchema = z
 export const publicProjectsSnapshotSchema = z
   .object({
     schemaVersion: z.literal(1),
-    projects: z.array(publicProjectContentSchema).length(13),
+    projects: z.array(publicProjectContentSchema).length(CANONICAL_PROJECT_SLUGS.length),
   }).strict()
   .superRefine((snapshot, ctx) => {
     const slugs = snapshot.projects.map(({ slug }) => slug);
@@ -210,7 +227,7 @@ export const publicProjectsSnapshotSchema = z
         });
       }
     }
-    if (new Set(listingOrder).size !== 13) {
+    if (new Set(listingOrder).size !== CANONICAL_PROJECT_SLUGS.length) {
       ctx.addIssue({ code: "custom", path: ["projects"], message: "Listing order must be unique" });
     }
     if (featured.join("|") !== FEATURED_PROJECT_SLUGS.join("|")) {

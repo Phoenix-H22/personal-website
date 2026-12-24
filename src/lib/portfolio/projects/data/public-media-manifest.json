@@ -6,36 +6,25 @@
       "assets": [
         {
           "role": "cover-card",
-          "src": "/portfolio/projects/smart-lockers-platform/cover-card.webp",
-          "width": 1200,
-          "height": 675,
-          "aspectRatio": 1.7778,
-          "alt": "Smart Lockers Platform card cover",
+          "src": "/portfolio/projects/smart-lockers-platform/thumb.webp",
+          "width": 640,
+          "height": 400,
+          "aspectRatio": 1.6,
+          "alt": "A wall of smart lockers with clear doors under a lit sign",
           "caption": null,
           "order": 0,
-          "sha256": "2b4b2cd32c392ef152fb9a44622ffe01bce75f713050bd234e227ac2508834a4"
+          "sha256": "fea959d890268b3f2181481acc021170a3ddf77136b1759d8afac71718943d54"
         },
         {
           "role": "cover",
-          "src": "/portfolio/projects/smart-lockers-platform/cover.webp",
-          "width": 1672,
-          "height": 941,
-          "aspectRatio": 1.7768,
-          "alt": "Smart Lockers Platform product cover",
-          "caption": null,
-          "order": 1,
-          "sha256": "5fd06b9324dd83d0914b4aca14096d8928d1a610be42d9b4e6d6fb74c31bd911"
-        },
-        {
-          "role": "architecture",
-          "src": "/portfolio/projects/smart-lockers-platform/architecture.webp",
+          "src": "/portfolio/projects/smart-lockers-platform/card.webp",
           "width": 1600,
           "height": 900,
           "aspectRatio": 1.7778,
-          "alt": "Smart Lockers architecture diagram",
+          "alt": "A wall of smart lockers with clear doors under a lit sign",
           "caption": null,
-          "order": 2,
-          "sha256": "41f4156d285dfe1addb41e924ff5979e092506776b0021374786ce21eb2ca5d0"
+          "order": 1,
+          "sha256": "d50b5e02f2e9934d065918c7242226dbcd30c39adc761e03b243411280e0f9b3"
         },
         {
           "role": "machine-photo",
@@ -43,21 +32,10 @@
           "width": 1448,
           "height": 1086,
           "aspectRatio": 1.3333,
-          "alt": "Real smart-locker machine installation",
+          "alt": "A wall of smart lockers with 24 clear doors.",
           "caption": null,
-          "order": 3,
+          "order": 2,
           "sha256": "a62e4dde70d22a9dea3a8c59b03542575352b4f44ce7a45f653328656a2bb18e"
-        },
-        {
-          "role": "dashboard",
-          "src": "/portfolio/projects/smart-lockers-platform/screenshot-02.webp",
-          "width": 1600,
-          "height": 900,
-          "aspectRatio": 1.7778,
-          "alt": "Smart Lockers operations dashboard",
-          "caption": null,
-          "order": 4,
-          "sha256": "536d89b973ca210ef2d3ebbfdd1cf8a463c3d9f7e012571c617b41ff40ecbd62"
         }
       ]
     },
@@ -66,36 +44,25 @@
       "assets": [
         {
           "role": "cover-card",
-          "src": "/portfolio/projects/warqah-store/cover-card.webp",
-          "width": 1200,
-          "height": 675,
-          "aspectRatio": 1.7778,
-          "alt": "Warqah Store card cover",
-          "caption": null,
+          "src": "/portfolio/projects/warqah-store/thumb.webp",
+          "width": 640,
+          "height": 400,
+          "aspectRatio": 1.6,
+          "alt": "The Warqah Store home page in Arabic, with school supplies, study notes and gifts",
+          "caption": "The storefront.",
           "order": 0,
-          "sha256": "8b46d6b0aa186316cb356e50c666ef62ea66d75ea3666498280183ac41fef13b"
+          "sha256": "84e5953f5be5e6bf5c49de525795447862cf876077a8f21e9cc472d9d15cc77d"
         },
         {
           "role": "cover",
-          "src": "/portfolio/projects/warqah-store/cover.webp",
+          "src": "/portfolio/projects/warqah-store/card.webp",
           "width": 1600,
           "height": 900,
           "aspectRatio": 1.7778,
-          "alt": "Warqah Store production commerce platform cover",
-          "caption": null,
+          "alt": "The Warqah Store home page in Arabic, with school supplies, study notes and gifts",
+          "caption": "The storefront.",
           "order": 1,
-          "sha256": "6cb9ef5dd8a8c212502d661f9feb6cf566a2b70d06a2b7282252a42143dca694"
-        },
-        {
-          "role": "architecture",
-          "src": "/portfolio/projects/warqah-store/architecture.webp",
-          "width": 1536,
-          "height": 1024,
-          "aspectRatio": 1.5,
-          "alt": "Warqah Store architecture overview",
-          "caption": null,
-          "order": 2,
-          "sha256": "cff0fdb41cee26f5823f2de08d585c071445177caee1502527376757fc8df88a"
+          "sha256": "1fbf7556a8ab87dcdc955ad026bb50b72b803cc1ccb307d5436f6e4e4324e969"
         },
         {
           "role": "product-screenshot",
@@ -103,32 +70,10 @@
           "width": 1600,
           "height": 774,
           "aspectRatio": 2.0672,
-          "alt": "Warqah storefront experience",
-          "caption": null,
-          "order": 3,
+          "alt": "The full Warqah Store home page in Arabic",
+          "caption": "The storefront.",
+          "order": 2,
           "sha256": "710af1d26917be1ff6e9f169e727c904ad38e242dd2a6ae773bc13048f22819f"
-        },
-        {
-          "role": "dashboard",
-          "src": "/portfolio/projects/warqah-store/screenshot-02.webp",
-          "width": 1600,
-          "height": 590,
-          "aspectRatio": 2.7119,
-          "alt": "Warqah operations dashboard",
-          "caption": null,
-          "order": 4,
-          "sha256": "8e42e05dac7b584f8e76eaaf8ebb0369a0a377f245babd42630f3e30ed37a147"
-        },
-        {
-          "role": "dashboard",
-          "src": "/portfolio/projects/warqah-store/screenshot-03.webp",
-          "width": 873,
-          "height": 731,
-          "aspectRatio": 1.1943,
-          "alt": "Warqah infrastructure dashboard",
-          "caption": null,
-          "order": 5,
-          "sha256": "d2412433ebc9f9083a660296dfd6bea91629e60730d842a6f595a376fa945ee1"
         }
       ]
     },
@@ -137,69 +82,36 @@
       "assets": [
         {
           "role": "cover-card",
-          "src": "/portfolio/projects/your-obour-guide/cover-card.webp",
-          "width": 1200,
-          "height": 675,
-          "aspectRatio": 1.7778,
-          "alt": "Your Obour Guide card cover",
-          "caption": null,
+          "src": "/portfolio/projects/your-obour-guide/thumb.webp",
+          "width": 640,
+          "height": 400,
+          "aspectRatio": 1.6,
+          "alt": "Your Obour Guide home screen in Arabic, with search, quick filters and the places map",
+          "caption": "The Arabic home screen.",
           "order": 0,
-          "sha256": "27d14565b871b7a3fad9640ed03a98e50e35b0cfcb2165e51947a83ef45a267d"
+          "sha256": "a3a4343c4adaf3fdacc639760057cf1497f076a9c55a380daa34895409e10743"
         },
         {
           "role": "cover",
-          "src": "/portfolio/projects/your-obour-guide/cover.webp",
-          "width": 1672,
-          "height": 941,
-          "aspectRatio": 1.7768,
-          "alt": "Your Obour Guide case-study cover",
-          "caption": null,
+          "src": "/portfolio/projects/your-obour-guide/card.webp",
+          "width": 1600,
+          "height": 900,
+          "aspectRatio": 1.7778,
+          "alt": "Your Obour Guide home screen in Arabic, with search, quick filters and the places map",
+          "caption": "The Arabic home screen.",
           "order": 1,
-          "sha256": "f8f557c2868793fe9ba728a4bed856aa7278a3c71f77f677c3681ea9b659f80c"
-        },
-        {
-          "role": "architecture",
-          "src": "/portfolio/projects/your-obour-guide/architecture.webp",
-          "width": 1536,
-          "height": 1024,
-          "aspectRatio": 1.5,
-          "alt": "Your Obour Guide architecture overview",
-          "caption": null,
-          "order": 2,
-          "sha256": "25f08b8599355aeb16a3576d8e253191d0564dd58428e425c82b405eec7f31c8"
+          "sha256": "2dc2bd8d14af7d4911ee2dc67e0383b260605f76ec28b0613adbf1ff9c3b3317"
         },
         {
           "role": "mobile-screenshot",
-          "src": "/portfolio/projects/your-obour-guide/screenshot-01.webp",
-          "width": 573,
-          "height": 1280,
-          "aspectRatio": 0.4477,
-          "alt": "Your Obour Guide mobile home",
-          "caption": null,
-          "order": 3,
-          "sha256": "9839b59c4e658b0c4b161dc053cd54768717b25d6207481ae100bab51bfddab2"
-        },
-        {
-          "role": "dashboard",
-          "src": "/portfolio/projects/your-obour-guide/screenshot-02.webp",
-          "width": 1600,
-          "height": 1118,
-          "aspectRatio": 1.4311,
-          "alt": "Your Obour Guide admin dashboard",
-          "caption": null,
-          "order": 4,
-          "sha256": "112b654ca4172501ae055ca7ce8109c36d3556ae2f10e4fe6bccc70527df0bd1"
-        },
-        {
-          "role": "product-screenshot",
-          "src": "/portfolio/projects/your-obour-guide/screenshot-03.webp",
-          "width": 1600,
-          "height": 644,
-          "aspectRatio": 2.4845,
-          "alt": "Your Obour Guide public website",
-          "caption": null,
-          "order": 5,
-          "sha256": "d54c4706eaf9c4f659c77ab65a98e75bbc90d797f1b7d8c7146cab394d583118"
+          "src": "/portfolio/projects/your-obour-guide/screen-home-ar.webp",
+          "width": 1080,
+          "height": 2240,
+          "aspectRatio": 0.4821,
+          "alt": "Your Obour Guide home screen in Arabic",
+          "caption": "The Arabic home screen.",
+          "order": 2,
+          "sha256": "c932a529d3ebff3654ca1d53c8c80c361c16dbd837aaa1dc413b6485fed80c75"
         }
       ]
     },
@@ -208,68 +120,35 @@
       "assets": [
         {
           "role": "cover-card",
-          "src": "/portfolio/projects/autopay-eg/cover-card.webp",
-          "width": 1200,
-          "height": 675,
-          "aspectRatio": 1.7778,
-          "alt": "Autopay EG card cover",
-          "caption": null,
+          "src": "/portfolio/projects/autopay-eg/thumb.webp",
+          "width": 640,
+          "height": 400,
+          "aspectRatio": 1.6,
+          "alt": "Autopay EG invoice page in Arabic, asking the customer to pay with Vodafone Cash or InstaPay",
+          "caption": "Invoice page for a demo store.",
           "order": 0,
-          "sha256": "f42ab4ff67ced807d9e51a4803abc46229164f9e0c6aa345e174c92685533297"
+          "sha256": "b6d9f671db3584a4267d4302412d98d059ba43c136ac180498064b1b23010a06"
         },
         {
           "role": "cover",
-          "src": "/portfolio/projects/autopay-eg/cover.webp",
-          "width": 1672,
-          "height": 941,
-          "aspectRatio": 1.7768,
-          "alt": "Autopay EG payment automation platform cover",
-          "caption": null,
-          "order": 1,
-          "sha256": "8e0ac37b7bdacd1bc99b9771873b46df90773bb9e0b3c02e5d378f155e5f1faf"
-        },
-        {
-          "role": "architecture",
-          "src": "/portfolio/projects/autopay-eg/architecture.webp",
+          "src": "/portfolio/projects/autopay-eg/card.webp",
           "width": 1600,
           "height": 900,
           "aspectRatio": 1.7778,
-          "alt": "Autopay EG architecture overview",
-          "caption": null,
-          "order": 2,
-          "sha256": "90dc6130d9969d4674b9189a41b7505acf8e5e22461ca0a409c4a0687b75f464"
+          "alt": "Autopay EG invoice page in Arabic, asking the customer to pay with Vodafone Cash or InstaPay",
+          "caption": "Invoice page for a demo store.",
+          "order": 1,
+          "sha256": "a9499b0aa297ce192ce5e33a42ac3d9ef0699860c9f5ebb17c3228a3edb5f037"
         },
         {
           "role": "product-screenshot",
-          "src": "/portfolio/projects/autopay-eg/screenshot-01.webp",
-          "width": 1600,
-          "height": 761,
-          "aspectRatio": 2.1025,
-          "alt": "Autopay EG landing experience",
-          "caption": null,
-          "order": 3,
-          "sha256": "bd866a0207a9686e3fa2e3d6c28ddb0fd395699db76d3ba6e81f2c30989d1d9a"
-        },
-        {
-          "role": "dashboard",
-          "src": "/portfolio/projects/autopay-eg/screenshot-02.webp",
-          "width": 1600,
-          "height": 507,
-          "aspectRatio": 3.1558,
-          "alt": "Autopay EG administration dashboard",
-          "caption": null,
-          "order": 4,
-          "sha256": "185d1a9ce906c2bda617d15b5a9e63185d4e688620890bba54ffa4d17438b8db"
-        },
-        {
-          "role": "integration-flow",
           "src": "/portfolio/projects/autopay-eg/screenshot-03.webp",
           "width": 1082,
           "height": 812,
           "aspectRatio": 1.3325,
-          "alt": "Autopay EG payment workflow",
-          "caption": null,
-          "order": 5,
+          "alt": "The full Autopay EG invoice page for a demo store",
+          "caption": "Invoice page for a demo store.",
+          "order": 2,
           "sha256": "d5e614034cbe911809097769c3a454ebe33a3235d1e3a3dbc51f141ca8b65bd5"
         }
       ]
@@ -279,36 +158,25 @@
       "assets": [
         {
           "role": "cover-card",
-          "src": "/portfolio/projects/nabd/cover-card.webp",
-          "width": 1200,
-          "height": 675,
-          "aspectRatio": 1.7778,
-          "alt": "NABD card cover",
-          "caption": null,
+          "src": "/portfolio/projects/nabd/thumb.webp",
+          "width": 640,
+          "height": 400,
+          "aspectRatio": 1.6,
+          "alt": "A store event goes through NABD and out to WhatsApp and Telegram",
+          "caption": "Illustration.",
           "order": 0,
-          "sha256": "a23d00b1c6dc45cab122b65d463190f39ca3f7b3258498bd1bf2a40d1e44b23a"
+          "sha256": "9e6218f6191da8621d7a58f0db44e993fa34324b1d96b16b35dc52df03f02e3d"
         },
         {
           "role": "cover",
-          "src": "/portfolio/projects/nabd/cover.webp",
-          "width": 1672,
-          "height": 941,
-          "aspectRatio": 1.7768,
-          "alt": "NABD messaging platform cover",
-          "caption": null,
+          "src": "/portfolio/projects/nabd/card.webp",
+          "width": 1600,
+          "height": 900,
+          "aspectRatio": 1.7778,
+          "alt": "A store event goes through NABD and out to WhatsApp and Telegram",
+          "caption": "Illustration.",
           "order": 1,
-          "sha256": "396ecf260e4f8b1c91cb6684f086cbc854a76f01ad0788497beedec1f1c515e8"
-        },
-        {
-          "role": "architecture",
-          "src": "/portfolio/projects/nabd/architecture.webp",
-          "width": 1536,
-          "height": 1024,
-          "aspectRatio": 1.5,
-          "alt": "NABD architecture overview",
-          "caption": null,
-          "order": 2,
-          "sha256": "ba12d1e106b312e63cec99cb08745610623971a2da1a6a56b27f609e936ba511"
+          "sha256": "bd74c152b73382fc5b239c04fde9528429a0ce515ba97ef5b52bec0311524dc4"
         }
       ]
     },
@@ -317,36 +185,25 @@
       "assets": [
         {
           "role": "cover-card",
-          "src": "/portfolio/projects/wasfaty-smart-vending/cover-card.webp",
-          "width": 1200,
-          "height": 675,
-          "aspectRatio": 1.7778,
-          "alt": "Wasfaty Smart Vending card cover",
-          "caption": null,
+          "src": "/portfolio/projects/wasfaty-smart-vending/thumb.webp",
+          "width": 640,
+          "height": 400,
+          "aspectRatio": 1.6,
+          "alt": "A prescription is loaded and authorised, a vending machine dispenses the medicine, then the claim is sent",
+          "caption": "Illustration.",
           "order": 0,
-          "sha256": "7fa119997d1610312be2263fa7f245445956c225f19584cf23b8bc7a16fb5e31"
+          "sha256": "3a08098501a18ae25e9b5933734e62ab9c63c5d1a0c3634d19d999cffe36e98b"
         },
         {
           "role": "cover",
-          "src": "/portfolio/projects/wasfaty-smart-vending/cover.webp",
+          "src": "/portfolio/projects/wasfaty-smart-vending/card.webp",
           "width": 1600,
           "height": 900,
           "aspectRatio": 1.7778,
-          "alt": "Wasfaty Smart Vending platform cover",
-          "caption": null,
+          "alt": "A prescription is loaded and authorised, a vending machine dispenses the medicine, then the claim is sent",
+          "caption": "Illustration.",
           "order": 1,
-          "sha256": "31e10abe423333ed4d88cf7a014eb85a67693da9400e577baddf6ed0c143bada"
-        },
-        {
-          "role": "architecture",
-          "src": "/portfolio/projects/wasfaty-smart-vending/architecture.webp",
-          "width": 1600,
-          "height": 900,
-          "aspectRatio": 1.7778,
-          "alt": "Wasfaty Smart Vending architecture overview",
-          "caption": null,
-          "order": 2,
-          "sha256": "e1e350782d3b3ef020ee11f0e1d846244aa423baa46c75946c728442b0e0c27a"
+          "sha256": "7ef03c8879119ca43c22d60af3cc74fba6e62ddafd933e8636db035a3d9fd629"
         }
       ]
     },
@@ -355,36 +212,25 @@
       "assets": [
         {
           "role": "cover-card",
-          "src": "/portfolio/projects/alzahaby-loyalty-app/cover-card.webp",
-          "width": 1200,
-          "height": 675,
-          "aspectRatio": 1.7778,
-          "alt": "Alzahaby Loyalty App card cover",
-          "caption": null,
+          "src": "/portfolio/projects/alzahaby-loyalty-app/thumb.webp",
+          "width": 640,
+          "height": 400,
+          "aspectRatio": 1.6,
+          "alt": "The Alzahaby loyalty app on a phone beside a member card with a code to scan",
+          "caption": "Illustration.",
           "order": 0,
-          "sha256": "5e9aee881ff12a8518c496077563248a4fcbae088163f4715770cf54f46b58fd"
+          "sha256": "4fc230f7d2afe3790210e0dd600c0ec3ecfdac8d9bb5e967407242482c303009"
         },
         {
           "role": "cover",
-          "src": "/portfolio/projects/alzahaby-loyalty-app/cover.webp",
+          "src": "/portfolio/projects/alzahaby-loyalty-app/card.webp",
           "width": 1600,
           "height": 900,
           "aspectRatio": 1.7778,
-          "alt": "Alzahaby Loyalty App cover",
-          "caption": null,
+          "alt": "The Alzahaby loyalty app on a phone beside a member card with a code to scan",
+          "caption": "Illustration.",
           "order": 1,
-          "sha256": "3bda4f43feaa05fdf511777b91610bf75942f8ad594389b8a36f6387de485da8"
-        },
-        {
-          "role": "architecture",
-          "src": "/portfolio/projects/alzahaby-loyalty-app/architecture.webp",
-          "width": 1600,
-          "height": 900,
-          "aspectRatio": 1.7778,
-          "alt": "Alzahaby Loyalty App architecture overview",
-          "caption": null,
-          "order": 2,
-          "sha256": "514a4a89a3ec258c245a4cb62269aa40eaca4bc473825201737397adc4d500cc"
+          "sha256": "8d814d461a98ec046f9159702113986b3078e8987890b7f3fb723f49c9244a77"
         }
       ]
     },
@@ -393,58 +239,25 @@
       "assets": [
         {
           "role": "cover-card",
-          "src": "/portfolio/projects/riders-shopify-wordpress/cover-card.webp",
-          "width": 1200,
-          "height": 675,
-          "aspectRatio": 1.7778,
-          "alt": "Riders Shopify & WordPress Integrations card cover",
-          "caption": null,
+          "src": "/portfolio/projects/riders-shopify-wordpress/thumb.webp",
+          "width": 640,
+          "height": 400,
+          "aspectRatio": 1.6,
+          "alt": "Riders sits between an online store and a delivery route across Kuwait",
+          "caption": "Illustration.",
           "order": 0,
-          "sha256": "bd7e5e9659648aa68c0aa589f63db6fbb5bb3ce497947bab341aadba14d36f3e"
+          "sha256": "b24df4cbfadcf6556ccf9ca81cbbd44599ccac920f633b1d8caf5a94b4293c0a"
         },
         {
           "role": "cover",
-          "src": "/portfolio/projects/riders-shopify-wordpress/cover.webp",
-          "width": 1672,
-          "height": 941,
-          "aspectRatio": 1.7768,
-          "alt": "Riders Shopify and WooCommerce integrations cover",
-          "caption": null,
-          "order": 1,
-          "sha256": "55e2c4fc5b70c5900d37002ced543c0568583c07fe5486ccba6a50bc5c629f04"
-        },
-        {
-          "role": "product-screenshot",
-          "src": "/portfolio/projects/riders-shopify-wordpress/screenshot-01.webp",
-          "width": 745,
-          "height": 1600,
-          "aspectRatio": 0.4656,
-          "alt": "Riders Shipping Shopify App Store listing",
-          "caption": null,
-          "order": 2,
-          "sha256": "a23ca4d37719f2c491488849316674f72d638a432c3b8173317c91a92ab8ed6c"
-        },
-        {
-          "role": "dashboard",
-          "src": "/portfolio/projects/riders-shopify-wordpress/screenshot-02.webp",
+          "src": "/portfolio/projects/riders-shopify-wordpress/card.webp",
           "width": 1600,
           "height": 900,
           "aspectRatio": 1.7778,
-          "alt": "Riders Shopify application settings",
-          "caption": null,
-          "order": 3,
-          "sha256": "78919b410d4d0f6769a98b290e7c976deeedfbbefe36cf0910708e76b7f797b9"
-        },
-        {
-          "role": "product-screenshot",
-          "src": "/portfolio/projects/riders-shopify-wordpress/screenshot-03.webp",
-          "width": 473,
-          "height": 1600,
-          "aspectRatio": 0.2956,
-          "alt": "Riders Delivery WooCommerce WordPress.org listing",
-          "caption": null,
-          "order": 4,
-          "sha256": "57ec22c0eb23169ff6e372bc93a32ce10d377e6d351385bf2860f4adb53baa93"
+          "alt": "Riders sits between an online store and a delivery route across Kuwait",
+          "caption": "Illustration.",
+          "order": 1,
+          "sha256": "c6fd2ce7d91f1c7b235d41ac138ae4f892c5116500df5c9854a01875a7058d12"
         }
       ]
     },
@@ -453,36 +266,25 @@
       "assets": [
         {
           "role": "cover-card",
-          "src": "/portfolio/projects/chocolate-smart-vending/cover-card.webp",
-          "width": 1200,
-          "height": 675,
-          "aspectRatio": 1.7778,
-          "alt": "Chocolate Smart Vending card cover",
-          "caption": null,
+          "src": "/portfolio/projects/chocolate-smart-vending/thumb.webp",
+          "width": 640,
+          "height": 400,
+          "aspectRatio": 1.6,
+          "alt": "A phone with a chocolate order, an open gift box and a locker that is ready to collect from",
+          "caption": "Illustration.",
           "order": 0,
-          "sha256": "f6f6a38ea09341de4c3a7a535a21aa9ec6a680fe37f6ffc5563c5e54997ea31a"
+          "sha256": "28ee645b66b870e47b773cfb60562ae3ee0313daca4aa65834d9f75c17322be6"
         },
         {
           "role": "cover",
-          "src": "/portfolio/projects/chocolate-smart-vending/cover.webp",
-          "width": 1672,
-          "height": 941,
-          "aspectRatio": 1.7768,
-          "alt": "Chocolate Smart Vending platform cover",
-          "caption": null,
-          "order": 1,
-          "sha256": "72bc45f4c2b6483bd923885301d38af9cf46c513d3cb1e062ef692aaa6509cc2"
-        },
-        {
-          "role": "architecture",
-          "src": "/portfolio/projects/chocolate-smart-vending/architecture.webp",
+          "src": "/portfolio/projects/chocolate-smart-vending/card.webp",
           "width": 1600,
           "height": 900,
           "aspectRatio": 1.7778,
-          "alt": "Chocolate Smart Vending architecture overview",
-          "caption": null,
-          "order": 2,
-          "sha256": "7b49e51a71c73c489ad8f445f59f309020e4e30d9836ba6babb064fe37f11c49"
+          "alt": "A phone with a chocolate order, an open gift box and a locker that is ready to collect from",
+          "caption": "Illustration.",
+          "order": 1,
+          "sha256": "57e67db3d7224e993505e736345802309e8d0769b2c4a876d69a4e1b7acf9cd4"
         }
       ]
     },
@@ -491,36 +293,25 @@
       "assets": [
         {
           "role": "cover-card",
-          "src": "/portfolio/projects/sim-express/cover-card.webp",
-          "width": 1200,
-          "height": 675,
-          "aspectRatio": 1.7778,
-          "alt": "SIM Express card cover",
-          "caption": null,
+          "src": "/portfolio/projects/sim-express/thumb.webp",
+          "width": 640,
+          "height": 400,
+          "aspectRatio": 1.6,
+          "alt": "A self-service kiosk with four steps: choose a package, identity step, activate, SIM or eSIM",
+          "caption": "Illustration.",
           "order": 0,
-          "sha256": "f01336f580ce9b0a5e9c21d9e3a6755529f41f0b58ebdeee417344bee76f107c"
+          "sha256": "31a986a66e6296913757fb4a8f6d905204db3b94a8122387fb33ae8e943da861"
         },
         {
           "role": "cover",
-          "src": "/portfolio/projects/sim-express/cover.webp",
+          "src": "/portfolio/projects/sim-express/card.webp",
           "width": 1600,
           "height": 900,
           "aspectRatio": 1.7778,
-          "alt": "SIM Express telecom kiosk platform cover",
-          "caption": null,
+          "alt": "A self-service kiosk with four steps: choose a package, identity step, activate, SIM or eSIM",
+          "caption": "Illustration.",
           "order": 1,
-          "sha256": "ec4b51b4237a9f251c8be6f8dca0c199c9379fa08d9c404886144c53b4457cec"
-        },
-        {
-          "role": "architecture",
-          "src": "/portfolio/projects/sim-express/architecture.webp",
-          "width": 1600,
-          "height": 900,
-          "aspectRatio": 1.7778,
-          "alt": "SIM Express architecture overview",
-          "caption": null,
-          "order": 2,
-          "sha256": "cf3c33d0dc4556eeaceddd395ce4f0187951d75ffa21d599323bac2a91ae9e87"
+          "sha256": "1bf184278170484d9f91f0e1d1502f12d88db37bf14dd730e73526aa97be0414"
         }
       ]
     },
@@ -529,36 +320,25 @@
       "assets": [
         {
           "role": "cover-card",
-          "src": "/portfolio/projects/tawfir/cover-card.webp",
-          "width": 1200,
-          "height": 675,
-          "aspectRatio": 1.7778,
-          "alt": "Tawfir card cover",
-          "caption": null,
+          "src": "/portfolio/projects/tawfir/thumb.webp",
+          "width": 640,
+          "height": 400,
+          "aspectRatio": 1.6,
+          "alt": "Two Tawfir customer app screens: the opening screen and the list of food categories",
+          "caption": "Customer app screens. Another developer built the app; I built the backend and web.",
           "order": 0,
-          "sha256": "2da2cc0075e48c3cd731f32177ea17e2a46928882dbfce12f039afbc40d27338"
+          "sha256": "6de602aa399c18fc74c1abaf1d3067fb0a6ece7bd1b09548f6bcd7354835b89f"
         },
         {
           "role": "cover",
-          "src": "/portfolio/projects/tawfir/cover.webp",
+          "src": "/portfolio/projects/tawfir/card.webp",
           "width": 1600,
           "height": 900,
           "aspectRatio": 1.7778,
-          "alt": "Tawfir surplus-food marketplace cover",
-          "caption": null,
+          "alt": "Two Tawfir customer app screens: the opening screen and the list of food categories",
+          "caption": "Customer app screens. Another developer built the app; I built the backend and web.",
           "order": 1,
-          "sha256": "5012ed61135ee0377cfa091c7e90d675af71453275da729c8178383925a41b04"
-        },
-        {
-          "role": "architecture",
-          "src": "/portfolio/projects/tawfir/architecture.webp",
-          "width": 1600,
-          "height": 900,
-          "aspectRatio": 1.7778,
-          "alt": "Tawfir architecture overview",
-          "caption": null,
-          "order": 2,
-          "sha256": "6fdc2a8c1d39e8a49a0f7cfaeecb50ed7c7e7953aa943ccf0463ace8827692ea"
+          "sha256": "24183e4514391186f6ea6767227eb4baba80db98c6df5caa3ae12fb5236d0571"
         }
       ]
     },
@@ -567,36 +347,25 @@
       "assets": [
         {
           "role": "cover-card",
-          "src": "/portfolio/projects/pdf-extractor/cover-card.webp",
-          "width": 1200,
-          "height": 675,
-          "aspectRatio": 1.7778,
-          "alt": "PDF Extractor card cover",
-          "caption": null,
+          "src": "/portfolio/projects/pdf-extractor/thumb.webp",
+          "width": 640,
+          "height": 400,
+          "aspectRatio": 1.6,
+          "alt": "A PDF or Word file is read directly, or with OCR when it is a scan, and becomes clean text",
+          "caption": "Illustration.",
           "order": 0,
-          "sha256": "8cce9186f2d3848fa5481576ee14e98b6d7df9f9199b280e24ca0d0a48d4c941"
+          "sha256": "3954f7e2be80d332960c99096d838edfea8a10131b760f618aed640113a6ee2c"
         },
         {
           "role": "cover",
-          "src": "/portfolio/projects/pdf-extractor/cover.webp",
+          "src": "/portfolio/projects/pdf-extractor/card.webp",
           "width": 1600,
           "height": 900,
           "aspectRatio": 1.7778,
-          "alt": "PDF Extractor document platform cover",
-          "caption": null,
+          "alt": "A PDF or Word file is read directly, or with OCR when it is a scan, and becomes clean text",
+          "caption": "Illustration.",
           "order": 1,
-          "sha256": "c097906402955e58c730c925b448978aca08329e45563625f0df01fcf0bd9508"
-        },
-        {
-          "role": "architecture",
-          "src": "/portfolio/projects/pdf-extractor/architecture.webp",
-          "width": 1600,
-          "height": 900,
-          "aspectRatio": 1.7778,
-          "alt": "PDF Extractor architecture overview",
-          "caption": null,
-          "order": 2,
-          "sha256": "54fcb62794cd7e1040d775df11dd5e0fb8c03ec626e099e7ad476a0c9ad2dfbd"
+          "sha256": "ef64d2ccab2a3ef663ebbd53bfc2da36a08ee973150e26602c5cfcf39a742d28"
         }
       ]
     },
@@ -605,36 +374,112 @@
       "assets": [
         {
           "role": "cover-card",
-          "src": "/portfolio/projects/pinoyaid/cover-card.webp",
-          "width": 1200,
-          "height": 675,
-          "aspectRatio": 1.7778,
-          "alt": "PinoyAid card cover",
-          "caption": null,
+          "src": "/portfolio/projects/pinoyaid/thumb.webp",
+          "width": 640,
+          "height": 400,
+          "aspectRatio": 1.6,
+          "alt": "A campaign is submitted, reviewed and published, then receives a donation and a withdrawal",
+          "caption": "Illustration.",
           "order": 0,
-          "sha256": "8336494515401bfccce2389266454a3e2cdb8cc831f527663bfe9ae79abdccb6"
+          "sha256": "5a79e910771e71fc956ccbe4f1b9837bad50b3b15d73e16320ff9e4dd6dbd1cb"
         },
         {
           "role": "cover",
-          "src": "/portfolio/projects/pinoyaid/cover.webp",
-          "width": 1672,
-          "height": 941,
-          "aspectRatio": 1.7768,
-          "alt": "PinoyAid crowdfunding platform cover",
-          "caption": null,
-          "order": 1,
-          "sha256": "bfe771b6989d37a693768815b0d1cb39f65a4492722785d0629b9f5bcc34a2fd"
-        },
-        {
-          "role": "architecture",
-          "src": "/portfolio/projects/pinoyaid/architecture.webp",
+          "src": "/portfolio/projects/pinoyaid/card.webp",
           "width": 1600,
           "height": 900,
           "aspectRatio": 1.7778,
-          "alt": "PinoyAid architecture overview",
+          "alt": "A campaign is submitted, reviewed and published, then receives a donation and a withdrawal",
+          "caption": "Illustration.",
+          "order": 1,
+          "sha256": "6250c4951cb5c1d93673e3519a3329b94b16ecde4127d9424f954992f3954d10"
+        }
+      ]
+    },
+    {
+      "slug": "cashly",
+      "assets": [
+        {
+          "role": "cover-card",
+          "src": "/portfolio/projects/cashly/thumb.webp",
+          "width": 640,
+          "height": 400,
+          "aspectRatio": 1.6,
+          "alt": "Cashly home screens in English and Arabic, showing the money left after commitments",
+          "caption": "English and Arabic home screens with sample data.",
+          "order": 0,
+          "sha256": "f6bb88bc5bce073c1e88c96f7d3d2e5c2c555b3a69b3ac8b9244bc98f89245b5"
+        },
+        {
+          "role": "cover",
+          "src": "/portfolio/projects/cashly/card.webp",
+          "width": 1600,
+          "height": 900,
+          "aspectRatio": 1.7778,
+          "alt": "Cashly home screens in English and Arabic, showing the money left after commitments",
+          "caption": "English and Arabic home screens with sample data.",
+          "order": 1,
+          "sha256": "e51287ae3540896c683b578b674cb3be9474c94e1d012fdc1ed545d5fa2f0d54"
+        },
+        {
+          "role": "mobile-screenshot",
+          "src": "/portfolio/projects/cashly/store-home-en.webp",
+          "width": 1080,
+          "height": 1920,
+          "aspectRatio": 0.5625,
+          "alt": "Cashly store picture with the English home screen and sample data",
           "caption": null,
           "order": 2,
-          "sha256": "0ba3d4fef50ddded70d80095b23408a97a8b518da45eaaa8a5e5506273174972"
+          "sha256": "ad5f6f17d4833bc38d38e0e69f7983baff099644ef06d990440ba6afa6d28274"
+        },
+        {
+          "role": "mobile-screenshot",
+          "src": "/portfolio/projects/cashly/store-home-ar.webp",
+          "width": 1080,
+          "height": 1920,
+          "aspectRatio": 0.5625,
+          "alt": "Cashly store picture with the Arabic home screen and sample data",
+          "caption": null,
+          "order": 3,
+          "sha256": "c16a24e3dcc1729e3ae6a8860f5693dc6af1f9f0bf605c8bbf6bf639c6c6ef96"
+        }
+      ]
+    },
+    {
+      "slug": "atlas-med",
+      "assets": [
+        {
+          "role": "cover-card",
+          "src": "/portfolio/projects/atlas-med/thumb.webp",
+          "width": 640,
+          "height": 400,
+          "aspectRatio": 1.6,
+          "alt": "The Atlas Med logo with its line, Your map to excellence",
+          "caption": null,
+          "order": 0,
+          "sha256": "9c2fc28ded1478a4072ece0192c5a89cf1ac50b98e3f1e33145ad6d629638f55"
+        },
+        {
+          "role": "cover",
+          "src": "/portfolio/projects/atlas-med/card.webp",
+          "width": 1600,
+          "height": 900,
+          "aspectRatio": 1.7778,
+          "alt": "The Atlas Med logo with its line, Your map to excellence",
+          "caption": null,
+          "order": 1,
+          "sha256": "5e7113ed8637dc464526a2006622963d53df56d275069aa2a9a12f09dabdc96b"
+        },
+        {
+          "role": "product-screenshot",
+          "src": "/portfolio/projects/atlas-med/brand.webp",
+          "width": 1200,
+          "height": 630,
+          "aspectRatio": 1.9048,
+          "alt": "The Atlas Med logo with its line, Your map to excellence",
+          "caption": null,
+          "order": 2,
+          "sha256": "0094d5f5c1ee45b4172dfbe24b4ec04ed3396c58ea1a999720d13ba23d432d4e"
         }
       ]
     }

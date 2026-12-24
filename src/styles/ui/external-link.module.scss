@@ -1,0 +1,24 @@
+@use "mixins" as ui;
+
+.link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  text-decoration: underline;
+  text-decoration-color: var(--color-signal-cyan);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  svg {
+    flex: none;
+  }
+}
+
+.hint {
+  @include ui.visually-hidden;
+}

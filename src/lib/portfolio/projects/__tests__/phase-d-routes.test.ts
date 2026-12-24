@@ -96,7 +96,7 @@ describe("Phase D public work routes", () => {
         ),
       ),
     ).toBe(true);
-    expect(CANONICAL_PROJECT_SLUGS).toHaveLength(13);
+    expect(CANONICAL_PROJECT_SLUGS).toHaveLength(15);
   });
 
   it("backs every case study with canonical project data and explicit framing", async () => {
@@ -105,10 +105,6 @@ describe("Phase D public work routes", () => {
     );
 
     expect(projects.map((project) => project?.slug)).toEqual(CASE_STUDY_SLUGS);
-    expect(projects.every((project) => project?.architectureDiagram)).toBe(true);
-    expect(projects.every((project) => project && project.verifiedMetrics.length > 0)).toBe(
-      true,
-    );
     expect(Object.keys(CASE_STUDY_PRESENTATION).sort()).toEqual(
       [...CASE_STUDY_SLUGS].sort(),
     );
@@ -116,7 +112,7 @@ describe("Phase D public work routes", () => {
 
   it("exposes the listing and every project slug to crawlers", () => {
     const paths = sitemap().map(({ url }) => new URL(url).pathname);
-    expect(paths).toEqual(["/", "/v2", "/projects", ...allProjectPaths()]);
+    expect(paths).toEqual(["/", "/projects", ...allProjectPaths()]);
     expect(robots().rules).toEqual(
       expect.arrayContaining([
         expect.objectContaining({

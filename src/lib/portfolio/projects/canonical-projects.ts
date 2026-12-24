@@ -1,39 +1,48 @@
+/**
+ * The 15 projects in the order the site lists them. Titles and slugs run in
+ * parallel; every other list of projects is checked against these two.
+ */
 export const CANONICAL_PROJECT_TITLES = [
-  "Smart Lockers Platform",
-  "Riders Shopify & WordPress Integrations",
-  "Alzahaby Loyalty App",
-  "Autopay EG",
   "Warqah Store",
+  "Smart Lockers Platform",
+  "Autopay EG",
   "Your Obour Guide",
-  "Chocolate Smart Vending",
+  "Cashly",
   "NABD",
-  "PDF Extractor",
-  "PinoyAid",
+  "Atlas Med",
+  "Alzahaby Loyalty App",
+  "Chocolate Smart Vending",
+  "Wasfaty Smart Vending",
+  "Riders Integrations",
   "SIM Express",
   "Tawfir",
-  "Wasfaty Smart Vending",
+  "PDF Extractor",
+  "PinoyAid",
 ] as const;
 
 export const CANONICAL_PROJECT_SLUGS = [
-  "smart-lockers-platform",
-  "riders-shopify-wordpress",
-  "alzahaby-loyalty-app",
-  "autopay-eg",
   "warqah-store",
+  "smart-lockers-platform",
+  "autopay-eg",
   "your-obour-guide",
-  "chocolate-smart-vending",
+  "cashly",
   "nabd",
-  "pdf-extractor",
-  "pinoyaid",
+  "atlas-med",
+  "alzahaby-loyalty-app",
+  "chocolate-smart-vending",
+  "wasfaty-smart-vending",
+  "riders-shopify-wordpress",
   "sim-express",
   "tawfir",
-  "wasfaty-smart-vending",
+  "pdf-extractor",
+  "pinoyaid",
 ] as const;
 
 export const CANONICAL_PROJECTS = CANONICAL_PROJECT_TITLES.map(
   (title, index) => ({ title, slug: CANONICAL_PROJECT_SLUGS[index] }),
 );
 
+/** Read only by the retired home explorer. The home page uses `LIVE_SYSTEMS`. */
 export const FEATURED_PROJECT_SLUGS = [
   "smart-lockers-platform",
   "warqah-store",
@@ -44,15 +53,8 @@ export const FEATURED_PROJECT_SLUGS = [
   "alzahaby-loyalty-app",
 ] as const;
 
-export const LISTING_PROJECT_SLUGS = [
-  ...FEATURED_PROJECT_SLUGS,
-  "riders-shopify-wordpress",
-  "sim-express",
-  "tawfir",
-  "pdf-extractor",
-  "pinoyaid",
-  "chocolate-smart-vending",
-] as const;
+/** Work-index order is the canonical order. */
+export const LISTING_PROJECT_SLUGS = CANONICAL_PROJECT_SLUGS;
 
 export type CanonicalProjectTitle = (typeof CANONICAL_PROJECT_TITLES)[number];
 export type CanonicalProjectSlug = (typeof CANONICAL_PROJECT_SLUGS)[number];

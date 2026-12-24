@@ -8,8 +8,8 @@ Only decisions that matter for publication safety or S2A+.
 | 2 | Obour vs Clinic | Swap Clinic for Obour after ownership fill? | Variety / media | Keep Clinic for S2A; promote Obour into Atlas first | Soft | S2A–S3 |
 | 3 | Merchant Ops | Public title “Merchant Operations Platform” + Mohssilh context OK? | Naming | Yes | Soft | S2A |
 | 4 | Merchant Ops | Ownership language vs team | Honesty | Use existing ownership string | Soft | S2A |
-| 5 | Smart Vending | Publish Wasfaty name? | Confidentiality | **No** until explicit approval | **Yes** for Wasfaty copy | any |
-| 6 | Smart Vending | Link to Theqah? | Accuracy | **No** | **Yes** for that claim | any |
+| 5 | Smart Vending | Publish the Wasfaty and NUPCO names and logos? | Confidentiality | **Yes.** Approved by the owner, 24 December 2026. | No (resolved) | any |
+| 6 | Smart Vending | Link to Theqah, name and logo? | Accuracy | **Yes.** Approved by the owner, 24 December 2026. | No (resolved) | any |
 | 7 | Smart Vending | May use `smartvending.jpg` publicly? | Rights / sensitivity | Confirm or silhouette | Soft | S2A |
 | 8 | NABD | Public product name + any metrics? | Proof strength | Keep name; metrics later | Soft | S2A |
 | 9 | Virtual Clinic | Screenshot / face-recognition detail depth? | Privacy | Abstract UI; careful clinical copy | Soft | S4–S5 |
@@ -23,4 +23,6 @@ Only decisions that matter for publication safety or S2A+.
 | 17 | Autopay / MQTT lockers assets | Map to a project? | Media honesty | Leave unmapped | Soft | any |
 | 18 | Docs-only projects | Which to structure next? | Atlas growth | After core four dossiers | Soft | S5+ |
 
-**S2A can start** with rows 1–4 recommended defaults and rows 5–6 respected (no Wasfaty / no Theqah link).
+**S2A can start** with rows 1–4 recommended defaults.
+
+Rows 5 and 6 replace the earlier "no Wasfaty, no Theqah link" rule. The approval covers names and logos only: no year, volume or other figure for the Wasfaty project has a source.

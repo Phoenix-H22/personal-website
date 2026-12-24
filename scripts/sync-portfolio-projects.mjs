@@ -1,5 +1,10 @@
 /**
- * Deterministic read-only portfolio snapshot generator.
+ * RETIRED on 24 December 2026: it stops before it reads or writes anything.
+ * Its rules are for the old 13 projects and would overwrite the current data.
+ * Edit `src/lib/portfolio/projects/orbit-systems.ts` and the JSON files in
+ * `data/` together; `project-data.test.ts` fails when they disagree.
+ *
+ * Was: deterministic read-only portfolio snapshot generator.
  *
  * Input is a short-lived, allowlisted export prepared through the connected
  * read-only Notion MCP. Stable editorial fields live in tracked JSON. The
@@ -698,7 +703,12 @@ function deleteConsumedExport(inputPath) {
   if (fs.readdirSync(TEMP_EXPORT_ROOT).length === 0) fs.rmdirSync(TEMP_EXPORT_ROOT);
 }
 
+const RETIRED = true;
+
 async function main() {
+  if (RETIRED) {
+    fail("Retired: edit orbit-systems.ts and data/*.json, then run npm test");
+  }
   const inputPath = getInputPath();
   const mcpExport = validateMcpExport(readJson(inputPath));
   const editorial = validateEditorial(readJson(EDITORIAL_PATH));

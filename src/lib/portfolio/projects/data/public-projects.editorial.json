@@ -2,170 +2,251 @@
   "schemaVersion": 1,
   "projects": [
     {
-      "slug": "smart-lockers-platform",
-      "secondaryCategory": "platforms-saas",
-      "systemType": "Multi-tenant IoT control plane",
-      "strongestCapability": "Reusable device orchestration and command lifecycle",
-      "technologies": ["Laravel 11", "PHP 8.2", "Python", "MQTT", "Redis", "Raspberry Pi", "Filament", "Supervisor"],
+      "slug": "warqah-store",
+      "secondaryCategory": "integrations",
+      "systemType": "Online store",
+      "strongestCapability": "Keeping orders, payments, stock and shipping in step",
+      "technologies": [
+        "Laravel 12",
+        "PHP 8.2",
+        "Sanctum",
+        "Redis",
+        "MySQL",
+        "Bosta",
+        "Fawaterk"
+      ],
       "verifiedMetrics": [
         {
-          "value": "Production",
-          "label": "Reusable platform",
-          "context": "Designed for multiple business applications and machine deployments.",
+          "value": "EGP 21M+",
+          "label": "sales",
+          "context": null,
+          "evidence": "owner-confirmed"
+        },
+        {
+          "value": "100K+",
+          "label": "orders",
+          "context": null,
+          "evidence": "owner-confirmed"
+        },
+        {
+          "value": "90K+",
+          "label": "customers",
+          "context": null,
           "evidence": "owner-confirmed"
         }
       ],
       "featured": true,
-      "featuredOrder": 1,
+      "featuredOrder": 2,
       "listingOrder": 1,
       "caseStudyAvailability": "planned",
       "ownershipTypeOverride": null
     },
     {
-      "slug": "warqah-store",
-      "secondaryCategory": "integrations",
-      "systemType": "Production commerce operations platform",
-      "strongestCapability": "Queue-backed payment, inventory, and fulfillment consistency",
-      "technologies": ["Laravel 12", "Laravel Sanctum", "Redis", "Bosta API", "Fawaterk", "Telescope"],
-      "verifiedMetrics": [
-        { "value": "EGP 21M+", "label": "Sales", "context": null, "evidence": "verified" },
-        { "value": "100K+", "label": "Orders", "context": null, "evidence": "verified" },
-        { "value": "90K+", "label": "Customers", "context": null, "evidence": "verified" }
+      "slug": "smart-lockers-platform",
+      "secondaryCategory": "platforms-saas",
+      "systemType": "Connected lockers",
+      "strongestCapability": "Following a door command from the API to the machine and back",
+      "technologies": [
+        "Laravel 11",
+        "PHP 8.2",
+        "Filament 4",
+        "Redis",
+        "MQTT",
+        "Python",
+        "Raspberry Pi",
+        "Supervisor"
       ],
+      "verifiedMetrics": [],
       "featured": true,
-      "featuredOrder": 2,
+      "featuredOrder": 1,
       "listingOrder": 2,
       "caseStudyAvailability": "planned",
       "ownershipTypeOverride": null
     },
     {
-      "slug": "your-obour-guide",
+      "slug": "autopay-eg",
       "secondaryCategory": "platforms-saas",
-      "systemType": "Multi-surface city-discovery ecosystem",
-      "strongestCapability": "End-to-end product, data, mobile, web, and release ownership",
-      "technologies": ["Laravel 10", "Flutter", "Next.js", "MySQL", "Redis", "Bunny CDN", "Sentry"],
-      "verifiedMetrics": [
-        { "value": "397", "label": "Laravel tests passed", "context": null, "evidence": "verified" },
-        { "value": "143", "label": "Flutter tests passed", "context": "Flutter analyze clean.", "evidence": "verified" }
+      "systemType": "Payment confirmation",
+      "strongestCapability": "Matching a transfer to the right invoice, once",
+      "technologies": [
+        "Laravel 13",
+        "PHP 8.3",
+        "Vue 3",
+        "Inertia",
+        "PostgreSQL",
+        "Redis",
+        "Filament",
+        "Kotlin",
+        "WooCommerce",
+        "Shopify"
       ],
+      "verifiedMetrics": [],
       "featured": true,
-      "featuredOrder": 3,
+      "featuredOrder": 4,
       "listingOrder": 3,
       "caseStudyAvailability": "planned",
       "ownershipTypeOverride": "founder-built"
     },
     {
-      "slug": "autopay-eg",
+      "slug": "your-obour-guide",
       "secondaryCategory": "platforms-saas",
-      "systemType": "Payment-confirmation automation SaaS",
-      "strongestCapability": "Concurrency-safe payment-event matching and idempotent notification",
-      "technologies": ["Laravel 11", "Vue 3", "Inertia.js", "PostgreSQL", "Redis", "Kotlin", "WooCommerce", "Shopify", "Docker"],
+      "systemType": "City guide app",
+      "strongestCapability": "One backend for the app, the website and the admin panel",
+      "technologies": [
+        "Laravel 10",
+        "Flutter",
+        "Next.js",
+        "MySQL",
+        "Bunny CDN",
+        "Sentry"
+      ],
       "verifiedMetrics": [
         {
-          "value": "Production",
-          "label": "Payment automation platform",
-          "context": "Supports Vodafone Cash and InstaPay detection, matching, webhooks, and commerce integrations.",
-          "evidence": "owner-confirmed"
+          "value": "3 stores",
+          "label": "App Store, Google Play and AppGallery",
+          "context": null,
+          "evidence": "source-supported"
         }
       ],
       "featured": true,
-      "featuredOrder": 4,
+      "featuredOrder": 3,
       "listingOrder": 4,
+      "caseStudyAvailability": "planned",
+      "ownershipTypeOverride": "founder-built"
+    },
+    {
+      "slug": "cashly",
+      "secondaryCategory": "mobile-products",
+      "systemType": "Personal finance app",
+      "strongestCapability": "A two-sided ledger behind every balance",
+      "technologies": [
+        "Next.js",
+        "TypeScript",
+        "TanStack Query",
+        "Laravel 12",
+        "PHP 8.2",
+        "MySQL",
+        "Filament",
+        "Capacitor",
+        "Gemini"
+      ],
+      "verifiedMetrics": [
+        {
+          "value": "2 stores",
+          "label": "App Store and Google Play",
+          "context": null,
+          "evidence": "source-supported"
+        }
+      ],
+      "featured": false,
+      "featuredOrder": null,
+      "listingOrder": 5,
       "caseStudyAvailability": "planned",
       "ownershipTypeOverride": "founder-built"
     },
     {
       "slug": "nabd",
       "secondaryCategory": "integrations",
-      "systemType": "Multi-service messaging SaaS",
-      "strongestCapability": "Queue-driven channel services and tenant-scoped orchestration",
-      "technologies": ["Laravel 10", "Node.js", "Express.js", "Redis", "Baileys", "MadelineProto", "Supervisor"],
+      "systemType": "Messaging platform",
+      "strongestCapability": "Separate WhatsApp and Telegram services fed by queues",
+      "technologies": [
+        "Laravel 12",
+        "PHP 8.2",
+        "Node.js",
+        "Express",
+        "Redis",
+        "MySQL",
+        "Baileys",
+        "MadelineProto",
+        "Supervisor"
+      ],
       "verifiedMetrics": [
         {
           "value": "5,000+",
-          "label": "Messages processed weekly",
-          "context": "Real production messaging workflows.",
+          "label": "messages a week",
+          "context": null,
           "evidence": "owner-confirmed"
         }
       ],
       "featured": true,
       "featuredOrder": 5,
-      "listingOrder": 5,
+      "listingOrder": 6,
       "caseStudyAvailability": "planned",
       "ownershipTypeOverride": "founder-built"
     },
     {
-      "slug": "wasfaty-smart-vending",
-      "secondaryCategory": "healthcare",
-      "systemType": "Prescription-dispensing orchestration platform",
-      "strongestCapability": "Reliable reconciliation across healthcare APIs and physical dispensing",
-      "technologies": ["Laravel 9", "PHP 8", "Filament", "Guzzle", "OAuth 2.0", "HMAC-SHA256", "Horizon", "Telescope"],
+      "slug": "atlas-med",
+      "secondaryCategory": null,
+      "systemType": "Medical study app",
+      "strongestCapability": "Practice, timed exams, flashcards and a study plan in one app",
+      "technologies": [
+        "Flutter",
+        "Laravel",
+        "PostgreSQL",
+        "Redis",
+        "Next.js"
+      ],
       "verifiedMetrics": [
         {
-          "value": "Hajj season",
-          "label": "Production use",
-          "context": "Real prescription-to-dispensing transactions under production conditions.",
-          "evidence": "owner-confirmed"
+          "value": "2 stores",
+          "label": "App Store and Google Play",
+          "context": null,
+          "evidence": "source-supported"
         }
       ],
-      "featured": true,
-      "featuredOrder": 6,
-      "listingOrder": 6,
+      "featured": false,
+      "featuredOrder": null,
+      "listingOrder": 7,
       "caseStudyAvailability": "planned",
       "ownershipTypeOverride": null
     },
     {
       "slug": "alzahaby-loyalty-app",
       "secondaryCategory": "platforms-saas",
-      "systemType": "Cross-platform loyalty and rewards product",
-      "strongestCapability": "Race-safe QR validation and points-ledger workflows",
-      "technologies": ["Laravel 13", "PHP 8.3", "Flutter", "Blade", "Vite", "Sanctum", "Dio", "Provider"],
+      "systemType": "Loyalty app",
+      "strongestCapability": "Reading every kind of code and opening without a connection",
+      "technologies": [
+        "Flutter",
+        "Provider",
+        "Dio",
+        "mobile_scanner",
+        "Secure storage"
+      ],
       "verifiedMetrics": [
         {
-          "value": "iOS + Android",
-          "label": "Store distribution",
-          "context": "Verified App Store and Google Play listings.",
+          "value": "2 stores",
+          "label": "App Store and Google Play",
+          "context": null,
           "evidence": "source-supported"
         }
       ],
       "featured": true,
       "featuredOrder": 7,
-      "listingOrder": 7,
-      "caseStudyAvailability": "planned",
-      "ownershipTypeOverride": null
-    },
-    {
-      "slug": "riders-shopify-wordpress",
-      "secondaryCategory": "commerce",
-      "systemType": "Shopify application and WooCommerce plugin",
-      "strongestCapability": "Platform-native shipment synchronization and failure recovery",
-      "technologies": ["Laravel 12", "PHP 8.2", "Shopify GraphQL Admin API", "Shopify Webhooks", "WordPress", "WooCommerce", "Action Scheduler"],
-      "verifiedMetrics": [
-        {
-          "value": "2",
-          "label": "Production commerce integrations",
-          "context": "Shopify and WooCommerce.",
-          "evidence": "source-supported"
-        }
-      ],
-      "featured": false,
-      "featuredOrder": null,
       "listingOrder": 8,
       "caseStudyAvailability": "planned",
       "ownershipTypeOverride": null
     },
     {
-      "slug": "sim-express",
-      "secondaryCategory": "integrations",
-      "systemType": "Telecom kiosk operations platform",
-      "strongestCapability": "Recoverable activation and multi-peripheral hardware workflows",
-      "technologies": ["Laravel 11", "PHP 8.2", "Filament 5", "Redis", "Horizon", "Sanctum", "Docker", "Nginx", "Supervisor"],
+      "slug": "chocolate-smart-vending",
+      "secondaryCategory": "commerce",
+      "systemType": "Smart vending",
+      "strongestCapability": "Opening the right door only after a confirmed payment",
+      "technologies": [
+        "Laravel 10",
+        "Filament",
+        "Sanctum",
+        "MySQL",
+        "Redis",
+        "Moyasar",
+        "MQTT",
+        "Raspberry Pi"
+      ],
       "verifiedMetrics": [
         {
-          "value": "7",
-          "label": "Kiosk hardware categories",
-          "context": "SIM dispenser, fingerprint scanner, identity reader, payment terminal, printer, camera, and touchscreen.",
-          "evidence": "source-supported"
+          "value": "1 machine",
+          "label": "taking real payments",
+          "context": null,
+          "evidence": "owner-confirmed"
         }
       ],
       "featured": false,
@@ -175,36 +256,41 @@
       "ownershipTypeOverride": null
     },
     {
-      "slug": "tawfir",
-      "secondaryCategory": "commerce",
-      "systemType": "Multi-role surplus-food marketplace",
-      "strongestCapability": "Modular marketplace workflows across restaurants, orders, and payouts",
-      "technologies": ["Laravel 10", "PHP 8.1", "Filament 3", "Sanctum", "Laratrust", "Laravel Modules", "Stripe Connect", "OneSignal"],
-      "verifiedMetrics": [
-        {
-          "value": "Completed",
-          "label": "Private client delivery",
-          "context": "Backend and web platform delivered; public launch is not claimed.",
-          "evidence": "owner-confirmed"
-        }
+      "slug": "wasfaty-smart-vending",
+      "secondaryCategory": "healthcare",
+      "systemType": "Medicine vending",
+      "strongestCapability": "Following a dispense from the prescription to the claim",
+      "technologies": [
+        "Laravel 11",
+        "PHP 8.2",
+        "Filament",
+        "MySQL"
       ],
-      "featured": false,
-      "featuredOrder": null,
+      "verifiedMetrics": [],
+      "featured": true,
+      "featuredOrder": 6,
       "listingOrder": 10,
       "caseStudyAvailability": "planned",
       "ownershipTypeOverride": null
     },
     {
-      "slug": "pdf-extractor",
-      "secondaryCategory": "platforms-saas",
-      "systemType": "Asynchronous document-processing platform",
-      "strongestCapability": "One observable pipeline for native extraction, OCR, and AI cleanup",
-      "technologies": ["Laravel 10", "Vue 3", "Tesseract OCR", "LibreOffice", "Server-Sent Events", "OpenAI", "MySQL"],
+      "slug": "riders-shopify-wordpress",
+      "secondaryCategory": "commerce",
+      "systemType": "Store integrations",
+      "strongestCapability": "Sending each store order for delivery once",
+      "technologies": [
+        "Laravel 12",
+        "PHP 8.2",
+        "Shopify GraphQL Admin API",
+        "Webhooks",
+        "WooCommerce",
+        "Action Scheduler"
+      ],
       "verifiedMetrics": [
         {
-          "value": "PDF + Word",
-          "label": "Document ingestion",
-          "context": "Native parsing with OCR fallback for scanned pages.",
+          "value": "2 integrations",
+          "label": "Shopify and WooCommerce",
+          "context": null,
           "evidence": "source-supported"
         }
       ],
@@ -215,19 +301,19 @@
       "ownershipTypeOverride": null
     },
     {
-      "slug": "pinoyaid",
-      "secondaryCategory": "commerce",
-      "systemType": "Crowdfunding platform rebuild",
-      "strongestCapability": "Multi-gateway payment-state and ledger consistency",
-      "technologies": ["Laravel 11", "PHP 8.3", "Blade", "MySQL", "Vite", "Stripe", "PayPal"],
-      "verifiedMetrics": [
-        {
-          "value": "Multi-gateway",
-          "label": "Payment architecture",
-          "context": "Provider-specific redirect, capture, callback, and webhook flows.",
-          "evidence": "source-supported"
-        }
+      "slug": "sim-express",
+      "secondaryCategory": "integrations",
+      "systemType": "Telecom kiosks",
+      "strongestCapability": "Recovering when one step of a kiosk sale fails",
+      "technologies": [
+        "Laravel 11",
+        "Filament",
+        "Redis",
+        "Horizon",
+        "Sanctum",
+        "Docker"
       ],
+      "verifiedMetrics": [],
       "featured": false,
       "featuredOrder": null,
       "listingOrder": 12,
@@ -235,22 +321,68 @@
       "ownershipTypeOverride": null
     },
     {
-      "slug": "chocolate-smart-vending",
+      "slug": "tawfir",
       "secondaryCategory": "commerce",
-      "systemType": "QR-powered smart retail system",
-      "strongestCapability": "Payment-to-unlock orchestration across commerce and hardware services",
-      "technologies": ["Laravel 10", "Filament 3", "Sanctum", "MySQL", "Redis", "Moyasar", "MQTT", "Raspberry Pi"],
-      "verifiedMetrics": [
-        {
-          "value": "Production",
-          "label": "Smart-locker retail system",
-          "context": "Used by real customers with real Moyasar payments.",
-          "evidence": "owner-confirmed"
-        }
+      "systemType": "Food marketplace",
+      "strongestCapability": "Keeping each restaurant's orders and payments apart",
+      "technologies": [
+        "Laravel 10",
+        "PHP 8.1",
+        "Filament 3",
+        "Sanctum",
+        "Laratrust",
+        "Laravel Modules",
+        "Stripe Connect",
+        "OneSignal",
+        "MySQL"
       ],
+      "verifiedMetrics": [],
       "featured": false,
       "featuredOrder": null,
       "listingOrder": 13,
+      "caseStudyAvailability": "planned",
+      "ownershipTypeOverride": null
+    },
+    {
+      "slug": "pdf-extractor",
+      "secondaryCategory": "platforms-saas",
+      "systemType": "Document tool",
+      "strongestCapability": "Reading real text first and using OCR only when needed",
+      "technologies": [
+        "Laravel 10",
+        "PHP 8.1",
+        "Vue 3",
+        "Inertia",
+        "Tesseract OCR",
+        "LibreOffice",
+        "Server-Sent Events",
+        "OpenAI",
+        "MySQL"
+      ],
+      "verifiedMetrics": [],
+      "featured": false,
+      "featuredOrder": null,
+      "listingOrder": 14,
+      "caseStudyAvailability": "planned",
+      "ownershipTypeOverride": null
+    },
+    {
+      "slug": "pinoyaid",
+      "secondaryCategory": "commerce",
+      "systemType": "Crowdfunding platform",
+      "strongestCapability": "One donation flow for several payment gateways",
+      "technologies": [
+        "Laravel 11",
+        "PHP 8.3",
+        "Blade",
+        "MySQL",
+        "Stripe",
+        "PayPal"
+      ],
+      "verifiedMetrics": [],
+      "featured": false,
+      "featuredOrder": null,
+      "listingOrder": 15,
       "caseStudyAvailability": "planned",
       "ownershipTypeOverride": null
     }

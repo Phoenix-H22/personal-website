@@ -1,106 +1,155 @@
 /**
- * Builds WhatsApp/Facebook-safe 1200×630 JPEG cards.
- * ImageResponse/WebP previews fail on WhatsApp; these static JPEGs are the share surface.
+ * Builds the 1200x630 share cards as plain JPEG files, because WhatsApp and
+ * Facebook do not show WebP or generated image routes.
+ *
+ * Names, summaries and counts come from `orbit-systems.ts`, so a card can never
+ * disagree with the page. The older `opengraph.jpg` files are left untouched:
+ * they answer for links that were already shared.
+ *
+ *   node scripts/generate-project-og-images.mjs
  */
 import fs from "node:fs/promises";
 import path from "node:path";
 
+import { createJiti } from "jiti";
 import sharp from "sharp";
 
-const ROOT = path.resolve(import.meta.dirname, "..");
-const PUBLIC_PROJECTS = path.join(ROOT, "public", "portfolio", "projects");
-const SNAPSHOT = path.join(
+import {
+  COLOR,
+  PICTURE_SLUGS,
+  PUBLIC_PROJECTS,
   ROOT,
-  "src",
-  "lib",
-  "portfolio",
-  "projects",
-  "data",
-  "public-projects.snapshot.json",
-);
+  encodeWithin,
+  loadFont,
+  renderPicture,
+  textLine,
+} from "./publish-portfolio-media.mjs";
 
 const WIDTH = 1200;
 const HEIGHT = 630;
+const MAX_BYTES = 200 * 1024;
+const PANEL = { width: 528, height: HEIGHT };
+const TEXT_LEFT = 64;
+const TEXT_WIDTH = WIDTH - PANEL.width - TEXT_LEFT - 40;
+const LINE_Y = 506;
 
-function escapeXml(value) {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
+/** The no-break space keeps "M. Alkady" together when the name wraps. */
+const OWNER = "Abdalrhman M.\u00a0Alkady";
+const ROLE = "Software Engineer";
+
+async function measure(value, size) {
+  const { info } = await sharp({ text: { text: value.replaceAll("&", "&amp;"), font: `Geist ${size}`, dpi: 72 } })
+    .png()
+    .toBuffer({ resolveWithObject: true });
+  return info.width;
 }
 
-function overlaySvg(title, subtitle) {
-  return Buffer.from(`<svg width="${WIDTH}" height="${HEIGHT}" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#03060b" stop-opacity="0.08"/>
-      <stop offset="45%" stop-color="#03060b" stop-opacity="0.28"/>
-      <stop offset="100%" stop-color="#03060b" stop-opacity="0.88"/>
-    </linearGradient>
-  </defs>
-  <rect width="${WIDTH}" height="${HEIGHT}" fill="url(#fade)"/>
-  <text x="56" y="64" fill="#31e6d0" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" letter-spacing="3">PROJECT</text>
-  <text x="56" y="508" fill="#f2f6fa" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="700">${escapeXml(title)}</text>
-  <text x="56" y="556" fill="#cbd9de" font-family="Arial, Helvetica, sans-serif" font-size="24">${escapeXml(subtitle)}</text>
-</svg>`);
+async function wrap(value, size) {
+  const lines = [];
+  let current = "";
+  for (const word of value.split(" ")) {
+    const candidate = current ? `${current} ${word}` : word;
+    if (current && (await measure(candidate, size)) > TEXT_WIDTH) {
+      lines.push(current);
+      current = word;
+    } else {
+      current = candidate;
+    }
+  }
+  return [...lines, current];
 }
 
-function homeSvg() {
-  return Buffer.from(`<svg width="${WIDTH}" height="${HEIGHT}" xmlns="http://www.w3.org/2000/svg">
-  <rect width="${WIDTH}" height="${HEIGHT}" fill="#03060b"/>
-  <circle cx="980" cy="70" r="280" fill="#31e6d0" fill-opacity="0.14"/>
-  <circle cx="60" cy="580" r="200" fill="#31e6d0" fill-opacity="0.06"/>
-  <rect x="48" y="48" width="1104" height="534" rx="20" fill="#07191f" fill-opacity="0.7" stroke="#31e6d0" stroke-opacity="0.28"/>
-  <text x="80" y="118" fill="#31e6d0" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" letter-spacing="4">SOFTWARE ENGINEER</text>
-  <text x="80" y="280" fill="#f2f6fa" font-family="Arial, Helvetica, sans-serif" font-size="52" font-weight="700">Abdalrhman M. Alkady</text>
-  <text x="80" y="348" fill="#cbd9de" font-family="Arial, Helvetica, sans-serif" font-size="28">I learn the system, choose what fits,</text>
-  <text x="80" y="390" fill="#cbd9de" font-family="Arial, Helvetica, sans-serif" font-size="28">and ship what survives production.</text>
-  <text x="80" y="520" fill="#8fa4ae" font-family="Arial, Helvetica, sans-serif" font-size="20">13 production systems  ·  3 founder-built  ·  Upwork Top Rated</text>
-</svg>`);
+/** Text on the left, picture on the right, one signal line running into it. */
+async function shareCard({ title, text, footer, panel }) {
+  const titleLines = await wrap(title, 64);
+  const textLines = await wrap(text, 30);
+  const titleTop = 128;
+  const textTop = titleTop + (titleLines.length - 1) * 70 + 62;
+  const textBottom = textTop + (textLines.length - 1) * 42;
+  if (textBottom > LINE_Y - 34) throw new Error(`Too much text on the card for ${title}`);
+
+  const body = [
+    ...titleLines.map((line, index) =>
+      textLine(line, { x: TEXT_LEFT - 3, y: titleTop + index * 70, size: 64, bold: true }),
+    ),
+    ...textLines.map((line, index) =>
+      textLine(line, { x: TEXT_LEFT, y: textTop + index * 42, size: 30, fill: COLOR.secondary }),
+    ),
+    `<path d="M${TEXT_LEFT} ${LINE_Y} H${WIDTH - PANEL.width}" stroke="${COLOR.accent}" stroke-width="3"/>`,
+    `<circle cx="${TEXT_LEFT + 6}" cy="${LINE_Y}" r="6" fill="${COLOR.accent}"/>`,
+    textLine(footer, { x: TEXT_LEFT, y: 562, size: 26 }),
+  ].join("");
+
+  const canvas = Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}"><rect width="${WIDTH}" height="${HEIGHT}" fill="${COLOR.deep}"/>${body}</svg>`,
+  );
+  return sharp(canvas)
+    .composite([{ input: panel, left: WIDTH - PANEL.width, top: 0 }])
+    .removeAlpha()
+    .png()
+    .toBuffer();
 }
 
-function indexSvg() {
-  return Buffer.from(`<svg width="${WIDTH}" height="${HEIGHT}" xmlns="http://www.w3.org/2000/svg">
-  <rect width="${WIDTH}" height="${HEIGHT}" fill="#03060b"/>
-  <circle cx="980" cy="80" r="260" fill="#31e6d0" fill-opacity="0.12"/>
-  <circle cx="80" cy="560" r="180" fill="#31e6d0" fill-opacity="0.06"/>
-  <text x="72" y="96" fill="#31e6d0" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" letter-spacing="4">PROJECTS ORBIT</text>
-  <text x="72" y="300" fill="#f2f6fa" font-family="Arial, Helvetica, sans-serif" font-size="58" font-weight="700">13 production systems</text>
-  <text x="72" y="360" fill="#cbd9de" font-family="Arial, Helvetica, sans-serif" font-size="28">Commerce, payments, messaging, connected hardware, and SaaS.</text>
-  <text x="72" y="548" fill="#8fa4ae" font-family="Arial, Helvetica, sans-serif" font-size="22">EGP 21M+ sales  ·  Abdalrhman M. Alkady</text>
-</svg>`);
+/** The first two project pictures, one above the other. */
+async function indexPanel(slugs) {
+  const tile = { width: PANEL.width, height: PANEL.height / 2 };
+  const layers = await Promise.all(
+    slugs.map(async (slug, index) => ({
+      input: await sharp(path.join(PUBLIC_PROJECTS, slug, "thumb.webp"))
+        .resize(tile.width, tile.height, { fit: "cover" })
+        .toBuffer(),
+      left: 0,
+      top: index * tile.height,
+    })),
+  );
+  return sharp({ create: { ...PANEL, channels: 3, background: COLOR.surface } })
+    .composite(layers)
+    .png()
+    .toBuffer();
 }
 
-async function writeJpeg(filePath, image) {
-  await sharp(image)
-    .jpeg({ quality: 82, progressive: false, chromaSubsampling: "4:2:0" })
-    .toFile(filePath);
+async function writeCard(file, card) {
+  const png = await shareCard(card);
+  const data = await encodeWithin(MAX_BYTES, (quality) =>
+    sharp(png).jpeg({ quality, progressive: false, chromaSubsampling: "4:4:4" }).toBuffer(),
+  );
+  await fs.writeFile(file, data);
+  console.log(path.relative(ROOT, file), `${Math.round(data.length / 1024)} KB`);
 }
 
 async function main() {
-  const snapshot = JSON.parse(await fs.readFile(SNAPSHOT, "utf8"));
-  const outHome = path.join(ROOT, "public", "opengraph.jpg");
-  await writeJpeg(outHome, homeSvg());
-  console.log("wrote", path.relative(ROOT, outHome));
+  const jiti = createJiti(import.meta.url, { alias: { "@": path.join(ROOT, "src") } });
+  const { ORBIT_COUNTS, ORBIT_SYSTEMS } = await jiti.import(
+    path.join(ROOT, "src/lib/portfolio/projects/orbit-systems.ts"),
+  );
+  const drawn = new Set(PICTURE_SLUGS);
+  const missing = ORBIT_SYSTEMS.filter(({ slug }) => !drawn.has(slug));
+  if (missing.length || drawn.size !== ORBIT_SYSTEMS.length) {
+    throw new Error("The project list and the picture list do not match");
+  }
 
-  const outIndex = path.join(PUBLIC_PROJECTS, "opengraph.jpg");
-  await writeJpeg(outIndex, indexSvg());
-  console.log("wrote", path.relative(ROOT, outIndex));
+  await loadFont();
+  const counts = `${ORBIT_COUNTS.total} systems built, ${ORBIT_COUNTS.live} live today`;
 
-  for (const project of snapshot.projects) {
-    const coverPath = path.join(PUBLIC_PROJECTS, project.slug, "cover.webp");
-    const outPath = path.join(PUBLIC_PROJECTS, project.slug, "opengraph.jpg");
-    const cover = sharp(coverPath).resize(WIDTH, HEIGHT, {
-      fit: "cover",
-      position: "centre",
+  await writeCard(path.join(ROOT, "public", "share-home.jpg"), {
+    title: OWNER,
+    text: ROLE,
+    footer: counts,
+    panel: await renderPicture("smart-lockers-platform", "share", PANEL),
+  });
+  await writeCard(path.join(PUBLIC_PROJECTS, "share-index.jpg"), {
+    title: "Projects",
+    text: counts,
+    footer: `${OWNER}, ${ROLE}`,
+    panel: await indexPanel(ORBIT_SYSTEMS.slice(0, 2).map(({ slug }) => slug)),
+  });
+  for (const { slug, name, summary } of ORBIT_SYSTEMS) {
+    await writeCard(path.join(PUBLIC_PROJECTS, slug, "share.jpg"), {
+      title: name,
+      text: summary,
+      footer: `${OWNER}, ${ROLE}`,
+      panel: await renderPicture(slug, "share", PANEL),
     });
-    const composed = await cover
-      .composite([{ input: overlaySvg(project.title, project.systemType), top: 0, left: 0 }])
-      .jpeg({ quality: 82, progressive: false, chromaSubsampling: "4:2:0" })
-      .toBuffer();
-    await fs.writeFile(outPath, composed);
-    console.log("wrote", path.relative(ROOT, outPath));
   }
 }
 

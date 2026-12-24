@@ -1,13 +1,13 @@
 /**
- * Typed registry of verified portfolio image assets under /public/images.
- * Visual components must consume these paths — never hardcode filenames.
+ * Typed registry of the portfolio image assets under /public/images.
+ * Visual components must consume these paths, never hardcode filenames.
  *
  * Missing / ambiguous files are documented in docs/portfolio-v3/MISSING_ASSETS.md.
- * Mixed PNG / WebP / JPG formats are intentional — do not normalize extensions.
+ * Mixed PNG / WebP / JPG formats are intentional: do not normalize extensions.
  */
 export const portfolioAssets = {
   credentials: {
-    /** Approved Hero Upwork mark — do not move or duplicate. */
+    /** Approved Hero Upwork mark: do not move or duplicate. */
     upwork: "/images/upwork.png",
   },
 
@@ -39,7 +39,7 @@ export const portfolioAssets = {
   },
 
   additional: {
-    /** MQTT Door Lockers mark — not mapped to hero Smart Vending. */
+    /** MQTT Door Lockers mark, not mapped to hero Smart Vending. */
     mqttDoorLockers: "/images/smartlockers.jpg",
     autopay: "/images/autopay-logo.png",
   },

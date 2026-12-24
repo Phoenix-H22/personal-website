@@ -9,7 +9,9 @@ import {
 } from "@/lib/portfolio/projects/media-schema";
 
 export interface PublicProjectMedia {
+  /** `card.webp`, 16:9. */
   cover: PublicMediaAsset;
+  /** `thumb.webp`, for lists. */
   coverCard: PublicMediaAsset;
   architectureDiagram: PublicMediaAsset | null;
   gallery: PublicMediaAsset[];

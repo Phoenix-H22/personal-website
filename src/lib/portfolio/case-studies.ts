@@ -84,7 +84,7 @@ export const CASE_STUDY_PRESENTATION: Record<
     recruiterSummary:
       "A live commerce platform where backend and infrastructure reliability protect orders, inventory, payments, shipping, and revenue.",
     situation:
-      "The platform needed production preparation before launch, then ongoing backend ownership as real commercial volume grew.",
+      "The platform needed preparation before launch, then ongoing backend work as real order volume grew.",
     constraints: [
       "Order, inventory, payment, and fulfillment state move together during high-activity operations.",
       "Shipping and payment depend on external Bosta and Fawaterk integrations.",
@@ -98,9 +98,9 @@ export const CASE_STUDY_PRESENTATION: Record<
         effect: "Payment, inventory, and fulfillment work can progress through controlled workers.",
       },
       {
-        heading: "Own production infrastructure with the backend",
+        heading: "Treat the production server as part of the backend work",
         problem: "Application correctness is insufficient when deployment and workers are unreliable.",
-        boundary: "Server configuration, deployments, and DevOps remain in the same ownership boundary.",
+        boundary: "Server configuration and deployments are handled together with the backend.",
         effect: "Operational failures can be diagnosed and corrected across application and infrastructure layers.",
       },
       {
@@ -116,21 +116,21 @@ export const CASE_STUDY_PRESENTATION: Record<
       "Payment and shipping integrations remain separate from internal order and inventory state.",
     ],
     outcome:
-      "The backend launched and continued operating through verified sales, order, and customer volume without turning estimates into guarantees.",
+      "The backend launched and kept running through EGP 21M+ in sales and 100K+ orders.",
     architectureCaption:
       "Public architecture overview of Warqah Store commerce, queue, payment, shipping, and operational boundaries.",
     technologyRoles: {
       "Laravel 12": "Commerce rules, order state, inventory, and integration orchestration.",
-      "Laravel Sanctum": "Authenticated application access.",
+      Sanctum: "Authenticated application access.",
       Redis: "Queue-backed commercial workflows.",
-      "Bosta API": "Shipping execution boundary.",
+      Bosta: "Shipping execution boundary.",
       Fawaterk: "Payment integration boundary.",
     },
   },
   "autopay-eg": {
     accent: "blue",
     recruiterSummary:
-      "A founder-built payment-confirmation SaaS that turns external Vodafone Cash and InstaPay evidence into reliable merchant invoice state.",
+      "My own payment-confirmation product that turns external Vodafone Cash and InstaPay evidence into reliable merchant invoice state.",
     situation:
       "Buyers transfer money in an external wallet application. Merchants still need reliable detection, matching, confirmation, and notification inside their own systems.",
     constraints: [
@@ -155,7 +155,7 @@ export const CASE_STUDY_PRESENTATION: Record<
       {
         heading: "Deliver outcomes asynchronously",
         problem: "Merchant systems and commerce plugins are not always available at confirmation time.",
-        boundary: "Redis and Horizon workers deliver signed webhooks and integration updates.",
+        boundary: "Redis queue workers deliver signed webhooks and integration updates.",
         effect: "Retries and idempotent notification remain outside the core matching transaction.",
       },
     ],
@@ -170,9 +170,9 @@ export const CASE_STUDY_PRESENTATION: Record<
     architectureCaption:
       "Public architecture overview of Android evidence detection, HMAC ingestion, matching, invoice state, queues, signed webhooks, and merchant integrations.",
     technologyRoles: {
-      "Laravel 11": "Evidence ingestion, matching, invoice state, APIs, and signed webhooks.",
+      "Laravel 13": "Evidence ingestion, matching, invoice state, APIs, and signed webhooks.",
       PostgreSQL: "Durable merchant, invoice, and payment-event state.",
-      Redis: "Horizon queues, retries, and notification delivery.",
+      Redis: "Queues, retries, and notification delivery.",
       Kotlin: "Android SMS and notification evidence detection.",
       WooCommerce: "Merchant checkout and confirmation integration.",
       Shopify: "Merchant commerce integration.",

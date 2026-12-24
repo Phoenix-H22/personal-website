@@ -1,3 +1,4 @@
+import { GRADUATION_PROJECT, UNIVERSITY_RESULT } from "@/content/education";
 import { portfolioAssets } from "@/content/portfolio-assets";
 import type { ProofEngineHeroContent } from "@/lib/proof-engine/types";
 import { validateProofEngineHero } from "@/lib/proof-engine/validation";
@@ -5,10 +6,10 @@ import { validateProofEngineHero } from "@/lib/proof-engine/validation";
 export const proofEngineHero: ProofEngineHeroContent = {
   eyebrow: "Software Engineer",
   name: "Abdalrhman M. Alkady",
-  headline: "I build production software that teams can rely on.",
+  headline: "I build software that teams can rely on.",
   headlineEmphasis: "rely on.",
   summary:
-    "I build production software across SaaS, commerce, payments, integrations, and connected systems.",
+    "I build backends, APIs and integrations for commerce, payments, messaging and connected hardware.",
   primaryAction: {
     label: "Enter the portfolio",
     href: "#proof-stage",
@@ -46,7 +47,7 @@ export const proofEngineHero: ProofEngineHeroContent = {
       provider: "upwork",
       title: "Upwork Credential",
       eyebrow: "Upwork",
-      summary: "Consistent. Reliable. Professional.",
+      summary: "Freelance work since August 2023.",
       credential: "Top Rated",
       score: {
         value: 100,
@@ -136,10 +137,10 @@ export const proofEngineHero: ProofEngineHeroContent = {
           institution: "University of Sadat City",
           period: "2021–2025",
           qualification: "Bachelor of Computers and Artificial Intelligence",
-          highlight: "A+ with Honors · Capstone graded A+",
+          highlight: `${UNIVERSITY_RESULT} · Graduation project graded ${GRADUATION_PROJECT.grade}`,
           mark: {
             src: portfolioAssets.education.universityOfSadatCity,
-            alt: "University of Sadat City — Faculty of Computers and Artificial Intelligence",
+            alt: "University of Sadat City, Faculty of Computers and Artificial Intelligence",
           },
         },
       ],
@@ -155,8 +156,8 @@ export const proofEngineHero: ProofEngineHeroContent = {
       title: "Your Obour Guide",
       slug: "your-obour-guide",
       visualKind: "map-phone",
-      domain: "Mobile-backed city guide",
-      projectStatus: "private",
+      domain: "City guide app",
+      projectStatus: "public",
       priority: "supporting",
       accent: "violet",
       visibleIn: ["cinematic", "layered", "narrative"],
@@ -190,8 +191,8 @@ export const proofEngineHero: ProofEngineHeroContent = {
       title: "NABD Messaging",
       slug: "nabd-messaging-platform",
       visualKind: "message-signal",
-      domain: "Commerce messaging automation",
-      projectStatus: "private",
+      domain: "Messaging for online stores",
+      projectStatus: "public",
       priority: "supporting",
       accent: "amber",
       visibleIn: ["cinematic", "layered", "narrative"],

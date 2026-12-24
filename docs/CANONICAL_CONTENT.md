@@ -10,6 +10,8 @@ Public contact channels (owner correction, 2026-08-05): Email, LinkedIn, GitHub,
 
 Structured experience inventory: `src/content/experience.ts`.
 
+**Owner decisions of 24 December 2026** are written into the sections below: project counts and status (4), the degree (2), Smart Analyst wording and banned claims (3), and permission to name Theqah, NUPCO and Wasfaty (4). Where an older document disagrees, this one wins.
+
 ---
 
 ## 1. Profile
@@ -45,9 +47,9 @@ Tone: strong practical engineer with real production exposure; still growing pro
 - Faculty: Faculty of Computers and Artificial Intelligence
 - Period: September 2021 – August 2025
 - Degree: Bachelor of Computers and Artificial Intelligence
-- **Cumulative result:** Cumulative A-grade with Honors *(not A+)*
-- **Graduation project:** Virtual Clinic / Dr. Robot — A+ *(not the cumulative result)*
-- Compact UI: `A-grade with Honors · Capstone graded A+`
+- **Degree result:** `A with Honors` *(owner decision, 24 December 2026; never "A+ with Honors")*
+- **Graduation project:** Virtual Clinic / Dr. Robot, graded A+ *(the only place A+ may appear)*
+- Compact UI: `A with Honors · Graduation project graded A+`
 - Location: Sadat City, Egypt
 - Logo: `/images/education/uscElsadat.png`
 - Numeric GPA: not approved for the site
@@ -119,6 +121,7 @@ Career UI is one card per experience id; rejoin entries must make the return vis
 - Webhook failure rate reduced to nearly zero
 - Zero downtime across a three-month period
 - Product-sales reporting workflow materially optimized
+- **Smart Analyst**, worded as the public résumé supports it: an Arabic assistant in production that answers merchants' questions from their own KPIs, orders, products and customer data, using OpenAI and Gemini. He refined prompts and context to cut inference cost, and added streamed answers, signed internal APIs, session tokens and per-store rate limits. No accuracy, usage or savings figure exists, so none may be added.
 
 **Kayanac** (first stint Mar 2025 – Jun 2025 only)
 
@@ -127,16 +130,20 @@ Career UI is one card per experience id; rejoin entries must make the return vis
 
 Do not attach these outcomes to the Aug 2026 – Present rejoin until newly verified.
 
-**Warqah** (project context)
+**Warqah** (project context, always name Warqah beside the figures)
 
 - EGP 21M+ sales
 - 100K+ orders
 - 90K+ customers
 - up to 10K orders on high-activity days
 
+100K+ is the correct order count (owner, 24 December 2026). One screenshot shows 82K+: crop or replace that image, never retouch the number. The figures have no "as of" date, so do not give one.
+
 **NABD** (project context)
 
-- 5,000+ real messages weekly
+- 5,000+ messages a week
+
+NABD is founder-built, but other developers also contributed. Do not say "alone", "solo" or "end to end". The 200 merchants and 20K monthly orders belong to Mohssilh, not NABD.
 
 ### Do not publish (unsupported / retired)
 
@@ -146,49 +153,88 @@ Do not attach these outcomes to the Aug 2026 – Present rejoin until newly veri
 - KLLIQ 10K+ users / 35% / 50% / 30% optimization claims
 - Generic invented scale claims
 
+Added 24 December 2026. Each one has no source, contradicts its source, or is private to a client:
+
+- "13 production systems" or "15 production systems". Say "15 systems built, 9 live today"
+- Your Obour Guide: 397 and 143 tests, "7K+ locations", Redis
+- Autopay EG: MySQL (it runs on PostgreSQL), Horizon, "2 wallet methods"
+- Alzahaby: any backend work, including Laravel, Sanctum, server validation and the points ledger
+- Wasfaty: OAuth2, HMAC, MQTT, Horizon, "live transactions", a year, or any volume
+- Chocolate Smart Vending: "Shipped July 2026"
+- Riders: 2 marketplace listings (one public listing was found, on WordPress.org)
+- Tawfir: 4 user roles, 2 notification languages
+- PinoyAid: 9 payment gateways, 11 donation steps
+- Cashly: any user count, "linked to your bank", or automatic alert reading on iPhone
+- Atlas Med: any figure from its website (sample screens), the client's name, or the university's name
+- "Verified" on his own figures
+
 Hero proof: maximum 2–3 strong points (currently Mohssilh merchants, monthly orders, and ~SAR 12M scope — or Warqah EGP scale in separate evidence contexts).
 
 ---
 
-## 4. Confirmed projects in `src/content/projects.ts` (`status: "canonical"`)
+## 4. Projects
 
-1. **Merchant Operations and Salla Automation** — Commerce and Integrations · Mohssilh · client-confidential  
-2. **NABD Messaging Platform** — Commerce and Messaging Automation  
-3. **Smart Vending / Medication Dispensing Platform** — IoT and Physical Product Systems (Wasfaty not public until approved)  
-4. **Virtual Clinic / Dr. Robot** — AI, Healthcare, Mobile, and Hardware · graduation project · A+
+**15 systems built, 9 live today, 4 founder-built products** (owner, 24 December 2026). The site derives these counts from `ORBIT_COUNTS` in `src/lib/portfolio/projects/orbit-systems.ts`. Never type them into a component.
+
+| Project | Status | Ownership | What he did |
+|---------|--------|-----------|-------------|
+| Warqah Store | Live | Client project | Backend and DevOps, as part of a team |
+| Smart Lockers Platform | Live | Built at Theqah.sa | Backend, from the API to the agent on the locker |
+| Autopay EG | Live | Own product | Backend, web app, Android app, store integrations |
+| Your Obour Guide | Live | Own product | API, admin panel, Flutter app, website |
+| Cashly | Live | Own product | Web app, API, admin panel, phone apps |
+| NABD | Live | Own product | Platform and integrations, with others |
+| Atlas Med | Live | Client project | App, API, website |
+| Alzahaby Loyalty App | Live | Client project | **The app only.** The backend is the client's |
+| Chocolate Smart Vending | Live | Built at Theqah.sa | Backend |
+| Wasfaty Smart Vending | Completed (ran in Hajj season) | Built at Theqah.sa | Backend. Past tense everywhere |
+| Riders Integrations | Completed | Client project | Shopify app and WooCommerce plugin |
+| SIM Express | Completed (handed over before launch) | Built at Theqah.sa | Backend, as part of a team |
+| Tawfir | Completed (never launched publicly) | Client project | Backend and web. Another developer built the customer app |
+| PDF Extractor | Completed (private internal tool) | Client project | Backend and web interface |
+| PinoyAid | Completed | Client project | Rebuilt from an existing script |
+
+Only the nine marked Live may be called live. The other six must never be.
 
 Strongest public project set for job search: NABD · Warqah Store · Smart Lockers Platform · Your Obour Guide · Autopay EG.
 
-Homepage and `/work` selection: see `docs/portfolio-v3/PROJECT_SELECTION_MATRIX.md`.
+**Websites:** Cashly is https://cashly.life. Atlas Med is https://atlasmedeg.com; atlasmed.app is an unrelated product, never link to it.
 
-Public project roles stay mid-level and **specific to the work** (backend, DevOps, Flutter, Laravel/Vue, and so on). They must not use Founder, Architect, Owner, Lead, Senior, Principal, or CTO as a title. Ownership type can stay in data for filtering; it must not appear as the job title.
+**Names and logos:** the owner has permission to show Theqah, NUPCO and Wasfaty (24 December 2026). See `docs/portfolio-v3/projects/OWNER_CONFIRMATION_REGISTER.md`, rows 5 and 6.
+
+Public project roles stay mid-level and **specific to the work** (backend, DevOps, Flutter, Laravel/Vue, and so on). They must not use Founder, Architect, Owner, Lead, Senior, Principal, or CTO as a title. "Founder-built product" and "My own product" are allowed as ownership labels, never as a job title.
 
 ---
 
-## 5. Additional portfolio projects pending structured confirmation
+## 5. Older project records
 
-**In code as pending:** Your Obour Guide · AI PDF Extraction Pipeline  
+`src/content/projects.ts` is an older list and is not the source for the projects above. Two of its entries are not on the public projects list: Merchant Operations and Salla Automation (Mohssilh, client-confidential) and Virtual Clinic / Dr. Robot (graduation project, A+).
 
-**Docs-only (no `projects.ts` entry yet):** SaboraTV, ASFEC, Queue SaaS, Website Monitoring SaaS, Easy Spelling LMS, ERP and payroll systems, LUQTA, payment and auction platform, other private client systems
+**Docs-only (no public entry):** SaboraTV, ASFEC, Queue SaaS, Website Monitoring SaaS, Easy Spelling LMS, ERP and payroll systems, LUQTA, payment and auction platform, other private client systems
 
 ---
 
 ## 6. Achievements and certificates
 
-From latest résumé:
+Certificates, from the latest résumé, as shown in the Education section:
 
-- ICSI \| CNSS Certified Network Security Specialist
-- Cyber Security Foundation Professional Certificate — CSFPC™
-- Nano-degree Intro to programming
+- ICSI CNSS Certified Network Security Specialist
+- Cyber Security Foundation (CSFPC)
+- Introduction to Programming Nanodegree, Udacity and MCIT
 - AWS Academy Cloud Foundations
+
+Academic results, kept as separate entries:
+
 - Graduation project A+ (Virtual Clinic / Dr. Robot)
-- Cumulative A-grade with Honors (separate achievement entry)
+- A with Honors (overall degree result)
+
+Languages: Arabic and English. No level is published.
 
 From owner / proof-engine:
 
 - Upwork Top Rated · 100% Job Success Score — lower homepage social-proof section only (owner decision 2026-11-23: keep freelance-platform credentials out of the hero for full-time job search; hero proof ribbon uses the verified Mohssilh 20K average monthly orders instead)
 
-Do not dump certificates into the homepage. Eraasoft recognition belongs in training / certifications / awards contexts if surfaced, not the primary Career path.
+Certificates appear only as the plain list in the homepage Education section: no badges, logos or cards. Eraasoft recognition belongs in training / certifications / awards contexts if surfaced, not the primary Career path.
 
 ---
 
@@ -196,7 +242,7 @@ Do not dump certificates into the homepage. Eraasoft recognition belongs in trai
 
 Publish channels: Email, LinkedIn, GitHub, Upwork, WhatsApp, and direct phone (`+201069683986`, E.164). The WhatsApp deep link uses `https://wa.me/201069683986`; the phone uses `tel:+201069683986`.
 
-Résumé PDF: `public/documents/Abdalrhman_Alkady_Resume.pdf` — confirm approved public version.  
+Résumé PDF: `public/Abdalrhman_M_Alkady_Resume.pdf`. Do not link the older `public/documents/Abdalrhman_Alkady_Resume.pdf`.  
 Availability and mobility: content-driven, not hardcoded in components.
 
 ---
@@ -218,6 +264,8 @@ These are **resolved** and must not be reopened without new owner evidence:
 - Mohssilh LinkedIn January 2025 start conflict → **March 2025 – April 2026**
 - Theqah Present conflict → first period ends **February 2025**; second period **September 2025 – June 2026**
 - University July 2025 graduation conflict → **August 2025**
+- Degree result conflict (A-grade, A+ with Honors) → **A with Honors**, 24 December 2026
+- Theqah, NUPCO and Wasfaty names and logos → **approved by the owner**, 24 December 2026
 
 ---
 
@@ -225,5 +273,5 @@ These are **resolved** and must not be reopened without new owner evidence:
 
 - Company URLs and logo rights for missing marks
 - Live / repository links for private projects
-- Wasfaty public naming approval on featured surfaces
+- The résumé PDF words the degree as "Excellent with Honors", while the site says "A with Honors"
 - Exact LinkedIn marketing titles may differ from website titles by design (LinkedIn = search; website = clarity)

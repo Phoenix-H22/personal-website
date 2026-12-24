@@ -1,527 +1,830 @@
 /**
- * Local-only media publisher.
- * Reads approved private sources → writes public WebP derivatives.
- * Never imports into client bundles.
+ * Builds the project pictures the site shows: `card.webp` (16:9) and
+ * `thumb.webp` (16:10) for every project, small logo files, and the manifest.
+ *
+ * Every picture is cropped from a file that is already public, or drawn here as
+ * a plain SVG. Numbers inside a screenshot are never edited: crop around them.
+ *
+ *   node scripts/publish-portfolio-media.mjs                  build everything
+ *   node scripts/publish-portfolio-media.mjs --manifest-only  refresh the manifest
+ *
+ * The app screens (`store-home-*.webp`, `screen-home-ar.webp`, `brand.webp`)
+ * were exported once from the store and marketing assets of each app.
  */
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import crypto from "node:crypto";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
 import sharp from "sharp";
 
-const ROOT = path.resolve(import.meta.dirname, "..");
-const PRIVATE = path.join(ROOT, ".portfolio-private");
-const PUBLIC = path.join(ROOT, "public", "portfolio", "projects");
+export const ROOT = path.resolve(import.meta.dirname, "..");
+export const PUBLIC_PROJECTS = path.join(ROOT, "public", "portfolio", "projects");
+const PUBLIC_IMAGES = path.join(ROOT, "public", "images");
 const MANIFEST_OUT = path.join(
   ROOT,
-  "src",
-  "lib",
-  "portfolio",
-  "projects",
-  "data",
-  "public-media-manifest.json",
+  "src/lib/portfolio/projects/data/public-media-manifest.json",
 );
-const MANIFEST_ONLY = process.argv.includes("--manifest-only");
 
-/** @typedef {{ role: string, source: string, publicName: string, alt: string, caption?: string }} AssetSpec */
-/** @typedef {{ slug: string, title: string, assets: AssetSpec[] }} ProjectMediaSpec */
+const CARD = { width: 1600, height: 900, maxBytes: 180 * 1024 };
+const THUMB = { width: 640, height: 400, maxBytes: 45 * 1024 };
+const LOGO_EDGE = 128;
+const LOGOS = [
+  "autopay-logo.png",
+  "LogoAPpICon2.png",
+  "nabd-logo-new.png",
+  "companies/kayanac.webp",
+  "companies/klliq.jpg",
+  "companies/mohssilh.png",
+  "companies/phoenix-techs.png",
+  "companies/theqah.webp",
+  "companies/tjar.png",
+  "education/stem-obour.png",
+  "education/uscElsadat.png",
+];
 
-/** @type {ProjectMediaSpec[]} */
-const PROJECTS = [
+/** Hex copies of the tokens in `src/styles/concept-v3/theme.css`. */
+export const COLOR = {
+  deep: "#06101a",
+  surface: "#0a121c",
+  raised: "#0e1926",
+  high: "#142235",
+  control: "#5b6f85",
+  primary: "#f3f7fb",
+  secondary: "#a8b6c8",
+  accent: "#31e6d0",
+  onAccent: "#03110f",
+};
+
+/* -------------------------------------------------------------------------- */
+/* Text and icons                                                             */
+/* -------------------------------------------------------------------------- */
+
+const GEIST = path.join(
+  ROOT,
+  "node_modules/next/dist/compiled/@vercel/og/Geist-Regular.ttf",
+);
+
+/** Registers Geist, the site's typeface, for all SVG text drawn afterwards. */
+export async function loadFont() {
+  if (!fs.existsSync(GEIST)) throw new Error("Geist is missing: run npm install first");
+  await sharp({ text: { text: "x", font: "Geist 12", fontfile: GEIST } }).png().toBuffer();
+}
+
+export function escapeXml(value) {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+/** One line of Geist. Only the regular cut ships, so weight is a thin outline. */
+export function textLine(value, { x, y, size, fill = COLOR.primary, anchor = "start", bold = false }) {
+  const weight = bold ? ` stroke="${fill}" stroke-width="${(size * 0.026).toFixed(2)}"` : "";
+  const tracking = bold ? ` letter-spacing="${(-size * 0.02).toFixed(2)}"` : "";
+  return `<text x="${x}" y="${y}" font-family="Geist" font-size="${size}" text-anchor="${anchor}" fill="${fill}"${weight}${tracking}>${escapeXml(value)}</text>`;
+}
+
+const iconCache = new Map();
+
+/** Lucide icon nodes, the same set the site uses. */
+async function loadIcons(names) {
+  for (const name of names) {
+    if (iconCache.has(name)) continue;
+    const file = path.join(ROOT, "node_modules/lucide-react/dist/esm/icons", `${name}.mjs`);
+    const { __iconNode: nodes } = await import(pathToFileURL(file).href);
+    const markup = nodes
+      .map(([tag, attributes]) => {
+        const list = Object.entries(attributes)
+          .filter(([key]) => key !== "key")
+          .map(([key, value]) => `${key}="${value}"`);
+        return `<${tag} ${list.join(" ")}/>`;
+      })
+      .join("");
+    iconCache.set(name, markup);
+  }
+}
+
+function icon(name, cx, cy, size, stroke = COLOR.primary, strokeWidth = 1.75) {
+  const scale = size / 24;
+  return `<g transform="translate(${cx - size / 2} ${cy - size / 2}) scale(${scale})" fill="none" stroke="${stroke}" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round">${iconCache.get(name)}</g>`;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Drawing parts                                                              */
+/* -------------------------------------------------------------------------- */
+
+function svg(width, height, body, background = COLOR.surface) {
+  const fill = background
+    ? `<rect width="${width}" height="${height}" fill="${background}"/>`
+    : "";
+  return Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${fill}${body}</svg>`,
+  );
+}
+
+function signal(d, width = 6) {
+  return `<path d="${d}" fill="none" stroke="${COLOR.accent}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+
+/** A step: icon tile with up to two centred lines of text under it. */
+function step({ x, y, name, lines, active = false, size = 148 }) {
+  const fill = active ? COLOR.accent : COLOR.raised;
+  const stroke = active ? COLOR.accent : COLOR.control;
+  const label = lines
+    .map((line, index) =>
+      textLine(line, { x, y: y + size / 2 + 58 + index * 48, size: 42, anchor: "middle" }),
+    )
+    .join("");
+  return `<rect x="${x - size / 2}" y="${y - size / 2}" width="${size}" height="${size}" rx="28" fill="${fill}" stroke="${stroke}" stroke-width="3"/>${icon(name, x, y, size * 0.48, active ? COLOR.onAccent : COLOR.primary)}${label}`;
+}
+
+/** Vending machine front, 600 x 660 at scale 1. One cell is lit and drops to the tray. */
+function machine(x, y, scale = 1, label = "") {
+  const cells = [];
+  const icons = ["pill", "pill-bottle", "tablets", "package"];
+  for (let row = 0; row < 3; row += 1) {
+    for (let column = 0; column < 4; column += 1) {
+      const lit = row === 1 && column === 1;
+      const cx = 36 + column * 134;
+      const cy = 36 + row * 140;
+      cells.push(
+        `<rect x="${cx}" y="${cy}" width="126" height="126" rx="14" fill="${lit ? COLOR.accent : COLOR.high}"/>`,
+      );
+      // The cell under the lit one stays empty so the drop line reads clearly.
+      if (row === 2 && column === 1) continue;
+      cells.push(
+        icon(
+          icons[(row * 3 + column) % icons.length],
+          cx + 63,
+          cy + 63,
+          58,
+          lit ? COLOR.onAccent : COLOR.control,
+        ),
+      );
+    }
+  }
+  return `<g transform="translate(${x} ${y}) scale(${scale})">
+    <rect width="600" height="660" rx="32" fill="${COLOR.raised}" stroke="${COLOR.control}" stroke-width="3"/>
+    ${cells.join("")}
+    <rect x="36" y="474" width="528" height="150" rx="18" fill="${COLOR.surface}" stroke="${COLOR.control}" stroke-width="3"/>
+    ${signal("M233 302 V494")}
+    ${icon("package-check", 233, 551, 84, COLOR.accent)}
+    ${label ? textLine(label, { x: 300, y: 565, size: 42 }) : ""}
+  </g>`;
+}
+
+/** Self-service kiosk, 400 x 700 at scale 1. */
+function kiosk(x, y, scale = 1) {
+  return `<g transform="translate(${x} ${y}) scale(${scale})">
+    <rect width="400" height="640" rx="36" fill="${COLOR.raised}" stroke="${COLOR.control}" stroke-width="3"/>
+    <rect x="32" y="32" width="336" height="330" rx="18" fill="${COLOR.high}"/>
+    ${icon("card-sim", 200, 197, 190, COLOR.accent, 1.5)}
+    <rect x="32" y="394" width="156" height="130" rx="16" fill="${COLOR.surface}"/>
+    ${icon("id-card", 110, 459, 72, COLOR.secondary)}
+    <rect x="212" y="394" width="156" height="130" rx="16" fill="${COLOR.surface}"/>
+    ${icon("credit-card", 290, 459, 72, COLOR.secondary)}
+    <rect x="110" y="564" width="180" height="16" rx="8" fill="${COLOR.accent}"/>
+    <rect x="70" y="640" width="260" height="60" fill="${COLOR.high}"/>
+  </g>`;
+}
+
+/** Document page, 360 x 480 at scale 1: either a scan or finished text. */
+function page(x, y, scale, kind) {
+  const line = (top, width, color) =>
+    `<rect x="44" y="${top}" width="${width}" height="16" rx="8" fill="${color}"/>`;
+  const body =
+    kind === "scan"
+      ? `${line(56, 200, COLOR.control)}${line(92, 260, COLOR.control)}<rect x="44" y="144" width="272" height="196" rx="14" fill="${COLOR.high}"/>${icon("scan-text", 180, 242, 116, COLOR.accent, 1.5)}${line(376, 272, COLOR.control)}${line(412, 180, COLOR.control)}`
+      : [272, 240, 272, 200, 272, 256, 272, 168]
+          .map((width, index) =>
+            line(56 + index * 47, width, index === 0 ? COLOR.accent : COLOR.secondary),
+          )
+          .join("");
+  return `<g transform="translate(${x} ${y}) scale(${scale})"><rect width="360" height="480" rx="26" fill="${COLOR.raised}" stroke="${COLOR.control}" stroke-width="3"/>${body}</g>`;
+}
+
+/** NABD's own mark without its dark wordmark, 510 x 280 at scale 1. */
+async function nabdMark(width) {
+  return sharp(path.join(PUBLIC_IMAGES, "nabd-logo-new.png"))
+    .extract({ left: 250, top: 215, width: 510, height: 282 })
+    .resize({ width })
+    .png()
+    .toBuffer();
+}
+
+/* -------------------------------------------------------------------------- */
+/* Flow drawings                                                              */
+/* -------------------------------------------------------------------------- */
+
+const DRAWING_ICONS = [
+  "badge-check", "banknote", "card-sim", "clipboard-check", "credit-card", "file-text",
+  "hand-heart", "id-card", "list-checks", "megaphone", "message-circle",
+  "package", "package-check", "pill", "pill-bottle", "receipt-text", "scan-text", "send",
+  "shield-check", "shopping-bag", "signal", "tablets",
+];
+
+const DRAWINGS = {
+  nabd: {
+    async card() {
+      const body = `${signal("M300 614 H487")}${signal("M1090 384 C1180 384 1160 268 1276 268")}${signal("M1090 524 C1180 524 1160 604 1276 604")}
+        ${step({ x: 226, y: 614, name: "shopping-bag", lines: ["Store event"] })}
+        ${textLine("Rules and queue", { x: 774, y: 720, size: 42, anchor: "middle" })}
+        ${step({ x: 1350, y: 268, name: "message-circle", lines: ["WhatsApp"] })}
+        ${step({ x: 1350, y: 604, name: "send", lines: ["Telegram"] })}`;
+      return sharp(svg(1600, 900, body)).composite([
+        { input: await nabdMark(660), left: 460, top: 270 },
+      ]);
+    },
+    async emblem(width, height) {
+      const mark = Math.round(width * 0.78);
+      return sharp(svg(width, height, "")).composite([
+        { input: await nabdMark(mark), left: Math.round((width - mark) / 2), top: Math.round(height / 2 - mark * 0.275) },
+      ]);
+    },
+  },
+  "wasfaty-smart-vending": {
+    async card() {
+      const body = `${signal("M260 262 H1080 V382")}${signal("M1100 640 H560")}
+        ${step({ x: 240, y: 262, name: "file-text", lines: ["Prescription", "loaded"] })}
+        ${step({ x: 640, y: 262, name: "shield-check", lines: ["Authorised"] })}
+        ${machine(880, 120, 1, "Dispensed")}
+        ${step({ x: 486, y: 640, name: "receipt-text", lines: ["Claim sent"] })}`;
+      return sharp(svg(1600, 900, body));
+    },
+    async emblem(width, height) {
+      const scale = (height * 0.86) / 660;
+      return sharp(svg(width, height, machine((width - 600 * scale) / 2, height * 0.07, scale)));
+    },
+  },
+  "sim-express": {
+    async card() {
+      const body = `${signal("M250 250 V640 H1350 V250")}
+        ${step({ x: 250, y: 226, name: "list-checks", lines: [] })}
+        ${textLine("Choose", { x: 348, y: 216, size: 42 })}${textLine("a package", { x: 348, y: 264, size: 42 })}
+        ${step({ x: 250, y: 640, name: "id-card", lines: ["Identity step"] })}
+        ${kiosk(600, 100)}
+        ${step({ x: 1350, y: 640, name: "signal", lines: ["Activate"] })}
+        ${step({ x: 1350, y: 226, name: "card-sim", lines: [], active: true })}
+        ${textLine("SIM or eSIM", { x: 1254, y: 240, size: 42, anchor: "end" })}`;
+      return sharp(svg(1600, 900, body));
+    },
+    async emblem(width, height) {
+      const scale = (height * 0.88) / 700;
+      return sharp(svg(width, height, kiosk((width - 400 * scale) / 2, height * 0.06, scale)));
+    },
+  },
+  "pdf-extractor": {
+    async card() {
+      const body = `${signal("M480 420 C610 420 570 250 720 250 H880 C1030 250 990 420 1120 420")}${signal("M480 420 C610 420 570 600 720 600 H880 C1030 600 990 420 1120 420")}
+        ${page(120, 180, 1, "scan")}${page(1120, 180, 1, "text")}
+        ${step({ x: 800, y: 250, name: "file-text", lines: ["Read the text"] })}
+        ${step({ x: 800, y: 600, name: "scan-text", lines: ["OCR for scans"] })}
+        ${textLine("PDF or Word file", { x: 300, y: 742, size: 42, anchor: "middle" })}
+        ${textLine("Clean text", { x: 1300, y: 742, size: 42, anchor: "middle" })}`;
+      return sharp(svg(1600, 900, body));
+    },
+    async emblem(width, height) {
+      const portrait = height > width;
+      const scale = portrait ? 0.6 : (height * 0.72) / 480;
+      const w = 360 * scale;
+      const h = 480 * scale;
+      const gap = portrait ? 36 : 84;
+      const left = (width - 2 * w - gap) / 2;
+      const top = (height - h) / 2;
+      const mid = height / 2;
+      return sharp(
+        svg(
+          width,
+          height,
+          `${signal(`M${left + w} ${mid} H${left + w + gap}`)}${page(left, top, scale, "scan")}${page(left + w + gap, top, scale, "text")}`,
+        ),
+      );
+    },
+  },
+  pinoyaid: {
+    async card() {
+      const body = `${signal("M270 246 H1330 V630 H535")}
+        ${step({ x: 270, y: 246, name: "megaphone", lines: ["Campaign", "submitted"] })}
+        ${step({ x: 800, y: 246, name: "clipboard-check", lines: ["Reviewed"] })}
+        ${step({ x: 1330, y: 246, name: "badge-check", lines: [] })}
+        ${textLine("Published", { x: 1226, y: 378, size: 42, anchor: "end" })}
+        ${step({ x: 1065, y: 630, name: "hand-heart", lines: ["Donation paid"], active: true })}
+        ${step({ x: 535, y: 630, name: "banknote", lines: ["Withdrawal"] })}`;
+      return sharp(svg(1600, 900, body));
+    },
+    async emblem(width, height) {
+      const cx = width / 2;
+      const cy = height / 2;
+      const size = Math.min(width, height);
+      const r = size * 0.36;
+      const angle = (index) => ((index * 120 - 90) * Math.PI) / 180;
+      const spokes = ["megaphone", "banknote", "badge-check"]
+        .map((name, index) => {
+          const x = cx + r * 1 * Math.cos(angle(index));
+          const y = cy + r * 1 * Math.sin(angle(index));
+          return `<circle cx="${x}" cy="${y}" r="${size * 0.1}" fill="${COLOR.raised}" stroke="${COLOR.control}" stroke-width="3"/>${icon(name, x, y, size * 0.1)}`;
+        })
+        .join("");
+      return sharp(
+        svg(
+          width,
+          height,
+          `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${COLOR.accent}" stroke-width="6"/><circle cx="${cx}" cy="${cy}" r="${size * 0.19}" fill="${COLOR.accent}"/>${icon("hand-heart", cx, cy, size * 0.2, COLOR.onAccent)}${spokes}`,
+        ),
+      );
+    },
+  },
+};
+
+/* -------------------------------------------------------------------------- */
+/* Crops and frames                                                           */
+/* -------------------------------------------------------------------------- */
+
+const source = (slug, name) => path.join(PUBLIC_PROJECTS, slug, name);
+
+/** Boxes are `[left, top, width, height]` in source pixels, chosen by eye per picture. */
+function crop(input, [left, top, width, height], size) {
+  return sharp(input)
+    .extract({ left, top, width, height })
+    .resize(size.width, size.height, { fit: "cover", kernel: "lanczos3" });
+}
+
+/** Crops, scales to a width and rounds the corners. */
+async function rounded(input, [left, top, width, height], outWidth, radius) {
+  const outHeight = Math.round((height / width) * outWidth);
+  const mask = Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${outWidth}" height="${outHeight}"><rect width="${outWidth}" height="${outHeight}" rx="${radius}" fill="#fff"/></svg>`,
+  );
+  const data = await sharp(input)
+    .extract({ left, top, width, height })
+    .resize(outWidth, outHeight, { fit: "fill", kernel: "lanczos3" })
+    .ensureAlpha()
+    .composite([{ input: mask, blend: "dest-in" }])
+    .png()
+    .toBuffer();
+  return { data, width: outWidth, height: outHeight };
+}
+
+/** A phone body around a screen. */
+async function phone(input, box, outWidth) {
+  const bezel = Math.round(outWidth * 0.028);
+  const radius = Math.round(outWidth * 0.1);
+  const screen = await rounded(input, box, outWidth - bezel * 2, radius - bezel);
+  const height = screen.height + bezel * 2;
+  const data = await sharp(
+    svg(
+      outWidth,
+      height,
+      `<rect x="1.5" y="1.5" width="${outWidth - 3}" height="${height - 3}" rx="${radius}" fill="#020409" stroke="${COLOR.control}" stroke-width="3"/>`,
+      null,
+    ),
+  )
+    .composite([{ input: screen.data, left: bezel, top: bezel }])
+    .png()
+    .toBuffer();
+  return { data, width: outWidth, height };
+}
+
+/** Places pieces on a flat canvas; anything past the bottom edge is cut there. */
+async function stage(size, pieces, background = COLOR.surface) {
+  const layers = [];
+  for (const { piece, left, top } of pieces) {
+    const height = Math.min(piece.height, size.height - top);
+    layers.push({
+      input:
+        height < piece.height
+          ? await sharp(piece.data).extract({ left: 0, top: 0, width: piece.width, height }).png().toBuffer()
+          : piece.data,
+      left: Math.round(left),
+      top: Math.round(top),
+    });
+  }
+  return sharp({
+    create: { width: size.width, height: size.height, channels: 3, background },
+  }).composite(layers);
+}
+
+const centred = (size, piece) => ({
+  piece,
+  left: (size.width - piece.width) / 2,
+  top: (size.height - piece.height) / 2,
+});
+
+/**
+ * Removes a title printed over a plain backdrop by blending the four edges of
+ * its box. For titles on artwork only, never for figures.
+ */
+async function clearTitles(input, boxes) {
+  const { data, info } = await sharp(input).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const at = (x, y, channel) => data[(y * info.width + x) * 3 + channel];
+  for (const [x0, y0, x1, y1] of boxes) {
+    const average = (x, y, channel, horizontal) => {
+      let sum = 0;
+      for (let offset = -6; offset <= 6; offset += 1) {
+        const px = horizontal ? Math.min(x1, Math.max(x0, x + offset)) : x;
+        const py = horizontal ? y : Math.min(y1, Math.max(y0, y + offset));
+        sum += at(px, py, channel);
+      }
+      return sum / 13;
+    };
+    const patch = [];
+    for (let y = y0 + 1; y < y1; y += 1) {
+      const v = (y - y0) / (y1 - y0);
+      for (let x = x0 + 1; x < x1; x += 1) {
+        const u = (x - x0) / (x1 - x0);
+        for (let channel = 0; channel < 3; channel += 1) {
+          const sides = (1 - u) * average(x0, y, channel, false) + u * average(x1, y, channel, false);
+          const ends = (1 - v) * average(x, y0, channel, true) + v * average(x, y1, channel, true);
+          const corners =
+            (1 - u) * (1 - v) * at(x0, y0, channel) + u * (1 - v) * at(x1, y0, channel) +
+            (1 - u) * v * at(x0, y1, channel) + u * v * at(x1, y1, channel);
+          patch.push(Math.max(0, Math.min(255, Math.round(sides + ends - corners))));
+        }
+      }
+    }
+    let index = 0;
+    for (let y = y0 + 1; y < y1; y += 1) {
+      for (let x = x0 + 1; x < x1; x += 1) {
+        for (let channel = 0; channel < 3; channel += 1) {
+          data[(y * info.width + x) * 3 + channel] = patch[index];
+          index += 1;
+        }
+      }
+    }
+  }
+  return sharp(data, { raw: { width: info.width, height: info.height, channels: 3 } }).png().toBuffer();
+}
+
+/* Reused pieces */
+
+const autopaySteps = (width) =>
+  rounded(source("autopay-eg", "screenshot-03.webp"), [233, 326, 768, 404], width, Math.round(width * 0.021));
+
+async function cashlyPhone(language, width) {
+  const radius = Math.round(width * 0.077);
+  const piece = await rounded(source("cashly", `store-home-${language}.webp`), [150, 502, 780, 1362], width, radius);
+  const outline = svg(
+    piece.width,
+    piece.height,
+    `<rect x="1.5" y="1.5" width="${piece.width - 3}" height="${piece.height - 3}" rx="${radius}" fill="none" stroke="${COLOR.control}" stroke-width="3"/>`,
+    null,
+  );
+  return { ...piece, data: await sharp(piece.data).composite([{ input: outline }]).png().toBuffer() };
+}
+
+const obourPhone = (width) =>
+  phone(source("your-obour-guide", "screen-home-ar.webp"), [0, 0, 1080, 2240], width);
+
+/** The phone and the card, without the dashboard drawn behind them. */
+async function alzahabyArt() {
+  const cover = source("alzahaby-loyalty-app", "cover.webp");
+  const shade = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900">
+    <defs>
+      <linearGradient id="l" x1="0" x2="1"><stop offset="0" stop-color="#05070b"/><stop offset="1" stop-color="#05070b" stop-opacity="0"/></linearGradient>
+      <linearGradient id="b" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#05070b" stop-opacity="0"/><stop offset="1" stop-color="#05070b"/></linearGradient>
+      <filter id="s" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="1.6"/></filter>
+    </defs>
+    <path d="M1100 0 H1640 V940 H1240 L1172 768 Q1180 757 1184 738 L1263 168 Q1267 116 1228 103 L1100 92 Z" fill="#05070b" filter="url(#s)"/>
+    <rect width="500" height="900" fill="#05070b"/><rect x="499" width="90" height="900" fill="url(#l)"/>
+    <rect y="740" width="1600" height="70" fill="url(#b)"/><rect y="809" width="1600" height="91" fill="#05070b"/>
+  </svg>`);
+  const untitled = await clearTitles(cover, [[372, 296, 546, 394]]);
+  return sharp(untitled).composite([{ input: shade }]).png().toBuffer();
+}
+
+/**
+ * The two customer-app phones, cut out of the poster at their own angles. The
+ * market phone is redrawn slightly narrower because a panel covered its edge.
+ */
+async function tawfirArt(scale) {
+  const area = { left: 670, top: 140, width: 612, height: 582 };
+  const splash = { transform: "translate(875 431) rotate(5.6)", x: -165, y: -221, width: 331, height: 537 };
+  const market = { transform: "translate(1096 431) rotate(-3.7)", x: -166, y: -281, width: 316, height: 700 };
+  const shape = ({ transform, x, y, width, height }, inset, style) =>
+    `<rect transform="${transform}" x="${x + inset}" y="${y + inset}" width="${width - inset * 2}" height="${height - inset * 2}" rx="${46 - inset}" ${style}/>`;
+  const layer = (body) =>
+    Buffer.from(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${area.width * 2}" height="${area.height * 2}" viewBox="${area.left} ${area.top} ${area.width} ${area.height}">${body}</svg>`,
+    );
+  const bezel = (item) =>
+    shape(item, 5, `fill="none" stroke="#020409" stroke-width="10"`) +
+    shape(item, 1, `fill="none" stroke="${COLOR.control}" stroke-width="2"`);
+  const cut = async (item) => {
+    const screen = await sharp(source("tawfir", "cover.webp"))
+      .extract(area)
+      .resize(area.width * 2, area.height * 2, { kernel: "lanczos3" })
+      .ensureAlpha()
+      .composite([
+        { input: layer(shape(item, 0, `fill="#fff"`)), blend: "dest-in" },
+      ])
+      .png()
+      .toBuffer();
+    return sharp(screen).composite([{ input: layer(bezel(item)) }]).png().toBuffer();
+  };
+  const both = await sharp(await cut(splash)).composite([{ input: await cut(market) }]).png().toBuffer();
+  const width = Math.round(area.width * scale);
+  const height = Math.round(area.height * scale);
+  return { data: await sharp(both).resize(width, height).png().toBuffer(), width, height };
+}
+
+const ridersArt = () =>
+  clearTitles(source("riders-shopify-wordpress", "cover.webp"), [
+    [60, 240, 760, 342],
+    [60, 342, 996, 434],
+    [60, 438, 806, 482],
+  ]);
+
+const chocolateArt = () =>
+  clearTitles(source("chocolate-smart-vending", "cover.webp"), [[70, 300, 756, 422]]);
+
+/** Each entry returns a sharp pipeline for the requested size. */
+const PICTURES = {
+  "warqah-store": {
+    card: (size) => crop(source("warqah-store", "screenshot-01.webp"), [272, 10, 1216, 684], size),
+    thumb: (size) => crop(source("warqah-store", "screenshot-01.webp"), [432, 80, 660, 412], size),
+    share: (size) => crop(source("warqah-store", "screenshot-01.webp"), [448, 6, 644, 768], size),
+  },
+  "smart-lockers-platform": {
+    card: (size) => crop(source("smart-lockers-platform", "screenshot-01.webp"), [0, 68, 1448, 814], size),
+    thumb: (size) => crop(source("smart-lockers-platform", "screenshot-01.webp"), [160, 84, 1178, 736], size),
+    share: (size) => crop(source("smart-lockers-platform", "screenshot-01.webp"), [745, 267, 561, 669], size),
+  },
+  "autopay-eg": {
+    card: async (size) => stage(size, [centred(size, await autopaySteps(1240))]),
+    thumb: async (size) => stage(size, [centred(size, await autopaySteps(584))]),
+    share: async (size) => stage(size, [centred(size, await autopaySteps(472))]),
+  },
+  "your-obour-guide": {
+    card: async (size) => stage(size, [{ piece: await obourPhone(760), left: 420, top: 72 }]),
+    thumb: async (size) => stage(size, [{ piece: await obourPhone(420), left: 110, top: 28 }]),
+    share: async (size) => stage(size, [{ piece: await obourPhone(384), left: 72, top: 60 }]),
+  },
+  cashly: {
+    card: async (size) =>
+      stage(size, [
+        { piece: await cashlyPhone("en", 560), left: 200, top: 72 },
+        { piece: await cashlyPhone("ar", 560), left: 840, top: 72 },
+      ]),
+    thumb: (size) => crop(source("cashly", "store-home-en.webp"), [166, 636, 748, 468], size),
+    share: async (size) => stage(size, [{ piece: await cashlyPhone("en", 384), left: 72, top: 60 }]),
+  },
+  "atlas-med": {
+    card: (size) => crop(source("atlas-med", "brand.webp"), [40, 0, 1120, 630], size),
+    thumb: (size) => crop(source("atlas-med", "brand.webp"), [96, 0, 1008, 630], size),
+    share: async (size) =>
+      stage(size, [centred(size, await rounded(source("atlas-med", "brand.webp"), [152, 190, 250, 250], 300, 0))], "#f5f3ee"),
+  },
+  "alzahaby-loyalty-app": {
+    card: async (size) => crop(await alzahabyArt(), [290, 76, 1237, 696], size),
+    thumb: async (size) => crop(await alzahabyArt(), [500, 84, 800, 500], size),
+    share: async (size) => crop(await alzahabyArt(), [745, 76, 583, 696], size),
+  },
+  "riders-shopify-wordpress": {
+    card: async (size) => crop(await ridersArt(), [472, 208, 1200, 675], size),
+    thumb: (size) => crop(source("riders-shopify-wordpress", "cover.webp"), [70, 490, 722, 451], size),
+    share: async (size) => crop(await ridersArt(), [1000, 70, 672, 802], size),
+  },
+  "chocolate-smart-vending": {
+    card: async (size) => crop(await chocolateArt(), [604, 150, 1068, 601], size),
+    thumb: (size) => crop(source("chocolate-smart-vending", "cover.webp"), [816, 168, 856, 535], size),
+    share: (size) => crop(source("chocolate-smart-vending", "cover.webp"), [806, 84, 554, 661], size),
+  },
+  tawfir: {
+    card: async (size) => {
+      const piece = await tawfirArt(1.42);
+      return stage(size, [{ piece, left: (size.width - piece.width) / 2, top: size.height - piece.height }]);
+    },
+    thumb: async (size) => {
+      const piece = await tawfirArt(0.9);
+      return stage(size, [{ piece, left: (size.width - piece.width) / 2, top: 20 }]);
+    },
+    share: async (size) => {
+      const piece = await tawfirArt(0.82);
+      return stage(size, [{ piece, left: (size.width - piece.width) / 2, top: size.height - piece.height }]);
+    },
+  },
+};
+
+for (const [slug, drawing] of Object.entries(DRAWINGS)) {
+  PICTURES[slug] = {
+    card: () => drawing.card(),
+    thumb: (size) => drawing.emblem(size.width, size.height),
+    share: (size) => drawing.emblem(size.width, size.height),
+  };
+}
+
+export const PICTURE_SLUGS = Object.keys(PICTURES);
+
+/** One picture as a PNG buffer: `card`, `thumb`, or `share` (the share-card panel). */
+export async function renderPicture(slug, kind, size) {
+  await loadIcons(DRAWING_ICONS);
+  const picture = PICTURES[slug];
+  if (!picture) throw new Error(`No picture is defined for ${slug}`);
+  const pipeline = await picture[kind](size);
+  return pipeline.png().toBuffer();
+}
+
+/* -------------------------------------------------------------------------- */
+/* Manifest                                                                   */
+/* -------------------------------------------------------------------------- */
+
+const ILLUSTRATION = "Illustration.";
+
+/** Files the site may show. `gallery` files are the untouched screens behind a crop. */
+const MEDIA = [
   {
     slug: "smart-lockers-platform",
-    title: "Smart Lockers Platform",
-    assets: [
-      {
-        role: "cover",
-        source: "smart-lockers/newdesign1.png",
-        publicName: "cover.webp",
-        alt: "Smart Lockers Platform product cover",
-      },
-      {
-        role: "architecture",
-        source: "smart-lockers/newdesign2.png",
-        publicName: "architecture.webp",
-        alt: "Smart Lockers architecture diagram",
-      },
-      {
-        role: "machine-photo",
-        source: "smart-lockers/lockersmachineimage.png",
-        publicName: "screenshot-01.webp",
-        alt: "Real smart-locker machine installation",
-      },
-      {
-        role: "dashboard",
-        source: "smart-lockers/dashboard_screenshot.png",
-        publicName: "screenshot-02.webp",
-        alt: "Smart Lockers operations dashboard",
-      },
-    ],
+    alt: "A wall of smart lockers with clear doors under a lit sign",
+    gallery: [{ role: "machine-photo", name: "screenshot-01.webp", alt: "A wall of smart lockers with 24 clear doors." }],
   },
   {
     slug: "warqah-store",
-    title: "Warqah Store",
-    assets: [
-      {
-        role: "cover",
-        source: "warqah-store/media-batch/final/cover-final.png",
-        publicName: "cover.webp",
-        alt: "Warqah Store production commerce platform cover",
-      },
-      {
-        role: "architecture",
-        source: "warqah-store/arch.png",
-        publicName: "architecture.webp",
-        alt: "Warqah Store architecture overview",
-      },
-      {
-        role: "product-screenshot",
-        source: "warqah-store/notion-upload/02-warqah-store-storefront.webp",
-        publicName: "screenshot-01.webp",
-        alt: "Warqah storefront experience",
-      },
-      {
-        role: "dashboard",
-        source:
-          "warqah-store/notion-upload/03-warqah-store-operations-dashboard.webp",
-        publicName: "screenshot-02.webp",
-        alt: "Warqah operations dashboard",
-      },
-      {
-        role: "dashboard",
-        source:
-          "warqah-store/notion-upload/04-warqah-store-infrastructure-dashboard.webp",
-        publicName: "screenshot-03.webp",
-        alt: "Warqah infrastructure dashboard",
-      },
-    ],
+    alt: "The Warqah Store home page in Arabic, with school supplies, study notes and gifts",
+    caption: "The storefront.",
+    gallery: [{ role: "product-screenshot", name: "screenshot-01.webp", alt: "The full Warqah Store home page in Arabic", caption: "The storefront." }],
   },
   {
     slug: "your-obour-guide",
-    title: "Your Obour Guide",
-    assets: [
-      {
-        role: "cover",
-        source: "your-obour-guide/media-batch/final/cover-final.png",
-        publicName: "cover.webp",
-        alt: "Your Obour Guide case-study cover",
-      },
-      {
-        role: "architecture",
-        source: "your-obour-guide/arch.png",
-        publicName: "architecture.webp",
-        alt: "Your Obour Guide architecture overview",
-      },
-      {
-        role: "mobile-screenshot",
-        source: "your-obour-guide/notion-upload/02-your-obour-guide-mobile-home.webp",
-        publicName: "screenshot-01.webp",
-        alt: "Your Obour Guide mobile home",
-      },
-      {
-        role: "dashboard",
-        source:
-          "your-obour-guide/notion-upload/04-your-obour-guide-admin-dashboard.webp",
-        publicName: "screenshot-02.webp",
-        alt: "Your Obour Guide admin dashboard",
-      },
-      {
-        role: "product-screenshot",
-        source:
-          "your-obour-guide/notion-upload/05-your-obour-guide-landing-dark.webp",
-        publicName: "screenshot-03.webp",
-        alt: "Your Obour Guide public website",
-      },
-    ],
+    alt: "Your Obour Guide home screen in Arabic, with search, quick filters and the places map",
+    caption: "The Arabic home screen.",
+    gallery: [{ role: "mobile-screenshot", name: "screen-home-ar.webp", alt: "Your Obour Guide home screen in Arabic", caption: "The Arabic home screen." }],
   },
   {
     slug: "autopay-eg",
-    title: "Autopay EG",
-    assets: [
-      {
-        role: "cover",
-        source: "autopay-eg/media-batch/final/cover-final.png",
-        publicName: "cover.webp",
-        alt: "Autopay EG payment automation platform cover",
-      },
-      {
-        role: "architecture",
-        source: "autopay-eg/ARCH.png",
-        publicName: "architecture.webp",
-        alt: "Autopay EG architecture overview",
-      },
-      {
-        role: "product-screenshot",
-        source: "autopay-eg/notion-upload/02-autopay-eg-landing.webp",
-        publicName: "screenshot-01.webp",
-        alt: "Autopay EG landing experience",
-      },
-      {
-        role: "dashboard",
-        source: "autopay-eg/notion-upload/03-autopay-eg-admin-dashboard.webp",
-        publicName: "screenshot-02.webp",
-        alt: "Autopay EG administration dashboard",
-      },
-      {
-        role: "integration-flow",
-        source: "autopay-eg/notion-upload/04-autopay-eg-payment-flow-step1.webp",
-        publicName: "screenshot-03.webp",
-        alt: "Autopay EG payment workflow",
-      },
-    ],
+    alt: "Autopay EG invoice page in Arabic, asking the customer to pay with Vodafone Cash or InstaPay",
+    caption: "Invoice page for a demo store.",
+    gallery: [{ role: "product-screenshot", name: "screenshot-03.webp", alt: "The full Autopay EG invoice page for a demo store", caption: "Invoice page for a demo store." }],
   },
   {
     slug: "nabd",
-    title: "NABD",
-    assets: [
-      {
-        role: "cover",
-        source: "nabd/latest_cover.png",
-        publicName: "cover.webp",
-        alt: "NABD messaging platform cover",
-      },
-      {
-        role: "architecture",
-        source: "nabd/arch.png",
-        publicName: "architecture.webp",
-        alt: "NABD architecture overview",
-      },
-    ],
+    alt: "A store event goes through NABD and out to WhatsApp and Telegram",
+    caption: ILLUSTRATION,
   },
   {
     slug: "wasfaty-smart-vending",
-    title: "Wasfaty Smart Vending",
-    assets: [
-      {
-        role: "cover",
-        source: "wasfaty-smart-vending/latest_cover.png",
-        publicName: "cover.webp",
-        alt: "Wasfaty Smart Vending platform cover",
-      },
-      {
-        role: "architecture",
-        source: "wasfaty-smart-vending/arch.png",
-        publicName: "architecture.webp",
-        alt: "Wasfaty Smart Vending architecture overview",
-      },
-    ],
+    alt: "A prescription is loaded and authorised, a vending machine dispenses the medicine, then the claim is sent",
+    caption: ILLUSTRATION,
   },
   {
     slug: "alzahaby-loyalty-app",
-    title: "Alzahaby Loyalty App",
-    assets: [
-      {
-        role: "cover",
-        source: "alzahaby-loyalty-app/approved-cover/cover-final.png",
-        publicName: "cover.webp",
-        alt: "Alzahaby Loyalty App cover",
-      },
-      {
-        role: "architecture",
-        source: "alzahaby-loyalty-app/arch.png",
-        publicName: "architecture.webp",
-        alt: "Alzahaby Loyalty App architecture overview",
-      },
-    ],
+    alt: "The Alzahaby loyalty app on a phone beside a member card with a code to scan",
+    caption: ILLUSTRATION,
   },
   {
     slug: "riders-shopify-wordpress",
-    title: "Riders Shopify & WordPress Integrations",
-    assets: [
-      {
-        role: "cover",
-        source: "riders/cover/riders-cover-approved.png",
-        publicName: "cover.webp",
-        alt: "Riders Shopify and WooCommerce integrations cover",
-      },
-      {
-        role: "product-screenshot",
-        source: "riders/notion-upload/02-riders-shopify-listing.webp",
-        publicName: "screenshot-01.webp",
-        alt: "Riders Shipping Shopify App Store listing",
-      },
-      {
-        role: "dashboard",
-        source: "riders/notion-upload/03-riders-shopify-settings.webp",
-        publicName: "screenshot-02.webp",
-        alt: "Riders Shopify application settings",
-      },
-      {
-        role: "product-screenshot",
-        source: "riders/notion-upload/05-riders-wordpress-listing.webp",
-        publicName: "screenshot-03.webp",
-        alt: "Riders Delivery WooCommerce WordPress.org listing",
-      },
-    ],
+    alt: "Riders sits between an online store and a delivery route across Kuwait",
+    caption: ILLUSTRATION,
   },
   {
     slug: "chocolate-smart-vending",
-    title: "Chocolate Smart Vending",
-    assets: [
-      {
-        role: "cover",
-        source: "chocolate-smart-vending/cover.png",
-        publicName: "cover.webp",
-        alt: "Chocolate Smart Vending platform cover",
-      },
-      {
-        role: "architecture",
-        source: "chocolate-smart-vending/arch.png",
-        publicName: "architecture.webp",
-        alt: "Chocolate Smart Vending architecture overview",
-      },
-    ],
+    alt: "A phone with a chocolate order, an open gift box and a locker that is ready to collect from",
+    caption: ILLUSTRATION,
   },
   {
     slug: "sim-express",
-    title: "SIM Express",
-    assets: [
-      {
-        role: "cover",
-        source: "sim-express/latest_cover.png",
-        publicName: "cover.webp",
-        alt: "SIM Express telecom kiosk platform cover",
-      },
-      {
-        role: "architecture",
-        source: "sim-express/arch.png",
-        publicName: "architecture.webp",
-        alt: "SIM Express architecture overview",
-      },
-    ],
+    alt: "A self-service kiosk with four steps: choose a package, identity step, activate, SIM or eSIM",
+    caption: ILLUSTRATION,
   },
   {
     slug: "tawfir",
-    title: "Tawfir",
-    assets: [
-      {
-        role: "cover",
-        source: "tawfir/latest_cover.png",
-        publicName: "cover.webp",
-        alt: "Tawfir surplus-food marketplace cover",
-      },
-      {
-        role: "architecture",
-        source: "tawfir/arch.png",
-        publicName: "architecture.webp",
-        alt: "Tawfir architecture overview",
-      },
-    ],
+    alt: "Two Tawfir customer app screens: the opening screen and the list of food categories",
+    caption: "Customer app screens. Another developer built the app; I built the backend and web.",
   },
   {
     slug: "pdf-extractor",
-    title: "PDF Extractor",
-    assets: [
-      {
-        role: "cover",
-        source: "pdf-extractor/latest_cover.png",
-        publicName: "cover.webp",
-        alt: "PDF Extractor document platform cover",
-      },
-      {
-        role: "architecture",
-        source: "pdf-extractor/arch.png",
-        publicName: "architecture.webp",
-        alt: "PDF Extractor architecture overview",
-      },
-    ],
+    alt: "A PDF or Word file is read directly, or with OCR when it is a scan, and becomes clean text",
+    caption: ILLUSTRATION,
   },
   {
     slug: "pinoyaid",
-    title: "PinoyAid",
-    assets: [
-      {
-        role: "cover",
-        source: "pinoyaid/latest_cover.png",
-        publicName: "cover.webp",
-        alt: "PinoyAid crowdfunding platform cover",
-      },
-      {
-        role: "architecture",
-        source: "pinoyaid/arch.png",
-        publicName: "architecture.webp",
-        alt: "PinoyAid architecture overview",
-      },
+    alt: "A campaign is submitted, reviewed and published, then receives a donation and a withdrawal",
+    caption: ILLUSTRATION,
+  },
+  {
+    slug: "cashly",
+    alt: "Cashly home screens in English and Arabic, showing the money left after commitments",
+    caption: "English and Arabic home screens with sample data.",
+    gallery: [
+      { role: "mobile-screenshot", name: "store-home-en.webp", alt: "Cashly store picture with the English home screen and sample data" },
+      { role: "mobile-screenshot", name: "store-home-ar.webp", alt: "Cashly store picture with the Arabic home screen and sample data" },
     ],
+  },
+  {
+    slug: "atlas-med",
+    alt: "The Atlas Med logo with its line, Your map to excellence",
+    gallery: [{ role: "product-screenshot", name: "brand.webp", alt: "The Atlas Med logo with its line, Your map to excellence" }],
   },
 ];
 
-async function publishAsset(projectDir, asset, order) {
-  const src = path.join(PRIVATE, asset.source);
-  if (!fs.existsSync(src)) {
-    throw new Error(`Missing source: ${asset.source}`);
-  }
-  fs.mkdirSync(projectDir, { recursive: true });
-  const dest = path.join(projectDir, asset.publicName);
-  const image = sharp(src).rotate();
-  const meta = await image.metadata();
-  const width = meta.width ?? 0;
-  const height = meta.height ?? 0;
-  if (!width || !height) throw new Error(`No dimensions: ${asset.source}`);
-
-  const maxEdge = asset.role === "cover" ? 1920 : 1600;
-  const pipeline = sharp(src).rotate();
-  if (Math.max(width, height) > maxEdge) {
-    pipeline.resize({
-      width: width >= height ? maxEdge : undefined,
-      height: height > width ? maxEdge : undefined,
-      fit: "inside",
-      withoutEnlargement: true,
-    });
-  }
-
-  await pipeline
-    .webp({ quality: asset.role === "architecture" ? 90 : 82, effort: 5 })
-    .toFile(dest);
-
-  const outMeta = await sharp(dest).metadata();
-  return { width: outMeta.width ?? width, height: outMeta.height ?? height, order };
-}
+/**
+ * Older files that stay online because shared links and search engines may still
+ * ask for them. The site must not show them: they carry disputed figures, wrong
+ * labels or review notes.
+ */
+const RETIRED = /^(?:cover|cover-card|architecture|screenshot-0[1-3])\.webp$/;
+const SHARE_FILES = /^(?:share|opengraph)\.jpg$/;
 
 function sha256(file) {
   return crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
 }
 
-async function buildManifestFromPublishedFiles() {
+async function buildManifest() {
   const projects = [];
-
-  for (const project of PROJECTS) {
-    const projectDir = path.join(PUBLIC, project.slug);
-    const specs = [
-      {
-        role: "cover-card",
-        publicName: "cover-card.webp",
-        alt: `${project.title} card cover`,
-        caption: null,
-        order: 0,
-      },
-      ...project.assets.map((asset, index) => ({
-        ...asset,
-        caption: asset.caption ?? null,
-        order: index + 1,
-      })),
+  for (const { slug, alt, caption = null, gallery = [] } of MEDIA) {
+    const files = [
+      { role: "cover-card", name: "thumb.webp", alt, caption },
+      { role: "cover", name: "card.webp", alt, caption },
+      ...gallery,
     ];
-    const expectedNames = new Set(specs.map((asset) => asset.publicName));
-
-    if (!fs.existsSync(projectDir)) {
-      throw new Error(`Missing public project directory: ${project.slug}`);
-    }
-
-    const actualNames = fs
-      .readdirSync(projectDir, { withFileTypes: true })
-      .filter((entry) => entry.isFile())
-      .map((entry) => entry.name)
-      .sort();
-    const unexpected = actualNames.filter((name) => !expectedNames.has(name));
-    const missing = [...expectedNames].filter((name) => !actualNames.includes(name));
-    if (unexpected.length || missing.length) {
-      throw new Error(
-        `Public media mismatch for ${project.slug}: missing=${missing.join(",") || "none"}; unexpected=${unexpected.join(",") || "none"}`,
-      );
-    }
+    const listed = new Set(files.map(({ name }) => name));
+    const unknown = fs
+      .readdirSync(path.join(PUBLIC_PROJECTS, slug))
+      .filter((name) => !listed.has(name) && !RETIRED.test(name) && !SHARE_FILES.test(name));
+    if (unknown.length) throw new Error(`Unlisted files in ${slug}: ${unknown.join(", ")}`);
 
     const assets = [];
-    for (const asset of specs) {
-      const file = path.join(projectDir, asset.publicName);
-      const metadata = await sharp(file).metadata();
-      if (metadata.format !== "webp" || !metadata.width || !metadata.height) {
-        throw new Error(`Invalid public WebP: ${project.slug}/${asset.publicName}`);
-      }
+    for (const [order, file] of files.entries()) {
+      const target = path.join(PUBLIC_PROJECTS, slug, file.name);
+      const { format, width, height } = await sharp(target).metadata();
+      if (format !== "webp") throw new Error(`Not a WebP file: ${slug}/${file.name}`);
       assets.push({
-        role: asset.role,
-        src: `/portfolio/projects/${project.slug}/${asset.publicName}`,
-        width: metadata.width,
-        height: metadata.height,
-        aspectRatio: Number((metadata.width / metadata.height).toFixed(4)),
-        alt: asset.alt,
-        caption: asset.caption,
-        order: asset.order,
-        sha256: sha256(file),
+        role: file.role,
+        src: `/portfolio/projects/${slug}/${file.name}`,
+        width,
+        height,
+        aspectRatio: Number((width / height).toFixed(4)),
+        alt: file.alt,
+        caption: file.caption ?? null,
+        order,
+        sha256: sha256(target),
       });
     }
-
-    projects.push({ slug: project.slug, assets });
+    projects.push({ slug, assets });
   }
-
-  return {
-    schemaVersion: 1,
-    projects,
-  };
+  return { schemaVersion: 1, projects };
 }
 
-function replaceJsonAtomically(target, value) {
-  fs.mkdirSync(path.dirname(target), { recursive: true });
+function writeJson(target, value) {
   const candidate = `${target}.candidate-${process.pid}`;
-  try {
-    fs.writeFileSync(candidate, `${JSON.stringify(value, null, 2)}\n`, {
-      encoding: "utf8",
-      flag: "wx",
-    });
-    fs.renameSync(candidate, target);
-  } finally {
-    if (fs.existsSync(candidate)) fs.rmSync(candidate);
+  fs.writeFileSync(candidate, `${JSON.stringify(value, null, 2)}\n`, "utf8");
+  fs.renameSync(candidate, target);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Build                                                                      */
+/* -------------------------------------------------------------------------- */
+
+/** Lowers the quality until the file fits its budget. */
+export async function encodeWithin(maxBytes, encode, qualities = [90, 86, 82, 78, 74]) {
+  for (const quality of qualities) {
+    const data = await encode(quality);
+    if (data.length <= maxBytes) return data;
+  }
+  throw new Error(`Picture stays above ${Math.round(maxBytes / 1024)} KB`);
+}
+
+async function publishPictures() {
+  for (const slug of PICTURE_SLUGS) {
+    for (const [kind, size] of [["card", CARD], ["thumb", THUMB]]) {
+      const png = await renderPicture(slug, kind, size);
+      const data = await encodeWithin(size.maxBytes, (quality) =>
+        sharp(png).removeAlpha().webp({ quality, effort: 6, smartSubsample: true }).toBuffer(),
+      );
+      fs.writeFileSync(source(slug, `${kind}.webp`), data);
+      console.log(`${slug}/${kind}.webp`, `${Math.round(data.length / 1024)} KB`);
+    }
+  }
+}
+
+/** Writes `<name>-sm.webp` beside each logo; the original is left alone. */
+async function publishSmallLogos() {
+  for (const logo of LOGOS) {
+    const { dir, name } = path.parse(logo);
+    const target = path.join(PUBLIC_IMAGES, dir, `${name}-sm.webp`);
+    const info = await sharp(path.join(PUBLIC_IMAGES, logo))
+      .resize(LOGO_EDGE, LOGO_EDGE, { fit: "inside", withoutEnlargement: true })
+      .webp({ quality: 88, alphaQuality: 90, effort: 6 })
+      .toFile(target);
+    console.log(path.relative(ROOT, target), `${info.width}x${info.height}`, `${info.size} B`);
   }
 }
 
 async function main() {
-  if (MANIFEST_ONLY) {
-    const manifest = await buildManifestFromPublishedFiles();
-    replaceJsonAtomically(MANIFEST_OUT, manifest);
-    console.log(`validated ${manifest.projects.length} public project media packs`);
-    return;
+  if (!process.argv.includes("--manifest-only")) {
+    await loadFont();
+    await publishPictures();
+    await publishSmallLogos();
   }
-
-  /** Clean only project dirs we own for this publish; keep structure predictable. */
-  for (const project of PROJECTS) {
-    const dir = path.join(PUBLIC, project.slug);
-    if (fs.existsSync(dir)) {
-      fs.rmSync(dir, { recursive: true, force: true });
-    }
-  }
-
-  // Remove legacy messy riders/autopay folders if present under old names
-  for (const legacy of [
-    "riders",
-    "autopay-eg",
-    "warqah-store",
-    "your-obour-guide",
-  ]) {
-    // only remove if not in our new slug set as-is — autopay/warqah/obour keep same slugs
-    if (PROJECTS.some((p) => p.slug === legacy)) continue;
-    const legacyDir = path.join(PUBLIC, legacy);
-    if (fs.existsSync(legacyDir)) {
-      fs.rmSync(legacyDir, { recursive: true, force: true });
-    }
-  }
-
-  for (const project of PROJECTS) {
-    const dir = path.join(PUBLIC, project.slug);
-    let order = 0;
-    for (const asset of project.assets) {
-      order += 1;
-      await publishAsset(dir, asset, order);
-      console.log("ok", project.slug, asset.publicName);
-    }
-
-    // card derivative for cover
-    const coverSrc = path.join(dir, "cover.webp");
-    const coverCard = path.join(dir, "cover-card.webp");
-    await sharp(coverSrc)
-      .resize({ width: 1200, withoutEnlargement: true })
-      .webp({ quality: 80, effort: 5 })
-      .toFile(coverCard);
-    const cardMeta = await sharp(coverCard).metadata();
-    if (!cardMeta.width || !cardMeta.height) {
-      throw new Error(`No dimensions: ${project.slug}/cover-card.webp`);
-    }
-  }
-
-  const manifest = await buildManifestFromPublishedFiles();
-  replaceJsonAtomically(MANIFEST_OUT, manifest);
-  console.log("manifest ready");
-  console.log("projects", manifest.projects.length);
+  const manifest = await buildManifest();
+  writeJson(MANIFEST_OUT, manifest);
+  console.log(`manifest: ${manifest.projects.length} projects`);
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((error) => {
+    console.error(error);
+    process.exit(1);
+  });
+}

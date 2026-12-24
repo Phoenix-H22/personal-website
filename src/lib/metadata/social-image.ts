@@ -1,16 +1,20 @@
+/**
+ * Share cards. The older `opengraph.jpg` files stay online for links that were
+ * already shared; they are cached for a year, so new artwork needs new names.
+ */
 export const OG_IMAGE_SIZE = { width: 1200, height: 630 } as const;
 export const OG_IMAGE_TYPE = "image/jpeg";
 
 export function projectSocialImagePath(slug: string): string {
-  return `/portfolio/projects/${slug}/opengraph.jpg`;
+  return `/portfolio/projects/${slug}/share.jpg`;
 }
 
 export function projectsIndexSocialImagePath(): string {
-  return `/portfolio/projects/opengraph.jpg`;
+  return "/portfolio/projects/share-index.jpg";
 }
 
 export function homeSocialImagePath(): string {
-  return "/opengraph.jpg";
+  return "/share-home.jpg";
 }
 
 export function socialJpeg(url: string, alt: string) {

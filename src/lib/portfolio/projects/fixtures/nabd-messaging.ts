@@ -7,7 +7,7 @@ export const nabdMessagingFixture: ProjectCaseStudyDto = {
   shortTitle: "NABD",
   subtitle: "Multi-tenant messaging · commerce automation",
   summary:
-    "Multi-tenant messaging automation for e-commerce merchants across WhatsApp, Telegram, email, and webhook-triggered campaigns.",
+    "Multi-tenant messaging automation for e-commerce merchants across WhatsApp, Telegram, and webhook-triggered campaigns.",
   status: "maintained",
   publicationStatus: "published",
   visibility: "public",
@@ -49,7 +49,7 @@ export const nabdMessagingFixture: ProjectCaseStudyDto = {
   },
   caseStudyAvailable: false,
   problem:
-    "Merchants needed reliable multi-channel delivery across WhatsApp, Telegram, email, and webhook-triggered campaigns without fragile session or queue handling.",
+    "Merchants needed reliable multi-channel delivery across WhatsApp, Telegram, and webhook-triggered campaigns without fragile session or queue handling.",
   ownership:
     "Multi-tenant messaging automation, WhatsApp device sessions, queues, and webhook-driven delivery",
   constraints: [
@@ -67,13 +67,13 @@ export const nabdMessagingFixture: ProjectCaseStudyDto = {
       order: 1,
       publicationStatus: "published",
       heading: "Overview",
-      body: "A multi-tenant messaging automation platform supporting WhatsApp, Telegram, email, campaigns, and webhook-triggered communication.",
+      body: "A multi-tenant messaging automation platform supporting WhatsApp, Telegram, campaigns, and webhook-triggered communication.",
     },
   ],
   seo: {
     title: "NABD Messaging Platform — Abdalrhman M. Alkady",
     description:
-      "Multi-tenant messaging automation across WhatsApp, Telegram, email, and webhook-triggered campaigns.",
+      "Multi-tenant messaging automation across WhatsApp, Telegram, and webhook-triggered campaigns.",
     canonicalPath: "/work/nabd-messaging-platform",
     robots: { index: true, follow: true },
     structuredDataType: "SoftwareApplication",

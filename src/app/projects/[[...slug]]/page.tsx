@@ -9,7 +9,6 @@ import {
   getProjectsIndexMetadata,
 } from "@/lib/metadata/projects";
 import { getSiteUrl } from "@/lib/metadata/site";
-import { getProjectBySlug } from "@/lib/portfolio/projects";
 import {
   CANONICAL_PROJECT_SLUGS,
   isCanonicalProjectSlug,
@@ -35,9 +34,8 @@ export async function generateMetadata({
   const { slug: parts } = await params;
   const slug = parts?.[0];
   if (!slug) return getProjectsIndexMetadata();
-  const project = await getProjectBySlug(slug);
-  if (!project) return { robots: { index: false, follow: false } };
-  return buildProjectPageMetadata(project);
+  if (!isCanonicalProjectSlug(slug)) notFound();
+  return buildProjectPageMetadata({ slug });
 }
 
 /**
@@ -53,8 +51,5 @@ export default async function ProjectsPage({ params }: ProjectsPageProps) {
   }
   if (!isCanonicalProjectSlug(slug)) notFound();
 
-  const project = await getProjectBySlug(slug);
-  if (!project) notFound();
-
-  return <JsonLd data={getProjectJsonLd(project, getSiteUrl())} />;
+  return <JsonLd data={getProjectJsonLd({ slug }, getSiteUrl())} />;
 }

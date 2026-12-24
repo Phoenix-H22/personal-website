@@ -22,11 +22,11 @@ export const profile: Profile = {
   fullName: "Abdalrhman Mohamed Alkady",
   shortName: "Abdalrhman M. Alkady",
   role: "Software Engineer",
-  headline: "Most people see the product. I build what makes it work.",
+  headline: "I build backends, APIs and integrations, and the apps that use them.",
   summary:
-    "I’m Abdalrhman M. Alkady, a Software Engineer with a strong backend foundation. I turn business requirements into practical production systems — APIs, integrations, commerce workflows, and web products — and I collaborate with teams and stakeholders to ship and support them.",
+    "I’m Abdalrhman M. Alkady, a Software Engineer with a strong backend foundation. I build APIs, integrations, online stores and web products, and I work with teams to ship and support them.",
   location: "Egypt",
-  mobility: "Open to remote roles and relocation opportunities",
+  mobility: "Open to remote work, or relocation to Saudi Arabia or the UAE",
   availability: {
     isAvailable: true,
     label: "Open to Software Engineer roles and selected projects",
@@ -55,12 +55,12 @@ export const evidence: EvidenceItem[] = [
   {
     value: "200 · 20K · ~SAR 12M",
     label: "Merchants · avg monthly orders · order value (≈2–3 months)",
-    scope: "Commerce operations systems",
+    scope: "Mohssilh",
     tone: "scale",
   },
   {
     value: "EGP 21M+",
-    label: "Commerce sales scale",
+    label: "Sales",
     scope: "Warqah Store",
     tone: "reach",
   },

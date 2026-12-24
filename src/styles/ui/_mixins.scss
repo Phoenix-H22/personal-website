@@ -1,0 +1,94 @@
+// Shared mixins. In a module: `@use "../ui/mixins" as ui;`
+// Emits no CSS on its own.
+
+@use "sass:list";
+@use "sass:map";
+
+// [weight, line height, tracking] per role. Sizes are the --type-* tokens.
+$roles: (
+  "name": (620, 1, -0.03em),
+  "page": (600, 1.08, -0.025em),
+  "section": (600, 1.15, -0.02em),
+  "item": (600, 1.25, -0.01em),
+  "lead": (400, 1.55, 0),
+  "body": (400, 1.6, 0),
+  "ui": (550, 1.3, 0),
+  "label": (500, 1.4, 0),
+  "figure": (600, 1.1, -0.01em),
+);
+
+@mixin type($role) {
+  @if not map.has-key($roles, $role) {
+    @error "Unknown type role #{$role}. Use one of: #{map.keys($roles)}.";
+  }
+  $spec: map.get($roles, $role);
+  font-family: var(--font-geist-sans);
+  font-size: var(--type-#{$role});
+  font-weight: list.nth($spec, 1);
+  line-height: list.nth($spec, 2);
+  letter-spacing: list.nth($spec, 3);
+  @if $role == "figure" {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// Diagram text, the typewriter and real technical strings only.
+@mixin mono($size: var(--type-floor)) {
+  font-family: var(--font-plex-mono);
+  font-size: $size;
+  font-weight: 400;
+}
+
+@mixin phone {
+  @media (max-width: 47.99rem) {
+    @content;
+  }
+}
+
+@mixin tablet {
+  @media (min-width: 48rem) and (max-width: 63.99rem) {
+    @content;
+  }
+}
+
+@mixin tablet-up {
+  @media (min-width: 48rem) {
+    @content;
+  }
+}
+
+@mixin desktop {
+  @media (min-width: 64rem) {
+    @content;
+  }
+}
+
+@mixin wide {
+  @media (min-width: 75rem) {
+    @content;
+  }
+}
+
+@mixin container {
+  width: var(--container);
+  margin-inline: auto;
+}
+
+// For a control inside an `overflow: hidden` parent, where the outer ring clips.
+@mixin focus-inset {
+  &:focus-visible {
+    outline-offset: -3px;
+  }
+}
+
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

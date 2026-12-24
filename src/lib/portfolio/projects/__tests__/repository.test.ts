@@ -14,11 +14,12 @@ describe("PortfolioProjectRepository", () => {
     );
   });
 
-  it("returns all 13 projects in editorial listing order", () => {
+  it("returns every project in listing order", () => {
     const projects = repository.getWorkIndexProjects();
-    expect(projects).toHaveLength(13);
     expect(projects.map(({ slug }) => slug)).toEqual(LISTING_PROJECT_SLUGS);
-    expect(new Set(projects.map(({ listingOrder }) => listingOrder)).size).toBe(13);
+    expect(new Set(projects.map(({ listingOrder }) => listingOrder)).size).toBe(
+      LISTING_PROJECT_SLUGS.length,
+    );
   });
 
   it("returns null for unknown slugs", () => {
@@ -29,8 +30,10 @@ describe("PortfolioProjectRepository", () => {
     expect(repository.getPublishedCaseStudySlugs()).toEqual([]);
   });
 
-  it("joins approved media without inventing Riders architecture", () => {
+  it("joins the published pictures and offers no retired architecture poster", () => {
     expect(repository.getProjectBySlug("smart-lockers-platform")?.cover.sha256).toHaveLength(64);
-    expect(repository.getProjectBySlug("riders-shopify-wordpress")?.architectureDiagram).toBeNull();
+    for (const project of repository.getWorkIndexProjects()) {
+      expect(project.architectureDiagram).toBeNull();
+    }
   });
 });

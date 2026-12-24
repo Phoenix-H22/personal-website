@@ -81,7 +81,7 @@ Internal IDs always retained in content.
 
 ## Private / unsafe for public copy
 
-- Wasfaty brand (until approved)  
+- ~~Wasfaty brand (until approved)~~ Approved by the owner, 24 December 2026  
 - Private repos / private live URLs (none currently linked — keep empty)  
 - Theqah↔Smart Vending company claim  
 - Unscoped 10K+ metric  

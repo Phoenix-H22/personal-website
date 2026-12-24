@@ -1,0 +1,35 @@
+@use "mixins" as ui;
+
+.wrap {
+  position: relative;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+// Two classes, so this wins over the button module in any load order.
+.wrap .button {
+  display: inline-grid;
+}
+
+.face {
+  display: inline-flex;
+  grid-area: 1 / 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+
+  &[data-shown="false"] {
+    visibility: hidden;
+  }
+}
+
+.failure {
+  @include ui.type("label");
+  color: var(--color-danger);
+}
+
+.announce {
+  @include ui.visually-hidden;
+}

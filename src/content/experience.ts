@@ -1,5 +1,6 @@
 import type { ContentAsset } from "@/content/education";
 import { portfolioAssets } from "@/content/portfolio-assets";
+import type { CanonicalProjectSlug } from "@/lib/portfolio/projects/canonical-projects";
 
 export type ExperienceKind =
   | "employment"
@@ -37,6 +38,19 @@ export type ExperienceSource = {
     | "conflicting";
 };
 
+/** What the Career section on the home page prints for a role. */
+export type ExperienceHomepageCopy = {
+  /** Shown instead of `company` when that carries a second name or product. */
+  name?: string;
+  /** Follows the dates, for example "remote" or "Riyadh". */
+  place?: string;
+  paragraphs: string[];
+  /** Case studies of work done in this role. */
+  projects?: CanonicalProjectSlug[];
+  /** The mark is drawn in dark ink, so it needs a white tile. */
+  logoOnWhite?: boolean;
+};
+
 export type ExperienceEntry = {
   id: string;
   company: string;
@@ -53,6 +67,7 @@ export type ExperienceEntry = {
   workMode: "remote" | "onsite" | "hybrid" | null;
   mission: string;
   summary: string;
+  homepage?: ExperienceHomepageCopy;
   highlights: string[];
   outcomes: string[];
   technologies: string[];
@@ -114,6 +129,14 @@ export const experience: ExperienceEntry[] = [
       "Rejoined Kayanac ERP after an earlier 2025 contract, continuing work on its ERP platform and operational workflows.",
     summary:
       "Rejoined Kayanac ERP after an earlier 2025 contract, continuing work on its ERP platform and operational workflows.",
+    homepage: {
+      name: "Kayanac",
+      place: "remote",
+      paragraphs: [
+        "I work on the ERP: HR, payroll, CRM, attendance, transportation and notifications.",
+      ],
+      logoOnWhite: true,
+    },
     highlights: [],
     outcomes: [],
     technologies: ["Laravel", "MySQL", "ERP"],
@@ -155,9 +178,21 @@ export const experience: ExperienceEntry[] = [
     location: "Riyadh, Saudi Arabia",
     workMode: null,
     mission:
-      "Returned to Theqah to deliver production systems across connected products and client projects.",
+      "Returned to Theqah to work on connected products and client projects.",
     summary:
       "Rejoined Theqah part-time, then transitioned to full-time as project scope expanded. Worked on multiple production projects under Theqah management and collaborated directly with the CEO on requirements, delivery, and release support.",
+    homepage: {
+      place: "Riyadh",
+      paragraphs: [
+        "I built backends for connected machines: smart lockers, medicine vending, chocolate vending, telecom kiosks and an AI photo station.",
+      ],
+      projects: [
+        "smart-lockers-platform",
+        "wasfaty-smart-vending",
+        "chocolate-smart-vending",
+        "sim-express",
+      ],
+    },
     highlights: [
       "Smart Lockers platform delivery",
       "Wasfaty medication dispensing workflows",
@@ -214,6 +249,14 @@ export const experience: ExperienceEntry[] = [
       "Building backend integrations, reporting, and reconciliation systems for multi-merchant commerce operations.",
     summary:
       "Designed and maintained backend services for a multi-merchant reporting and reconciliation platform integrated with Salla APIs — including queues, webhooks, MySQL optimization, and production support.",
+    homepage: {
+      name: "Mohssilh",
+      paragraphs: [
+        "I worked on a commerce platform with 200 registered merchants and an average of 20K orders a month. I also built Smart Analyst, an Arabic assistant that answers merchants' questions from their own orders, products and customer data, using OpenAI and Gemini.",
+        "It streams answers as they are written, and uses signed internal APIs, session tokens and rate limits for each store.",
+      ],
+      logoOnWhite: true,
+    },
     highlights: [
       "Reliable synchronization with queues, Redis caching, and webhook handling",
       "Product-sales reporting workflow materially optimized",
@@ -282,6 +325,13 @@ export const experience: ExperienceEntry[] = [
       "Fixed-term contract turning manual operational processes into structured ERP workflows.",
     summary:
       "Contract engagement building ERP modules across HR/employee management, attendance, biometric/fingerprint integration, payroll, CRM, transportation pricing, GPS workflows, and notifications.",
+    homepage: {
+      name: "Kayanac",
+      paragraphs: [
+        "Six ERP modules for 2,000 employees, with about 60% fewer operational errors.",
+      ],
+      logoOnWhite: true,
+    },
     highlights: [
       "Refactored legacy Laravel code into cleaner service-based modules",
       "HR, attendance, payroll, and CRM workflow delivery",
@@ -340,6 +390,9 @@ export const experience: ExperienceEntry[] = [
       "Backend and product delivery for education and payment-related systems.",
     summary:
       "Built and maintained education and payment systems with reliability and checkout performance as primary concerns. Face-recognition payment work for a school canteen (Fushati) was completed but not adopted in production.",
+    homepage: {
+      paragraphs: ["My first period with the company."],
+    },
     highlights: [
       "Education and payment system delivery",
       "Caching and load considerations for peak traffic",
@@ -392,6 +445,11 @@ export const experience: ExperienceEntry[] = [
     mission: "Building tenant-aware commerce infrastructure and merchant analytics.",
     summary:
       "Built and maintained a multi-tenant e-commerce SaaS platform with Laravel, Livewire, and Tailwind.",
+    homepage: {
+      paragraphs: [
+        "Laravel and Livewire features for stores, orders, inventory and payments.",
+      ],
+    },
     highlights: [
       "Tenant-aware commerce infrastructure",
       "Merchant analytics dashboards",
@@ -437,6 +495,10 @@ export const experience: ExperienceEntry[] = [
     mission: "Short contract developing and stabilizing APIs and product surfaces.",
     summary:
       "Contract engagement focused on API development and product stabilization across SaaS, CRM, and social application surfaces.",
+    homepage: {
+      paragraphs: ["APIs and features for SaaS, CRM and social apps."],
+      logoOnWhite: true,
+    },
     highlights: [
       "API development and bug resolution",
       "Legacy-code refactoring",

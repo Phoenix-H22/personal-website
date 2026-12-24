@@ -42,7 +42,9 @@ const editorialProjectFields = [
 
 describe("public project snapshot", () => {
   it("passes the strict Zod schema", () => {
-    expect(publicProjectsSnapshotSchema.parse(snapshot).projects).toHaveLength(13);
+    expect(publicProjectsSnapshotSchema.parse(snapshot).projects).toHaveLength(
+      CANONICAL_PROJECT_SLUGS.length,
+    );
   });
 
   it("rejects mismatched canonical title and slug pairs", () => {
