@@ -43,7 +43,7 @@ describe("Systems Observatory projects", () => {
       "your-obour-guide",
       "autopay-eg",
       "nabd",
-      "wasfaty-smart-vending",
+      "cashly",
       "alzahaby-loyalty-app",
     ]);
     expect(projects.map(({ slug }) => slug)).toEqual([...FEATURED_PROJECT_SLUGS]);
@@ -76,7 +76,7 @@ describe("Systems Observatory projects", () => {
       "your-obour-guide": ["site"],
       "autopay-eg": ["site"],
       nabd: ["site"],
-      "wasfaty-smart-vending": [],
+      cashly: ["site"],
       "alzahaby-loyalty-app": ["app-store", "google-play"],
     });
   });

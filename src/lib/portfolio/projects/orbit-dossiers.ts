@@ -988,19 +988,26 @@ export function resolveDossier(system: OrbitSystem): ResolvedDossier {
 }
 
 /**
- * Architecture pictures that agree with the text above. The files of the other
- * projects name a wrong version, database, role or scope, so those case studies
- * show the steps only until the picture is exported again.
+ * Projects with an architecture picture. Most are drawn from the steps above by
+ * scripts/build-architecture-pictures.mjs, so a changed step means a new picture.
  */
-const CORRECT_ARCHITECTURE_PICTURES: ReadonlySet<CanonicalProjectSlug> = new Set([
+const ARCHITECTURE_PICTURES: ReadonlySet<CanonicalProjectSlug> = new Set([
+  "warqah-store",
+  "smart-lockers-platform",
+  "autopay-eg",
+  "your-obour-guide",
+  "nabd",
+  "alzahaby-loyalty-app",
   "chocolate-smart-vending",
+  "wasfaty-smart-vending",
+  "sim-express",
   "tawfir",
   "pdf-extractor",
   "pinoyaid",
 ]);
 
 export function architecturePicture(slug: CanonicalProjectSlug): string | null {
-  return CORRECT_ARCHITECTURE_PICTURES.has(slug)
-    ? `/portfolio/projects/${slug}/architecture.webp`
+  return ARCHITECTURE_PICTURES.has(slug)
+    ? `/portfolio/projects/${slug}/system-map.webp`
     : null;
 }

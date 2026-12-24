@@ -138,8 +138,8 @@
           "evidence": "source-supported"
         }
       ],
-      "featured": false,
-      "featuredOrder": null,
+      "featured": true,
+      "featuredOrder": 6,
       "listingOrder": 5,
       "caseStudyAvailability": "planned",
       "ownershipTypeOverride": "founder-built"
@@ -267,8 +267,8 @@
         "MySQL"
       ],
       "verifiedMetrics": [],
-      "featured": true,
-      "featuredOrder": 6,
+      "featured": false,
+      "featuredOrder": null,
       "listingOrder": 10,
       "caseStudyAvailability": "planned",
       "ownershipTypeOverride": null

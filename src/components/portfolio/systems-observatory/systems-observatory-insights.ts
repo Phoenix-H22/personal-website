@@ -87,14 +87,18 @@ export const SYSTEMS_OBSERVATORY_TECHNOLOGY_INSIGHTS: Partial<
       category: "messaging",
     },
   },
-  "wasfaty-smart-vending": {
-    "Laravel 11": {
-      sentence: "Follows each dispense from the prescription to the claim.",
+  cashly: {
+    "Next.js": {
+      sentence: "The web app, in Arabic and English.",
+      category: "interface",
+    },
+    "Laravel 12": {
+      sentence: "Reads each entry, checks for duplicates and keeps the ledger.",
       category: "backend",
     },
-    Filament: {
-      sentence: "The admin panel for the team that ran the machines.",
-      category: "interface",
+    MySQL: {
+      sentence: "Keeps every movement with at least two sides that add up to zero.",
+      category: "database",
     },
   },
   "alzahaby-loyalty-app": {

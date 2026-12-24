@@ -7,6 +7,7 @@ import { PortfolioNavigation } from "@/components/portfolio/navigation/portfolio
 import { RecruiterCompletionSections } from "@/components/portfolio/recruiter/recruiter-completion-sections";
 import { SystemsObservatorySection } from "@/components/portfolio/systems-observatory/systems-observatory-section";
 import { JsonLd } from "@/components/seo/json-ld";
+import { InlineScript } from "@/components/ui/inline-script";
 import {
   getCareerTrajectoryEras,
   getCareerTrajectoryIndependent,
@@ -28,11 +29,8 @@ export function PortfolioV2Page() {
 
   return (
     <MotionPreferenceProvider>
-      <script
-        dangerouslySetInnerHTML={{
-          __html:
-            "(function(){try{var w=window.innerWidth,h=window.innerHeight,vv=window.visualViewport;if(vv){w=Math.round(vv.width);h=Math.round(vv.height);}var m;if(w<768)m='mobile';else if(w>=1050&&h<680)m='short-landscape';else if(w>=1400&&h>=760)m='spacious-desktop';else if(w>=1080&&h>=680)m='standard-desktop';else if(w>=768&&h>=w)m='portrait-tablet';else m='medium-landscape';document.documentElement.dataset.layoutMode=m;}catch(e){}})();",
-        }}
+      <InlineScript
+        code="(function(){try{var w=window.innerWidth,h=window.innerHeight,vv=window.visualViewport;if(vv){w=Math.round(vv.width);h=Math.round(vv.height);}var m;if(w<768)m='mobile';else if(w>=1050&&h<680)m='short-landscape';else if(w>=1400&&h>=760)m='spacious-desktop';else if(w>=1080&&h>=680)m='standard-desktop';else if(w>=768&&h>=w)m='portrait-tablet';else m='medium-landscape';document.documentElement.dataset.layoutMode=m;}catch(e){}})();"
       />
       <LayoutModeProvider>
         <div className={styles.page} data-portfolio-variant="v2">

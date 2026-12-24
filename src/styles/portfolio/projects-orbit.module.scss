@@ -732,8 +732,7 @@
 .screenCover {
   position: absolute;
   inset: 0;
-  filter: saturate(0.9) brightness(0.94);
-  transition: filter 300ms ease, transform 500ms ease;
+  transition: transform 500ms ease;
 }
 
 .screenCover img {
@@ -741,24 +740,7 @@
 }
 
 .tile[data-active="true"] .screenCover {
-  filter: saturate(1.05);
   transform: scale(1.03);
-}
-
-.screenScan {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.3;
-  background: repeating-linear-gradient(
-    to bottom,
-    rgb(255 255 255 / 4.5%) 0 1px,
-    transparent 1px 3px
-  );
-}
-
-.tile[data-active="true"] .screenScan {
-  opacity: 0.6;
 }
 
 .screenVignette {
@@ -766,7 +748,7 @@
   inset: 0;
   pointer-events: none;
   // Only behind the name, so the picture stays recognisable.
-  background: linear-gradient(to top, rgb(3 6 11 / 92%), rgb(3 6 11 / 78%) 40%, transparent 72%);
+  background: linear-gradient(to top, rgb(3 6 11 / 92%), rgb(3 6 11 / 82%) 28%, transparent 54%);
 }
 
 .screenHeader {

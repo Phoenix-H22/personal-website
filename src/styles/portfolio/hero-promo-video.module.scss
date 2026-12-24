@@ -89,19 +89,6 @@
   animation: promo-sheen 7s ease-in-out infinite;
 }
 
-.grain {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.4;
-  background: repeating-linear-gradient(
-    to bottom,
-    rgb(255 255 255 / 3%) 0 1px,
-    transparent 1px 3px
-  );
-  mix-blend-mode: overlay;
-}
-
 .playBadge {
   position: absolute;
   left: 50%;

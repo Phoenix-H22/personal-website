@@ -34,6 +34,8 @@ const nextConfig: NextConfig = {
   images: {
     // 31 days. A changed picture needs a new file name.
     minimumCacheTTL: 2678400,
+    // Screenshots hold small text, which the default quality of 75 blurs.
+    qualities: [90],
   },
   async headers() {
     return [

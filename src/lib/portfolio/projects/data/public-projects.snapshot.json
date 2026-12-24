@@ -260,8 +260,8 @@
         "appStore": "https://apps.apple.com/app/id6821726627",
         "googlePlay": "https://play.google.com/store/apps/details?id=life.cashly.app"
       },
-      "featured": false,
-      "featuredOrder": null,
+      "featured": true,
+      "featuredOrder": 6,
       "listingOrder": 5,
       "lastReviewed": "2026-12-24",
       "confidentiality": "public",
@@ -502,8 +502,8 @@
         "appStore": null,
         "googlePlay": null
       },
-      "featured": true,
-      "featuredOrder": 6,
+      "featured": false,
+      "featuredOrder": null,
       "listingOrder": 10,
       "lastReviewed": "2026-12-24",
       "confidentiality": "public-limited",

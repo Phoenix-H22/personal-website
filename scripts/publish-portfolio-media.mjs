@@ -2,14 +2,15 @@
  * Builds the project pictures the site shows: `card.webp` (16:9) and
  * `thumb.webp` (16:10) for every project, small logo files, and the manifest.
  *
- * Every picture is cropped from a file that is already public, or drawn here as
- * a plain SVG. Numbers inside a screenshot are never edited: crop around them.
+ * Pictures are cropped from the full-size originals, which stay out of Git, or
+ * drawn here as a plain SVG. The originals are read from `PORTFOLIO_ORIGINALS`,
+ * by default the private folder of the main checkout. Numbers inside a
+ * screenshot are never edited: crop around them.
  *
  *   node scripts/publish-portfolio-media.mjs                  build everything
  *   node scripts/publish-portfolio-media.mjs --manifest-only  refresh the manifest
  *
- * The app screens (`store-home-*.webp`, `screen-home-ar.webp`, `brand.webp`)
- * were exported once from the store and marketing assets of each app.
+ * `screen-home-ar.webp` was exported once from the app's marketing assets.
  */
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -20,14 +21,17 @@ import sharp from "sharp";
 
 export const ROOT = path.resolve(import.meta.dirname, "..");
 export const PUBLIC_PROJECTS = path.join(ROOT, "public", "portfolio", "projects");
+const ORIGINALS =
+  process.env.PORTFOLIO_ORIGINALS ??
+  path.join(ROOT, "..", "personal-website", ".portfolio-private");
 const PUBLIC_IMAGES = path.join(ROOT, "public", "images");
 const MANIFEST_OUT = path.join(
   ROOT,
   "src/lib/portfolio/projects/data/public-media-manifest.json",
 );
 
-const CARD = { width: 1600, height: 900, maxBytes: 180 * 1024 };
-const THUMB = { width: 640, height: 400, maxBytes: 45 * 1024 };
+const CARD = { width: 1600, height: 900, maxBytes: 260 * 1024 };
+const THUMB = { width: 640, height: 400, maxBytes: 70 * 1024 };
 const LOGO_EDGE = 128;
 const LOGOS = [
   "autopay-logo.png",
@@ -343,6 +347,7 @@ const DRAWINGS = {
 /* -------------------------------------------------------------------------- */
 
 const source = (slug, name) => path.join(PUBLIC_PROJECTS, slug, name);
+const original = (name) => path.join(ORIGINALS, ...name.split("/"));
 
 /** Boxes are `[left, top, width, height]` in source pixels, chosen by eye per picture. */
 function crop(input, [left, top, width, height], size) {
@@ -459,12 +464,9 @@ async function clearTitles(input, boxes) {
 
 /* Reused pieces */
 
-const autopaySteps = (width) =>
-  rounded(source("autopay-eg", "screenshot-03.webp"), [233, 326, 768, 404], width, Math.round(width * 0.021));
-
 async function cashlyPhone(language, width) {
   const radius = Math.round(width * 0.077);
-  const piece = await rounded(source("cashly", `store-home-${language}.webp`), [150, 502, 780, 1362], width, radius);
+  const piece = await rounded(original(`cashly/home-${language}-1320x2868.png`), [181, 707, 958, 1672], width, radius);
   const outline = svg(
     piece.width,
     piece.height,
@@ -479,7 +481,7 @@ const obourPhone = (width) =>
 
 /** The phone and the card, without the dashboard drawn behind them. */
 async function alzahabyArt() {
-  const cover = source("alzahaby-loyalty-app", "cover.webp");
+  const cover = original("alzahaby-loyalty-app/approved-cover/cover-final.png");
   const shade = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900">
     <defs>
       <linearGradient id="l" x1="0" x2="1"><stop offset="0" stop-color="#05070b"/><stop offset="1" stop-color="#05070b" stop-opacity="0"/></linearGradient>
@@ -494,67 +496,54 @@ async function alzahabyArt() {
   return sharp(untitled).composite([{ input: shade }]).png().toBuffer();
 }
 
-/**
- * The two customer-app phones, cut out of the poster at their own angles. The
- * market phone is redrawn slightly narrower because a panel covered its edge.
- */
-async function tawfirArt(scale) {
-  const area = { left: 670, top: 140, width: 612, height: 582 };
-  const splash = { transform: "translate(875 431) rotate(5.6)", x: -165, y: -221, width: 331, height: 537 };
-  const market = { transform: "translate(1096 431) rotate(-3.7)", x: -166, y: -281, width: 316, height: 700 };
-  const shape = ({ transform, x, y, width, height }, inset, style) =>
-    `<rect transform="${transform}" x="${x + inset}" y="${y + inset}" width="${width - inset * 2}" height="${height - inset * 2}" rx="${46 - inset}" ${style}/>`;
-  const layer = (body) =>
-    Buffer.from(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="${area.width * 2}" height="${area.height * 2}" viewBox="${area.left} ${area.top} ${area.width} ${area.height}">${body}</svg>`,
-    );
-  const bezel = (item) =>
-    shape(item, 5, `fill="none" stroke="#020409" stroke-width="10"`) +
-    shape(item, 1, `fill="none" stroke="${COLOR.control}" stroke-width="2"`);
-  const cut = async (item) => {
-    const screen = await sharp(source("tawfir", "cover.webp"))
-      .extract(area)
-      .resize(area.width * 2, area.height * 2, { kernel: "lanczos3" })
-      .ensureAlpha()
-      .composite([
-        { input: layer(shape(item, 0, `fill="#fff"`)), blend: "dest-in" },
-      ])
-      .png()
-      .toBuffer();
-    return sharp(screen).composite([{ input: layer(bezel(item)) }]).png().toBuffer();
-  };
-  const both = await sharp(await cut(splash)).composite([{ input: await cut(market) }]).png().toBuffer();
-  const width = Math.round(area.width * scale);
-  const height = Math.round(area.height * scale);
-  return { data: await sharp(both).resize(width, height).png().toBuffer(), width, height };
-}
+const tawfirPhone = (screen, width, [top, height] = [0, 1722]) =>
+  phone(original(`tawfir/source-pack/assets/${screen}.png`), [0, top, 750, height], width);
+
+/** The logo is drawn, so only the wordmark comes from a picture. */
+const atlasBrand = () =>
+  sharp(original("atlas-med/wordmark-large.png"))
+    .composite([
+      {
+        input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="750" height="750" viewBox="0 0 512 512">
+          <rect width="512" height="512" rx="116" fill="#0F5C66"/>
+          <ellipse cx="256" cy="438" rx="58" ry="13" fill="#E2A84B"/>
+          <path d="M256 424 C206 352 132 292 132 208 A124 124 0 1 1 380 208 C380 292 306 352 256 424 Z" fill="#F5F3EE"/>
+          <path d="M168 212 H210 L230 172 L256 254 L280 190 L298 212 H344" fill="none" stroke="#0F5C66" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`),
+        left: 456,
+        top: 570,
+      },
+    ])
+    .png()
+    .toBuffer();
 
 const ridersArt = () =>
-  clearTitles(source("riders-shopify-wordpress", "cover.webp"), [
+  clearTitles(original("riders/cover/riders-cover-approved.png"), [
     [60, 240, 760, 342],
     [60, 342, 996, 434],
     [60, 438, 806, 482],
   ]);
 
 const chocolateArt = () =>
-  clearTitles(source("chocolate-smart-vending", "cover.webp"), [[70, 300, 756, 422]]);
+  clearTitles(original("chocolate-smart-vending/cover.png"), [[70, 300, 756, 422]]);
 
 /** Each entry returns a sharp pipeline for the requested size. */
 const PICTURES = {
   "warqah-store": {
-    card: (size) => crop(source("warqah-store", "screenshot-01.webp"), [272, 10, 1216, 684], size),
-    thumb: (size) => crop(source("warqah-store", "screenshot-01.webp"), [432, 80, 660, 412], size),
-    share: (size) => crop(source("warqah-store", "screenshot-01.webp"), [448, 6, 644, 768], size),
+    card: (size) => crop(original("warqah-store/originals/04-warqah-storefront-large.png"), [0, 0, 2466, 1387], size),
+    thumb: (size) => crop(original("warqah-store/originals/04-warqah-storefront-large.png"), [630, 196, 1139, 712], size),
+    share: async (size) =>
+      stage(size, [centred(size, await rounded(original("warqah-store/originals/04-warqah-storefront-large.png"), [620, 200, 1160, 700], size.width, 0))], "#f6fefa"),
   },
   "smart-lockers-platform": {
-    card: (size) => crop(source("smart-lockers-platform", "screenshot-01.webp"), [0, 68, 1448, 814], size),
-    thumb: (size) => crop(source("smart-lockers-platform", "screenshot-01.webp"), [160, 84, 1178, 736], size),
-    share: (size) => crop(source("smart-lockers-platform", "screenshot-01.webp"), [745, 267, 561, 669], size),
+    card: (size) => crop(original("smart-lockers/lockersmachineimage.png"), [0, 68, 1448, 814], size),
+    thumb: (size) => crop(original("smart-lockers/lockersmachineimage.png"), [160, 84, 1178, 736], size),
+    share: (size) => crop(original("smart-lockers/lockersmachineimage.png"), [745, 267, 561, 669], size),
   },
   "autopay-eg": {
-    card: async (size) => stage(size, [centred(size, await autopaySteps(1240))]),
-    thumb: async (size) => stage(size, [centred(size, await autopaySteps(584))]),
-    share: async (size) => stage(size, [centred(size, await autopaySteps(472))]),
+    card: (size) => crop(original("autopay-eg/originals/06-autopay-landing-large.png"), [0, 0, 2680, 1508], size),
+    thumb: (size) => crop(original("autopay-eg/originals/06-autopay-landing-large.png"), [180, 110, 1010, 631], size),
+    share: (size) => crop(original("autopay-eg/originals/06-autopay-landing-large.png"), [20, 82, 1175, 1402], size),
   },
   "your-obour-guide": {
     card: async (size) => stage(size, [{ piece: await obourPhone(760), left: 420, top: 72 }]),
@@ -567,14 +556,14 @@ const PICTURES = {
         { piece: await cashlyPhone("en", 560), left: 200, top: 72 },
         { piece: await cashlyPhone("ar", 560), left: 840, top: 72 },
       ]),
-    thumb: (size) => crop(source("cashly", "store-home-en.webp"), [166, 636, 748, 468], size),
+    thumb: (size) => crop(original("cashly/home-en-1320x2868.png"), [216, 884, 888, 555], size),
     share: async (size) => stage(size, [{ piece: await cashlyPhone("en", 384), left: 72, top: 60 }]),
   },
   "atlas-med": {
-    card: (size) => crop(source("atlas-med", "brand.webp"), [40, 0, 1120, 630], size),
-    thumb: (size) => crop(source("atlas-med", "brand.webp"), [96, 0, 1008, 630], size),
+    card: async (size) => crop(await atlasBrand(), [120, 0, 3360, 1890], size),
+    thumb: async (size) => crop(await atlasBrand(), [288, 0, 3024, 1890], size),
     share: async (size) =>
-      stage(size, [centred(size, await rounded(source("atlas-med", "brand.webp"), [152, 190, 250, 250], 300, 0))], "#f5f3ee"),
+      stage(size, [centred(size, await rounded(await atlasBrand(), [456, 570, 750, 750], 300, 0))], "#f5f3ee"),
   },
   "alzahaby-loyalty-app": {
     card: async (size) => crop(await alzahabyArt(), [290, 76, 1237, 696], size),
@@ -583,27 +572,22 @@ const PICTURES = {
   },
   "riders-shopify-wordpress": {
     card: async (size) => crop(await ridersArt(), [472, 208, 1200, 675], size),
-    thumb: (size) => crop(source("riders-shopify-wordpress", "cover.webp"), [70, 490, 722, 451], size),
+    thumb: (size) => crop(original("riders/cover/riders-cover-approved.png"), [70, 490, 722, 451], size),
     share: async (size) => crop(await ridersArt(), [1000, 70, 672, 802], size),
   },
   "chocolate-smart-vending": {
     card: async (size) => crop(await chocolateArt(), [604, 150, 1068, 601], size),
-    thumb: (size) => crop(source("chocolate-smart-vending", "cover.webp"), [816, 168, 856, 535], size),
-    share: (size) => crop(source("chocolate-smart-vending", "cover.webp"), [806, 84, 554, 661], size),
+    thumb: (size) => crop(original("chocolate-smart-vending/cover.png"), [816, 168, 856, 535], size),
+    share: (size) => crop(original("chocolate-smart-vending/cover.png"), [806, 84, 554, 661], size),
   },
   tawfir: {
-    card: async (size) => {
-      const piece = await tawfirArt(1.42);
-      return stage(size, [{ piece, left: (size.width - piece.width) / 2, top: size.height - piece.height }]);
-    },
-    thumb: async (size) => {
-      const piece = await tawfirArt(0.9);
-      return stage(size, [{ piece, left: (size.width - piece.width) / 2, top: 20 }]);
-    },
-    share: async (size) => {
-      const piece = await tawfirArt(0.82);
-      return stage(size, [{ piece, left: (size.width - piece.width) / 2, top: size.height - piece.height }]);
-    },
+    card: async (size) =>
+      stage(size, [
+        { piece: await tawfirPhone("2-splash", 520, [420, 1300]), left: 240, top: 72 },
+        { piece: await tawfirPhone("07_Home", 520), left: 840, top: 72 },
+      ]),
+    thumb: (size) => crop(original("tawfir/source-pack/assets/07_Home.png"), [0, 780, 750, 469], size),
+    share: async (size) => stage(size, [{ piece: await tawfirPhone("07_Home", 384), left: 72, top: 60 }]),
   },
 };
 
@@ -653,8 +637,8 @@ const MEDIA = [
   },
   {
     slug: "autopay-eg",
-    alt: "Autopay EG invoice page in Arabic, asking the customer to pay with Vodafone Cash or InstaPay",
-    caption: "Invoice page for a demo store.",
+    alt: "The Autopay EG home page in Arabic, with an example invoice paid from a phone wallet",
+    caption: "The website, with an example invoice.",
     gallery: [{ role: "product-screenshot", name: "screenshot-03.webp", alt: "The full Autopay EG invoice page for a demo store", caption: "Invoice page for a demo store." }],
   },
   {
@@ -725,6 +709,8 @@ const MEDIA = [
  */
 const RETIRED = /^(?:cover|cover-card|architecture|screenshot-0[1-3])\.webp$/;
 const SHARE_FILES = /^(?:share|opengraph)\.jpg$/;
+/** Drawn by `build-architecture-pictures.mjs` and listed in `orbit-dossiers.ts`. */
+const SYSTEM_MAP = /^system-map\.webp$/;
 
 function sha256(file) {
   return crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
@@ -741,7 +727,7 @@ async function buildManifest() {
     const listed = new Set(files.map(({ name }) => name));
     const unknown = fs
       .readdirSync(path.join(PUBLIC_PROJECTS, slug))
-      .filter((name) => !listed.has(name) && !RETIRED.test(name) && !SHARE_FILES.test(name));
+      .filter((name) => !listed.has(name) && !RETIRED.test(name) && !SHARE_FILES.test(name) && !SYSTEM_MAP.test(name));
     if (unknown.length) throw new Error(`Unlisted files in ${slug}: ${unknown.join(", ")}`);
 
     const assets = [];
@@ -777,7 +763,7 @@ function writeJson(target, value) {
 /* -------------------------------------------------------------------------- */
 
 /** Lowers the quality until the file fits its budget. */
-export async function encodeWithin(maxBytes, encode, qualities = [90, 86, 82, 78, 74]) {
+export async function encodeWithin(maxBytes, encode, qualities = [94, 90, 86, 82, 78]) {
   for (const quality of qualities) {
     const data = await encode(quality);
     if (data.length <= maxBytes) return data;
@@ -798,6 +784,25 @@ async function publishPictures() {
   }
 }
 
+/** The still picture behind the play button of the home page video. */
+async function publishVideoPoster() {
+  const size = { width: 1920, height: 1080 };
+  const cashly = await phone(original("cashly/home-en-1320x2868.png"), [181, 707, 958, 1672], 678);
+  const poster = await stage(
+    size,
+    [
+      { piece: await obourPhone(678), left: 210, top: 174 },
+      { piece: cashly, left: 1032, top: 258 },
+    ],
+    COLOR.deep,
+  );
+  const png = await poster.png().toBuffer();
+  const data = await encodeWithin(CARD.maxBytes, (quality) =>
+    sharp(png).removeAlpha().webp({ quality, effort: 6, smartSubsample: true }).toBuffer(),
+  );
+  fs.writeFileSync(path.join(ROOT, "public", "promo", "poster.webp"), data);
+}
+
 /** Writes `<name>-sm.webp` beside each logo; the original is left alone. */
 async function publishSmallLogos() {
   for (const logo of LOGOS) {
@@ -816,6 +821,7 @@ async function main() {
     await loadFont();
     await publishPictures();
     await publishSmallLogos();
+    await publishVideoPoster();
   }
   const manifest = await buildManifest();
   writeJson(MANIFEST_OUT, manifest);

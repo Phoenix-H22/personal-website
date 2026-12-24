@@ -49,7 +49,7 @@ export const FEATURED_PROJECT_SLUGS = [
   "your-obour-guide",
   "autopay-eg",
   "nabd",
-  "wasfaty-smart-vending",
+  "cashly",
   "alzahaby-loyalty-app",
 ] as const;
 

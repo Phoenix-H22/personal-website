@@ -13,7 +13,7 @@
           "alt": "A wall of smart lockers with clear doors under a lit sign",
           "caption": null,
           "order": 0,
-          "sha256": "fea959d890268b3f2181481acc021170a3ddf77136b1759d8afac71718943d54"
+          "sha256": "5e95531462fb829d3c8fa60c8f064fcf856cd35a296a450e208758205dafafa0"
         },
         {
           "role": "cover",
@@ -24,7 +24,7 @@
           "alt": "A wall of smart lockers with clear doors under a lit sign",
           "caption": null,
           "order": 1,
-          "sha256": "d50b5e02f2e9934d065918c7242226dbcd30c39adc761e03b243411280e0f9b3"
+          "sha256": "1995917b50bf7f53faf657f28f80ec781abca54500b9b045cb4e8a6be3c8adf4"
         },
         {
           "role": "machine-photo",
@@ -51,7 +51,7 @@
           "alt": "The Warqah Store home page in Arabic, with school supplies, study notes and gifts",
           "caption": "The storefront.",
           "order": 0,
-          "sha256": "84e5953f5be5e6bf5c49de525795447862cf876077a8f21e9cc472d9d15cc77d"
+          "sha256": "ec8224561e705843e03cc7125179ca286dd900882f636905ff05eee828a36f67"
         },
         {
           "role": "cover",
@@ -62,7 +62,7 @@
           "alt": "The Warqah Store home page in Arabic, with school supplies, study notes and gifts",
           "caption": "The storefront.",
           "order": 1,
-          "sha256": "1fbf7556a8ab87dcdc955ad026bb50b72b803cc1ccb307d5436f6e4e4324e969"
+          "sha256": "f49fda59f84aee03ace5006f56a9db292779d45add8a32c6fbd83220912e5a45"
         },
         {
           "role": "product-screenshot",
@@ -89,7 +89,7 @@
           "alt": "Your Obour Guide home screen in Arabic, with search, quick filters and the places map",
           "caption": "The Arabic home screen.",
           "order": 0,
-          "sha256": "a3a4343c4adaf3fdacc639760057cf1497f076a9c55a380daa34895409e10743"
+          "sha256": "c6e25cac25a4b43e7d7151c6e69f037dfe5a06beab0924893c6c1486503d6c72"
         },
         {
           "role": "cover",
@@ -100,7 +100,7 @@
           "alt": "Your Obour Guide home screen in Arabic, with search, quick filters and the places map",
           "caption": "The Arabic home screen.",
           "order": 1,
-          "sha256": "2dc2bd8d14af7d4911ee2dc67e0383b260605f76ec28b0613adbf1ff9c3b3317"
+          "sha256": "4093f00b04648e15eaaedc47928a7689b4982a81aa9cfbfd128e7fe58c02fd63"
         },
         {
           "role": "mobile-screenshot",
@@ -124,10 +124,10 @@
           "width": 640,
           "height": 400,
           "aspectRatio": 1.6,
-          "alt": "Autopay EG invoice page in Arabic, asking the customer to pay with Vodafone Cash or InstaPay",
-          "caption": "Invoice page for a demo store.",
+          "alt": "The Autopay EG home page in Arabic, with an example invoice paid from a phone wallet",
+          "caption": "The website, with an example invoice.",
           "order": 0,
-          "sha256": "b6d9f671db3584a4267d4302412d98d059ba43c136ac180498064b1b23010a06"
+          "sha256": "627e2d215cd5f6df4ca2017b17cd74009df17de60206485d53710eed2fd6b34c"
         },
         {
           "role": "cover",
@@ -135,10 +135,10 @@
           "width": 1600,
           "height": 900,
           "aspectRatio": 1.7778,
-          "alt": "Autopay EG invoice page in Arabic, asking the customer to pay with Vodafone Cash or InstaPay",
-          "caption": "Invoice page for a demo store.",
+          "alt": "The Autopay EG home page in Arabic, with an example invoice paid from a phone wallet",
+          "caption": "The website, with an example invoice.",
           "order": 1,
-          "sha256": "a9499b0aa297ce192ce5e33a42ac3d9ef0699860c9f5ebb17c3228a3edb5f037"
+          "sha256": "413856e44d6cee19fe0a8a6a5cef79b2821f9bd0d3b9a700620b31890842dcd6"
         },
         {
           "role": "product-screenshot",
@@ -165,7 +165,7 @@
           "alt": "A store event goes through NABD and out to WhatsApp and Telegram",
           "caption": "Illustration.",
           "order": 0,
-          "sha256": "9e6218f6191da8621d7a58f0db44e993fa34324b1d96b16b35dc52df03f02e3d"
+          "sha256": "5faab7ad749d5c0ba7ab8f5b0e8766648e2b111acefedaf766bc39b2f70e73a3"
         },
         {
           "role": "cover",
@@ -176,7 +176,7 @@
           "alt": "A store event goes through NABD and out to WhatsApp and Telegram",
           "caption": "Illustration.",
           "order": 1,
-          "sha256": "bd74c152b73382fc5b239c04fde9528429a0ce515ba97ef5b52bec0311524dc4"
+          "sha256": "96c48c505b14fa8902715f62bb1914cd7832255e02e5ed65f687aecf1d8d6b39"
         }
       ]
     },
@@ -192,7 +192,7 @@
           "alt": "A prescription is loaded and authorised, a vending machine dispenses the medicine, then the claim is sent",
           "caption": "Illustration.",
           "order": 0,
-          "sha256": "3a08098501a18ae25e9b5933734e62ab9c63c5d1a0c3634d19d999cffe36e98b"
+          "sha256": "8a148de5b5e2ca737fae90b28a92fb3d3fb3ea4188e1b45aafe843a55be85572"
         },
         {
           "role": "cover",
@@ -203,7 +203,7 @@
           "alt": "A prescription is loaded and authorised, a vending machine dispenses the medicine, then the claim is sent",
           "caption": "Illustration.",
           "order": 1,
-          "sha256": "7ef03c8879119ca43c22d60af3cc74fba6e62ddafd933e8636db035a3d9fd629"
+          "sha256": "1cb6aaa6a0594b8c5d8424ed399277b0eab84bfbf5dd4fa258d1a976b99fca28"
         }
       ]
     },
@@ -219,7 +219,7 @@
           "alt": "The Alzahaby loyalty app on a phone beside a member card with a code to scan",
           "caption": "Illustration.",
           "order": 0,
-          "sha256": "4fc230f7d2afe3790210e0dd600c0ec3ecfdac8d9bb5e967407242482c303009"
+          "sha256": "943547550f54c35d4c2fab2d1a6e81273949db13b534e85b1023ecd23e702072"
         },
         {
           "role": "cover",
@@ -230,7 +230,7 @@
           "alt": "The Alzahaby loyalty app on a phone beside a member card with a code to scan",
           "caption": "Illustration.",
           "order": 1,
-          "sha256": "8d814d461a98ec046f9159702113986b3078e8987890b7f3fb723f49c9244a77"
+          "sha256": "864289e7e7a66f47333e139ff59429ca6eb1cab9e92a7e5e937c22214ae67c88"
         }
       ]
     },
@@ -246,7 +246,7 @@
           "alt": "Riders sits between an online store and a delivery route across Kuwait",
           "caption": "Illustration.",
           "order": 0,
-          "sha256": "b24df4cbfadcf6556ccf9ca81cbbd44599ccac920f633b1d8caf5a94b4293c0a"
+          "sha256": "40b5bb596776a4fe86c8417bf3601d4535dfacc9c28147a2bcdf43715ee86b9f"
         },
         {
           "role": "cover",
@@ -257,7 +257,7 @@
           "alt": "Riders sits between an online store and a delivery route across Kuwait",
           "caption": "Illustration.",
           "order": 1,
-          "sha256": "c6fd2ce7d91f1c7b235d41ac138ae4f892c5116500df5c9854a01875a7058d12"
+          "sha256": "c9a11006896945ee0857d7220c92c1d9e471a6918be7f47b249eba265b893ef9"
         }
       ]
     },
@@ -273,7 +273,7 @@
           "alt": "A phone with a chocolate order, an open gift box and a locker that is ready to collect from",
           "caption": "Illustration.",
           "order": 0,
-          "sha256": "28ee645b66b870e47b773cfb60562ae3ee0313daca4aa65834d9f75c17322be6"
+          "sha256": "8d6d59e21138f5bbb966a3b1a719bcc13434f96d33ed37742b763d6a75bcab5b"
         },
         {
           "role": "cover",
@@ -284,7 +284,7 @@
           "alt": "A phone with a chocolate order, an open gift box and a locker that is ready to collect from",
           "caption": "Illustration.",
           "order": 1,
-          "sha256": "57e67db3d7224e993505e736345802309e8d0769b2c4a876d69a4e1b7acf9cd4"
+          "sha256": "918828622674960ba69f25176fee22881b30ea230319e6e3f8dfe91090dfaa56"
         }
       ]
     },
@@ -300,7 +300,7 @@
           "alt": "A self-service kiosk with four steps: choose a package, identity step, activate, SIM or eSIM",
           "caption": "Illustration.",
           "order": 0,
-          "sha256": "31a986a66e6296913757fb4a8f6d905204db3b94a8122387fb33ae8e943da861"
+          "sha256": "7cddf4eac19f7b7c8ef1336d82a7ace81311ac8d4343393fcae44b6e8abfca84"
         },
         {
           "role": "cover",
@@ -311,7 +311,7 @@
           "alt": "A self-service kiosk with four steps: choose a package, identity step, activate, SIM or eSIM",
           "caption": "Illustration.",
           "order": 1,
-          "sha256": "1bf184278170484d9f91f0e1d1502f12d88db37bf14dd730e73526aa97be0414"
+          "sha256": "ada72efcbd767564ea0f3e2f75ee582dd48ada4a0e76130ee05f27079dc46b32"
         }
       ]
     },
@@ -327,7 +327,7 @@
           "alt": "Two Tawfir customer app screens: the opening screen and the list of food categories",
           "caption": "Customer app screens. Another developer built the app; I built the backend and web.",
           "order": 0,
-          "sha256": "6de602aa399c18fc74c1abaf1d3067fb0a6ece7bd1b09548f6bcd7354835b89f"
+          "sha256": "706159913f1d54a53f56a99f3c9168816b59e8c78b3faabd1ce16e5b0e236214"
         },
         {
           "role": "cover",
@@ -338,7 +338,7 @@
           "alt": "Two Tawfir customer app screens: the opening screen and the list of food categories",
           "caption": "Customer app screens. Another developer built the app; I built the backend and web.",
           "order": 1,
-          "sha256": "24183e4514391186f6ea6767227eb4baba80db98c6df5caa3ae12fb5236d0571"
+          "sha256": "4547279956c665482da63a739b22e1a5a06b484b75e5914faa32b7980e1ac201"
         }
       ]
     },
@@ -354,7 +354,7 @@
           "alt": "A PDF or Word file is read directly, or with OCR when it is a scan, and becomes clean text",
           "caption": "Illustration.",
           "order": 0,
-          "sha256": "3954f7e2be80d332960c99096d838edfea8a10131b760f618aed640113a6ee2c"
+          "sha256": "a645f7312edac620bb1517d5b365830b4ec167730089c0c9567c430d3cc5a049"
         },
         {
           "role": "cover",
@@ -365,7 +365,7 @@
           "alt": "A PDF or Word file is read directly, or with OCR when it is a scan, and becomes clean text",
           "caption": "Illustration.",
           "order": 1,
-          "sha256": "ef64d2ccab2a3ef663ebbd53bfc2da36a08ee973150e26602c5cfcf39a742d28"
+          "sha256": "434ace7883511aad417243404e1b48247cb2c50b142b0aa75113fc44fcf203e1"
         }
       ]
     },
@@ -381,7 +381,7 @@
           "alt": "A campaign is submitted, reviewed and published, then receives a donation and a withdrawal",
           "caption": "Illustration.",
           "order": 0,
-          "sha256": "5a79e910771e71fc956ccbe4f1b9837bad50b3b15d73e16320ff9e4dd6dbd1cb"
+          "sha256": "6ecb77b7b732c51a5e5380cb7dd0b37acbb0adc9ad3b50c3bc8cbe0e7e9f1a17"
         },
         {
           "role": "cover",
@@ -392,7 +392,7 @@
           "alt": "A campaign is submitted, reviewed and published, then receives a donation and a withdrawal",
           "caption": "Illustration.",
           "order": 1,
-          "sha256": "6250c4951cb5c1d93673e3519a3329b94b16ecde4127d9424f954992f3954d10"
+          "sha256": "7b3e7a84df6e8e2bf9f24d78528d9714872bbc7b956a7437458a25c361117ce0"
         }
       ]
     },
@@ -408,7 +408,7 @@
           "alt": "Cashly home screens in English and Arabic, showing the money left after commitments",
           "caption": "English and Arabic home screens with sample data.",
           "order": 0,
-          "sha256": "f6bb88bc5bce073c1e88c96f7d3d2e5c2c555b3a69b3ac8b9244bc98f89245b5"
+          "sha256": "b84ba2360d6029917c1cbc9f368c6bb7636a2c622101a915ca83853d49843902"
         },
         {
           "role": "cover",
@@ -419,7 +419,7 @@
           "alt": "Cashly home screens in English and Arabic, showing the money left after commitments",
           "caption": "English and Arabic home screens with sample data.",
           "order": 1,
-          "sha256": "e51287ae3540896c683b578b674cb3be9474c94e1d012fdc1ed545d5fa2f0d54"
+          "sha256": "989dec24869fcfb983bb827b2f70c38bb38c912dcef5b07726ef4d4a0ee9af72"
         },
         {
           "role": "mobile-screenshot",
@@ -457,7 +457,7 @@
           "alt": "The Atlas Med logo with its line, Your map to excellence",
           "caption": null,
           "order": 0,
-          "sha256": "9c2fc28ded1478a4072ece0192c5a89cf1ac50b98e3f1e33145ad6d629638f55"
+          "sha256": "7d2eb30632045a314df1aaecc59c03ccf190f0ac29109854bc88576d7c1c045d"
         },
         {
           "role": "cover",
@@ -468,7 +468,7 @@
           "alt": "The Atlas Med logo with its line, Your map to excellence",
           "caption": null,
           "order": 1,
-          "sha256": "5e7113ed8637dc464526a2006622963d53df56d275069aa2a9a12f09dabdc96b"
+          "sha256": "bfcd7344482377284e177fd2c36ee20d53b936ca71adb07a25046e1fa381a222"
         },
         {
           "role": "product-screenshot",

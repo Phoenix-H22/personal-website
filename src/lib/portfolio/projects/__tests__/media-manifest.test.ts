@@ -20,6 +20,8 @@ const unsafePublicPath =
 const retiredPicture = /^(?:cover|cover-card|architecture|screenshot-0[1-3])\.webp$/;
 /** Share cards. Metadata uses these, not the manifest. */
 const shareCard = /^(?:share|share-index|opengraph)\.jpg$/;
+/** Architecture drawings. The project dossiers list these. */
+const systemMap = /^system-map\.webp$/;
 
 function listFiles(directory: string): string[] {
   return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -100,7 +102,7 @@ describe("public media manifest", () => {
     const unlisted = [...diskFiles]
       .filter((file) => !manifestFiles.has(file))
       .map((file) => path.basename(file))
-      .filter((name) => !retiredPicture.test(name) && !shareCard.test(name));
+      .filter((name) => ![retiredPicture, shareCard, systemMap].some((kept) => kept.test(name)));
     expect(unlisted).toEqual([]);
     for (const file of diskFiles) {
       const publicPath = path.relative(publicRoot, file).replaceAll("\\", "/");

@@ -72,7 +72,6 @@ export function HeroPromoVideo() {
           />
           <span className={styles.shade} aria-hidden="true" />
           <span className={styles.sheen} aria-hidden="true" />
-          <span className={styles.grain} aria-hidden="true" />
           <span className={styles.playBadge} aria-hidden="true">
             <span className={styles.playIcon}>▶</span>
           </span>

@@ -30,7 +30,7 @@ describe("canonical portfolio projects", () => {
       "your-obour-guide",
       "autopay-eg",
       "nabd",
-      "wasfaty-smart-vending",
+      "cashly",
       "alzahaby-loyalty-app",
     ]);
     expect(LISTING_PROJECT_SLUGS).toEqual([

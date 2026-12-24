@@ -178,8 +178,8 @@ export const ORBIT_SYSTEMS: readonly OrbitSystem[] = [
     links: [{ kind: "site", label: "Visit autopayeg.com", href: "https://autopayeg.com/" }],
     ...pictures("autopay-eg", {
       kind: "screenshot",
-      alt: "Autopay EG invoice page in Arabic, asking the customer to pay with Vodafone Cash or InstaPay",
-      caption: "Invoice page for a demo store.",
+      alt: "The Autopay EG home page in Arabic, with an example invoice paid from a phone wallet",
+      caption: "The website, with an example invoice.",
     }),
   },
   {

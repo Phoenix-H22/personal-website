@@ -78,7 +78,6 @@ export function OrbitWall({
                       loading="lazy"
                     />
                   </span>
-                  <span className={styles.screenScan} aria-hidden="true" />
                   <span className={styles.screenVignette} aria-hidden="true" />
                   <span className={styles.screenHeader}>
                     <span

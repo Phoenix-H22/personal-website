@@ -65,7 +65,7 @@ const PROJECT_FRAMES: Record<ObservatoryProjectSlug, ObservatoryProjectFrame> = 
       "I built Autopay from the first invoice flow through to production, every product layer.",
   },
   nabd: { accent: "green" },
-  "wasfaty-smart-vending": { accent: "cyan" },
+  cashly: { accent: "cyan" },
   "alzahaby-loyalty-app": { accent: "blue" },
 };
 
