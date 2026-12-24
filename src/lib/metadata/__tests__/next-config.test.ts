@@ -21,7 +21,7 @@ describe("redirects", () => {
   it("sends the uncut introduction video to the current cut", async () => {
     expect(await loadRedirects("production")).toContainEqual({
       source: "/promo/promo4k.mp4",
-      destination: "/promo/intro-1080.mp4",
+      destination: "/promo/promo-1080.mp4",
       permanent: false,
     });
   });

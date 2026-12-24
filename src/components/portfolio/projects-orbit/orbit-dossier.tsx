@@ -1,110 +1,152 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import Link from "next/link";
+import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 
 import { resolveDossier } from "@/lib/portfolio/projects/orbit-dossiers";
 import {
-  ORBIT_SYSTEMS,
-  statusTone,
-  systemArchitecture,
-  systemCover,
+  isFounderBuilt,
   type OrbitSystem,
 } from "@/lib/portfolio/projects/orbit-systems";
-import { projectPath } from "@/lib/portfolio/projects/project-routes";
+import { PROJECTS_INDEX_PATH, projectPath } from "@/lib/portfolio/projects/project-routes";
+import { RECRUITER_PROFILE } from "@/lib/portfolio/recruiter-profile";
 import { LazyMedia } from "@/components/portfolio/media/lazy-media";
+import { OrbitArchitecture } from "@/components/portfolio/projects-orbit/orbit-architecture";
 import { OrbitMechanicCard } from "@/components/portfolio/projects-orbit/orbit-mechanic-card";
+import {
+  onPlainClick,
+  statusTone,
+  tileId,
+} from "@/components/portfolio/projects-orbit/orbit-utils";
 import styles from "@/styles/portfolio/projects-orbit.module.scss";
 
 interface OrbitDossierProps {
   system: OrbitSystem;
+  nextSystem: OrbitSystem;
   onClose: () => void;
-  onNext: () => void;
+  onNext: (slug: string) => void;
 }
 
 const FOCUSABLE = 'a[href],button:not([disabled]),[tabindex]:not([tabindex="-1"])';
+const SHARE_LABEL = "Share link";
+const SHARE_RESET_MS = 2000;
 
-export function OrbitDossier({ system, onClose, onNext }: OrbitDossierProps) {
+/** Keeps Tab inside the dossier, also when focus has fallen back to the page. */
+function trapTab(event: KeyboardEvent, dialog: HTMLElement) {
+  // Controls of the closed architecture viewer are not on screen.
+  const focusable = [...dialog.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+    (element) => element.getClientRects().length > 0,
+  );
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  const { activeElement } = document;
+  const outside = !dialog.contains(activeElement);
+  if (event.shiftKey && (outside || activeElement === first)) {
+    event.preventDefault();
+    last?.focus();
+  } else if (!event.shiftKey && (outside || activeElement === last)) {
+    event.preventDefault();
+    first?.focus();
+  }
+}
+
+function ShareButton({ system }: { system: OrbitSystem }) {
+  const [label, setLabel] = useState(SHARE_LABEL);
+
+  const share = async () => {
+    const url = new URL(projectPath(system.slug), window.location.origin).toString();
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title: system.name, url });
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setLabel("Link copied");
+    } catch {
+      setLabel("Copy the address above");
+    }
+    window.setTimeout(() => setLabel(SHARE_LABEL), SHARE_RESET_MS);
+  };
+
+  return (
+    <button
+      type="button"
+      className={styles.actionButton}
+      aria-live="polite"
+      onClick={() => void share()}
+    >
+      {label}
+    </button>
+  );
+}
+
+export function OrbitDossier({ system, nextSystem, onClose, onNext }: OrbitDossierProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
-  const closeRef = useRef<HTMLButtonElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const titleId = useId();
-  const [shareLabel, setShareLabel] = useState("Share link");
 
-  const globalIndex = ORBIT_SYSTEMS.findIndex((item) => item.slug === system.slug);
-  const nextSystem = ORBIT_SYSTEMS[(globalIndex + 1) % ORBIT_SYSTEMS.length];
-  const tone = statusTone(system.status);
-  const dossier = resolveDossier(system);
+  const { slug, links, results, cover } = system;
+  const { facts, problem, built, mechanisms, architecture } = resolveDossier(system);
 
-  // Lock body scroll and move focus into the dialog while it is open.
+  // Lock body scroll while open. Focus goes back to the tile of the project that
+  // was opened first, also when it was opened from the map.
+  const openedSlug = useRef(slug);
   useEffect(() => {
-    const previousActive = document.activeElement as HTMLElement | null;
+    const id = tileId(openedSlug.current);
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    closeRef.current?.focus();
     return () => {
       document.body.style.overflow = previousOverflow;
-      previousActive?.focus?.();
+      document.getElementById(id)?.focus({ preventScroll: true });
     };
   }, []);
 
-  // Next keeps this overlay mounted. Jump to the top and move focus off the
-  // footer button — otherwise the focused Next control pins the scroll at the end.
+  // Next keeps this overlay mounted, so every project starts at the top with
+  // focus on its name. That also lets the arrow keys scroll the dossier.
   useEffect(() => {
-    overlayRef.current?.scrollTo({ top: 0, left: 0 });
-    closeRef.current?.focus();
-  }, [system.slug]);
+    overlayRef.current?.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    titleRef.current?.focus({ preventScroll: true });
+  }, [slug]);
 
-  // Trap Tab focus within the dialog. Escape returns to the listing.
-  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+  // On the document: a click on plain text moves focus out of the dossier.
+  const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    const dialog = dialogRef.current;
+    // The architecture viewer is a modal of its own and handles its keys.
+    if (!dialog || dialog.querySelector("dialog[open]")) return;
     if (event.key === "Escape") {
       event.preventDefault();
       onClose();
-      return;
+    } else if (event.key === "Tab") {
+      trapTab(event, dialog);
     }
-    if (event.key !== "Tab") return;
-    const focusable = dialogRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE);
-    if (!focusable || focusable.length === 0) return;
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  };
+  });
+  useEffect(() => {
+    const listener = (event: KeyboardEvent) => onKeyDown(event);
+    document.addEventListener("keydown", listener);
+    return () => document.removeEventListener("keydown", listener);
+  }, []);
 
-  const meta: Array<{ label: string; value: string }> = [
-    { label: "Role", value: dossier.role },
-    ...(dossier.shipped ? [{ label: "Shipped", value: dossier.shipped }] : []),
-    { label: "Stack", value: dossier.stackLine },
+  const meta: Array<{ label: string; value?: string }> = [
+    { label: "My role", value: facts.role },
+    { label: "Project", value: system.ownership },
+    { label: "Status", value: system.statusNote },
+    { label: "Made for", value: facts.madeFor },
+    { label: "Team", value: facts.team },
+    { label: "Period", value: facts.period },
+    { label: "Stack", value: facts.stack.join(", ") },
   ];
-
-  const shareProject = async () => {
-    const url = new URL(projectPath(system.slug), window.location.origin).toString();
-    try {
-      if (typeof navigator.share === "function") {
-        await navigator.share({ title: system.name, url });
-        return;
-      }
-      await navigator.clipboard.writeText(url);
-      setShareLabel("Link copied");
-      window.setTimeout(() => setShareLabel("Share link"), 2000);
-    } catch (error) {
-      if (error instanceof DOMException && error.name === "AbortError") return;
-      await navigator.clipboard.writeText(url);
-      setShareLabel("Link copied");
-      window.setTimeout(() => setShareLabel("Share link"), 2000);
-    }
-  };
 
   return (
     <div className={styles.dossier} ref={overlayRef}>
       <button
         type="button"
         className={styles.backdrop}
-        aria-label="Close dossier"
+        aria-label="Close case study"
         tabIndex={-1}
         onClick={onClose}
       />
@@ -114,53 +156,54 @@ export function OrbitDossier({ system, onClose, onNext }: OrbitDossierProps) {
         aria-modal="true"
         aria-labelledby={titleId}
         className={styles.dialog}
-        onKeyDown={onKeyDown}
       >
+        {/* Stays at the top of the screen while the case study scrolls. */}
+        <div className={styles.dossierHeaderTop}>
+          <p className={styles.dossierMeta}>
+            <span>{system.systemType}</span>
+            <span className={styles.statusMark}>
+              <span
+                className={styles.statusDot}
+                data-tone={statusTone(system)}
+                data-founder={isFounderBuilt(system)}
+                aria-hidden="true"
+              />
+              <span>{system.status}</span>
+            </span>
+          </p>
+          {/* A link, so it also works before the scripts have loaded. */}
+          <a
+            href={PROJECTS_INDEX_PATH}
+            className={styles.dialogClose}
+            onClick={onPlainClick(onClose)}
+          >
+            Close <span aria-hidden="true">✕</span>
+          </a>
+        </div>
+
         <div className={styles.dialogBody}>
-          {/* Header — identity, tagline, and the role / shipped / stack ledger. */}
+          {/* Header: name, one sentence, and the role / project / stack ledger. */}
           <header className={styles.dossierHeader}>
-            <div className={styles.dossierHeaderTop}>
-              <p className={styles.dossierMeta}>
-                <span>{system.systemType}</span>
-                <span className={styles.statusMark}>
-                  <span
-                    className={styles.statusDot}
-                    data-tone={tone}
-                    data-founder={system.ownership === "Founder-built"}
-                    aria-hidden="true"
-                  />
-                  <span>{system.status}</span>
-                </span>
-              </p>
-              <button
-                ref={closeRef}
-                type="button"
-                className={styles.dialogClose}
-                onClick={onClose}
-              >
-                Close ✕
-              </button>
-            </div>
-            <h2 id={titleId} className={styles.dossierTitle}>
+            <h1 id={titleId} ref={titleRef} tabIndex={-1} className={styles.dossierTitle}>
               {system.name}
               <span className={styles.titleDot} aria-hidden="true">
                 .
               </span>
-            </h2>
-            {dossier.tagline ? (
-              <p className={styles.dossierTagline}>{dossier.tagline}</p>
-            ) : null}
+            </h1>
+            <p className={styles.dossierTagline}>{system.summary}</p>
             <dl className={styles.dossierMetaRow}>
-              {meta.map((item) => (
-                <div key={item.label}>
-                  <dt>{item.label}</dt>
-                  <dd>{item.value}</dd>
-                </div>
-              ))}
+              {meta.map(({ label, value }) =>
+                value ? (
+                  <div key={label} data-wide={label === "Stack"}>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ) : null,
+              )}
             </dl>
           </header>
 
-          {/* Preview — the product behind a browser chrome. */}
+          {/* Preview: the product behind a browser chrome. */}
           <figure className={styles.preview}>
             <div className={styles.previewChrome}>
               <span className={styles.previewDots} aria-hidden="true">
@@ -168,121 +211,122 @@ export function OrbitDossier({ system, onClose, onNext }: OrbitDossierProps) {
                 <i />
                 <i />
               </span>
-              {system.website ? (
+              {links.map(({ href, label }, index) => (
                 <a
+                  key={href}
                   className={styles.previewUrl}
-                  href={`https://${system.website}`}
+                  data-secondary={index > 0}
+                  href={href}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <span className={styles.livePip} aria-hidden="true" />
-                  {system.website}
+                  {index === 0 && system.status === "Live" ? (
+                    <span className={styles.livePip} aria-hidden="true" />
+                  ) : null}
+                  <span>{label}</span>
                   <span aria-hidden="true">↗</span>
                 </a>
-              ) : (
+              ))}
+              {links.length === 0 ? (
                 <span className={styles.previewUrl} data-private="true">
-                  {system.websiteNote ?? "Private / client-owned deployment"}
+                  No public address
                 </span>
-              )}
+              ) : null}
             </div>
             <div className={styles.previewShot}>
               <LazyMedia
-                src={systemCover(system.slug)}
-                alt={`${system.name} cover`}
+                key={slug}
+                src={cover.src}
+                alt={cover.alt}
                 fill
                 sizes="(max-width: 64rem) 100vw, 64rem"
+                style={{ objectFit: cover.fit, objectPosition: cover.focal }}
                 preload
               />
             </div>
+            {cover.caption ? (
+              <figcaption className={styles.previewCaption}>{cover.caption}</figcaption>
+            ) : null}
           </figure>
 
-          {/* Act I — the challenge. */}
-          {dossier.challenge ? (
-            <section className={styles.act}>
-              <p className={styles.actLabel}>Act I · The challenge</p>
-              <p className={styles.actBody}>{dossier.challenge}</p>
-            </section>
-          ) : null}
+          <section className={styles.act}>
+            <h2 className={styles.actLabel}>The problem</h2>
+            <p className={styles.actBody}>{problem}</p>
+          </section>
 
-          {/* Act II — what I built, alongside the numbers panel. */}
-          <section className={styles.actGrid}>
-            <div className={styles.act}>
-              <p className={styles.actLabel}>Act II · What I built</p>
-              <p className={styles.actBody}>{dossier.whatIBuilt}</p>
-            </div>
-            {dossier.numbers.length > 0 ? (
-              <aside className={styles.numbersPanel}>
-                <p className={styles.blockLabel}>By the numbers</p>
+          {/* What I built, alongside the numbers panel. */}
+          <div className={styles.actGrid} data-solo={results.length === 0}>
+            <section className={styles.act}>
+              <h2 className={styles.actLabel}>
+                {facts.team ? "What I worked on" : "What I built"}
+              </h2>
+              <p className={styles.actBody}>{built}</p>
+            </section>
+            {results.length > 0 ? (
+              <section className={styles.numbersPanel}>
+                <h2 className={styles.blockLabel}>Results</h2>
                 <ul className={styles.numbersList}>
-                  {dossier.numbers.slice(0, 3).map((number) => (
-                    <li key={`${number.label}-${number.value}`} className={styles.numberItem}>
-                      <span className={styles.numberValue}>{number.value}</span>
-                      <span className={styles.numberLabel}>{number.label}</span>
+                  {results.map(({ value, label }) => (
+                    <li key={label} className={styles.numberItem}>
+                      <span className={styles.numberValue}>{value}</span>{" "}
+                      <span className={styles.numberLabel}>{label}</span>
                     </li>
                   ))}
                 </ul>
-              </aside>
+              </section>
             ) : null}
+          </div>
+
+          {/* Flip cards that explain how the system works. */}
+          <section className={styles.cast}>
+            <h2 className={styles.actLabel}>What actually makes it work</h2>
+            <p className={styles.castHint}>
+              Watch the mechanism run, then flip the card for the full explanation.
+            </p>
+            <ul className={styles.castGrid}>
+              {mechanisms.map((mechanism) => (
+                <OrbitMechanicCard
+                  key={`${slug}-${mechanism.code}`}
+                  slug={slug}
+                  mechanism={mechanism}
+                />
+              ))}
+            </ul>
           </section>
 
-          {/* The cast — flip cards that explain how the system works. */}
-          {dossier.mechanics.length > 0 ? (
-            <section className={styles.cast}>
-              <p className={styles.actLabel}>What actually makes it work</p>
-              <p className={styles.castHint}>Read the card, then flip it to watch the mechanism run.</p>
-              <div className={styles.castGrid}>
-                {dossier.mechanics.map((mechanic) => (
-                  <OrbitMechanicCard
-                    key={`${system.slug}-${mechanic.code}`}
-                    slug={system.slug}
-                    mechanic={mechanic}
-                  />
-                ))}
-              </div>
-            </section>
-          ) : null}
+          <OrbitArchitecture key={slug} system={system} steps={architecture} />
 
-          {/* System architecture — optional public diagram. */}
-          {system.hasArchitecture ? (
-            <div>
-              <p className={styles.archHead}>
-                <span>System architecture</span>
-                <span className={styles.line} aria-hidden="true" />
-              </p>
-              <div className={styles.archFrame}>
-                <LazyMedia
-                  src={systemArchitecture(system.slug)}
-                  alt={`${system.name} architecture diagram`}
-                  width={1600}
-                  height={900}
-                  sizes="(max-width: 64rem) 100vw, 60rem"
-                  className={styles.archImage}
-                  frameClassName={styles.archMedia}
-                  loading="lazy"
-                />
-              </div>
-            </div>
-          ) : null}
-
-          {/* Actions — open live, deeper case study, and next system. */}
-          <div className={styles.dossierActions}>
-            {system.website ? (
-              <a
-                className={styles.openLive}
-                href={`https://${system.website}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Open live ↗
+          <footer className={styles.dossierEnd}>
+            <p className={styles.dossierByline}>
+              Case study by{" "}
+              <Link href="/">
+                {RECRUITER_PROFILE.name}, {RECRUITER_PROFILE.targetRoles[0]}
+              </Link>
+            </p>
+            <div className={styles.dossierActions}>
+              <Link className={styles.openLive} href="/#contact">
+                Contact me
+              </Link>
+              <a className={styles.actionButton} href={RECRUITER_PROFILE.resume}>
+                Resume
               </a>
-            ) : null}
-            <button type="button" className={styles.caseStudyLink} onClick={() => void shareProject()}>
-              {shareLabel}
-            </button>
-            <button type="button" className={styles.nextButton} onClick={onNext}>
-              Next: {nextSystem.name} →
-            </button>
-          </div>
+              <a
+                className={styles.actionButton}
+                href={PROJECTS_INDEX_PATH}
+                onClick={onPlainClick(onClose)}
+              >
+                All projects
+              </a>
+              <ShareButton key={slug} system={system} />
+              <a
+                className={styles.nextButton}
+                href={projectPath(nextSystem.slug)}
+                onClick={onPlainClick(() => onNext(nextSystem.slug))}
+              >
+                Next: {nextSystem.name} <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </footer>
         </div>
       </div>
     </div>

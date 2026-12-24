@@ -16,14 +16,16 @@ export function LazyMedia({
   alt,
   src,
   onLoad,
+  onError,
   ...props
 }: LazyMediaProps) {
-  const [ready, setReady] = useState(false);
+  // Null until mounted, so server HTML shows the picture without the shimmer.
+  const [ready, setReady] = useState<boolean | null>(null);
   const imgRef = useRef<HTMLImageElement>(null);
 
   useLayoutEffect(() => {
     const img = imgRef.current;
-    setReady(Boolean(img?.complete && img.naturalWidth > 0));
+    setReady(Boolean(img?.complete));
   }, [src]);
 
   const onImageLoad: NonNullable<ImageProps["onLoad"]> = (event) => {
@@ -31,13 +33,18 @@ export function LazyMedia({
     onLoad?.(event);
   };
 
+  const onImageError: NonNullable<ImageProps["onError"]> = (event) => {
+    setReady(true);
+    onError?.(event);
+  };
+
   return (
     <span
       className={[styles.frame, fill ? styles.fill : styles.flow, frameClassName]
         .filter(Boolean)
         .join(" ")}
-      data-ready={ready}
-      aria-busy={!ready || undefined}
+      data-ready={ready !== false}
+      aria-busy={ready === false || undefined}
     >
       <span className={styles.skeleton} aria-hidden="true" />
       <Image
@@ -48,6 +55,7 @@ export function LazyMedia({
         fill={fill}
         className={className}
         onLoad={onImageLoad}
+        onError={onImageError}
       />
     </span>
   );

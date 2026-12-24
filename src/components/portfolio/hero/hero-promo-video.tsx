@@ -1,37 +1,30 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { PromoPlayer } from "@/components/portfolio/hero/promo-player";
 import styles from "@/styles/portfolio/hero-promo-video.module.scss";
 
-// Self-hosted from public/promo so it works in dev and prod. The CDN copy
-// (https://cdn.yourobour.guide/me/promo4k.mp4) is hotlink-protected and 403s
-// off-domain; swap VIDEO_SRC to it once that domain is allow-listed.
-const VIDEO_SRC = "/promo/promo4k.mp4";
-// Seek a little in so the frame shown as a "poster" isn't a black lead-in.
-const PREVIEW_SRC = `${VIDEO_SRC}#t=1.2`;
 const FOCUSABLE =
   'a[href],button:not([disabled]),input:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
 /**
- * Replaces the hero's right-hand artifact with a promo video. The original
- * artifact is received as `children` and kept mounted but visually hidden, so
- * its own styles and animation are never touched. The video shows a still frame
- * with a calm floating invite; clicking it opens a modal that plays with sound.
+ * The hero's right-hand visual: a still picture with a calm floating invite.
+ * Clicking it opens a modal that plays the video with sound. No video is
+ * requested before that.
  */
-export function HeroPromoVideo({ children }: { children: ReactNode }) {
+export function HeroPromoVideo() {
   const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
-  const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
-    const previousActive = document.activeElement as HTMLElement | null;
+    const trigger = triggerRef.current;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    closeRef.current?.focus();
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setOpen(false);
@@ -40,7 +33,7 @@ export function HeroPromoVideo({ children }: { children: ReactNode }) {
     return () => {
       window.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = previousOverflow;
-      previousActive?.focus?.();
+      trigger?.focus();
     };
   }, [open]);
 
@@ -61,25 +54,21 @@ export function HeroPromoVideo({ children }: { children: ReactNode }) {
 
   return (
     <div className={styles.root}>
-      <div className={styles.lensHidden} aria-hidden="true">
-        {children}
-      </div>
-
       <div className={styles.frame}>
         <button
+          ref={triggerRef}
           type="button"
           className={styles.trigger}
           onClick={() => setOpen(true)}
           aria-label="Play a short video summary of my work"
         >
-          <video
+          <Image
             className={styles.preview}
-            src={PREVIEW_SRC}
-            preload="metadata"
-            muted
-            playsInline
-            aria-hidden="true"
-            tabIndex={-1}
+            src="/promo/poster.webp"
+            alt=""
+            fill
+            preload
+            sizes="(min-width: 1180px) 46vw, 96vw"
           />
           <span className={styles.shade} aria-hidden="true" />
           <span className={styles.sheen} aria-hidden="true" />
@@ -89,7 +78,7 @@ export function HeroPromoVideo({ children }: { children: ReactNode }) {
           </span>
           <span className={styles.meta} aria-hidden="true">
             <span className={styles.metaDot} />
-            <span>Promo · 4K</span>
+            <span>Video · 55 sec</span>
             <span className={styles.metaSpacer} />
             <span>Walkthrough</span>
           </span>
@@ -129,6 +118,7 @@ export function HeroPromoVideo({ children }: { children: ReactNode }) {
                 role="dialog"
                 aria-modal="true"
                 aria-label="Video summary"
+                tabIndex={-1}
                 className={styles.dialog}
                 onKeyDown={trapFocus}
               >
@@ -137,7 +127,6 @@ export function HeroPromoVideo({ children }: { children: ReactNode }) {
                   <span className={styles.headLabel}>Promo · Walkthrough</span>
                   <span className={styles.headSpacer} aria-hidden="true" />
                   <button
-                    ref={closeRef}
                     type="button"
                     className={styles.close}
                     onClick={() => setOpen(false)}
@@ -146,7 +135,7 @@ export function HeroPromoVideo({ children }: { children: ReactNode }) {
                   </button>
                 </div>
                 <div className={styles.videoWrap}>
-                  <PromoPlayer src={VIDEO_SRC} />
+                  <PromoPlayer />
                   <span className={`${styles.mtick} ${styles.mtickTL}`} aria-hidden="true" />
                   <span className={`${styles.mtick} ${styles.mtickTR}`} aria-hidden="true" />
                   <span className={`${styles.mtick} ${styles.mtickBL}`} aria-hidden="true" />

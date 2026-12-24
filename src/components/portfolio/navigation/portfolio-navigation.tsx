@@ -3,6 +3,7 @@
 import styles from "@/styles/portfolio/portfolio-navigation.module.scss";
 
 import { MobileNavigationDock } from "./mobile-navigation-dock";
+import type { NavigationPage } from "./navigation-data";
 import { PortfolioControlDeck } from "./portfolio-control-deck";
 import { SectionProgressRail } from "./section-progress-rail";
 import { useActivePortfolioSection } from "./use-active-portfolio-section";
@@ -15,7 +16,7 @@ import { useActivePortfolioSection } from "./use-active-portfolio-section";
  * mobile bottom dock. Also renders a decorative top-atmosphere bridge that lets
  * the deck read as floating over the Hero's world (fades once the Hero is left).
  */
-export function PortfolioNavigation() {
+function HomeNavigation() {
   const { activeId, hasLeftHero, atPageTop, handleNavigate } =
     useActivePortfolioSection();
 
@@ -38,6 +39,21 @@ export function PortfolioNavigation() {
         onNavigate={handleNavigate}
       />
       <MobileNavigationDock activeId={activeId} onNavigate={handleNavigate} />
+    </header>
+  );
+}
+
+/**
+ * Pass `page="system"` on the 404 and error pages: same deck and dock, links
+ * back to the home sections, no active section and no progress rail.
+ */
+export function PortfolioNavigation({ page = "home" }: { page?: NavigationPage }) {
+  if (page === "home") return <HomeNavigation />;
+
+  return (
+    <header className={styles.root} data-portfolio-navigation>
+      <PortfolioControlDeck activeId={null} hasLeftHero={false} page={page} />
+      <MobileNavigationDock activeId={null} page={page} />
     </header>
   );
 }

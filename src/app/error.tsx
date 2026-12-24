@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 
 import { PortfolioNavigation } from "@/components/portfolio/navigation/portfolio-navigation";
-import { Button } from "@/components/ui/button";
 import { RECRUITER_PROFILE } from "@/lib/portfolio/recruiter-profile";
 import styles from "@/styles/portfolio/system-page.module.scss";
 
@@ -15,24 +14,23 @@ export default function ErrorPage({ retry }: { error: unknown; retry: () => void
   useEffect(() => titleRef.current?.focus(), []);
 
   return (
-    <>
-      <PortfolioNavigation page="other" />
-      <main id="main-content" tabIndex={-1}>
-        <div className={styles.page}>
-          <h1 ref={titleRef} className={styles.title} tabIndex={-1}>
-            This page did not load
-          </h1>
-          <p className={styles.text}>
-            Try again. If it keeps failing, email me and I will send you what you need.
-          </p>
-          <div className={styles.actions}>
-            <Button variant="primary" onClick={retry}>
-              Try again
-            </Button>
-            <Button href={`mailto:${RECRUITER_PROFILE.email}`}>Email me</Button>
-          </div>
+    <div className={styles.page}>
+      <PortfolioNavigation page="system" />
+      <main id="main-content" className={styles.content} tabIndex={-1}>
+        <p className={styles.eyebrow}>ERROR / PAGE NOT LOADED</p>
+        <h1 ref={titleRef} className={styles.title} tabIndex={-1}>
+          This page did not load.
+        </h1>
+        <p className={styles.text}>
+          Try again. If it keeps failing, email me and I will send you what you need.
+        </p>
+        <div className={styles.actions}>
+          <button type="button" className={styles.primary} onClick={() => retry()}>
+            Try again
+          </button>
+          <a href={`mailto:${RECRUITER_PROFILE.email}`}>Email me</a>
         </div>
       </main>
-    </>
+    </div>
   );
 }

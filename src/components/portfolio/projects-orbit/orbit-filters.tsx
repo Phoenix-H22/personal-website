@@ -27,6 +27,7 @@ function ChipButton<TValue extends string>({
       className={styles.chip}
       data-active={chip.active}
       aria-pressed={chip.active}
+      disabled={chip.count === 0 && !chip.active}
       onClick={() => onSelect(chip.value)}
     >
       {chip.label}
@@ -44,12 +45,12 @@ export function OrbitFilters({
   return (
     <section className={styles.filters} aria-label="Filters">
       <span className={styles.filterLabel}>Filter</span>
-      <div className={styles.chipRow} role="group" aria-label="Filter by domain">
+      <div className={styles.chipRow} role="group" aria-label="Filter by field">
         {domainChips.map((chip) => (
           <ChipButton key={chip.value} chip={chip} onSelect={onDomainChange} />
         ))}
       </div>
-      <div className={styles.ownerRow} role="group" aria-label="Filter by ownership">
+      <div className={styles.ownerRow} role="group" aria-label="Filter by who it is for">
         {ownerChips.map((chip) => (
           <ChipButton key={chip.value} chip={chip} onSelect={onOwnerChange} />
         ))}

@@ -4,13 +4,103 @@ import type { ReactElement } from "react";
  * Unique, self-contained animated SVG diagrams for the "how it works" flip
  * cards, keyed by `<slug>:<code>`. Each illustrates one project's specific
  * mechanism with looping SMIL animation. See orbit-dossiers.ts for the
- * matching mechanic copy.
+ * matching mechanism copy.
+ *
+ * Text is at least 9.5 units: 12px on the narrowest card, 278px inside.
  */
+
+const TONES = {
+  plain: "rgba(139,171,204,0.4)",
+  accent: "#31e6d0",
+  ok: "#91d98a",
+  warn: "#d8ad65",
+  stop: "#e08c8c",
+  info: "#78aefb",
+} as const;
+type Tone = keyof typeof TONES;
+type XY = readonly [x: number, y: number];
+
+const BOX_WIDTH = 64;
+/** Left edges of the three columns. */
+const COL = [12, 88, 164] as const;
+
+function Box({ at: [x, y], label, tone = "plain", h = 28 }: { at: XY; label: string; tone?: Tone; h?: number }) {
+  return (
+    <>
+      <rect x={x} y={y} width={BOX_WIDTH} height={h} rx="6" fill="rgba(7,25,31,0.55)" stroke={TONES[tone]} strokeWidth="1.4" />
+      <text x={x + BOX_WIDTH / 2} y={y + h / 2} textAnchor="middle" dominantBaseline="central" fontSize="9.6" fill="#f4f7fb">
+        {label}
+      </text>
+    </>
+  );
+}
+
+function Arrow({ from, to, tone = "plain", dashed = false }: { from: XY; to: XY; tone?: Tone; dashed?: boolean }) {
+  // Rounded: Node and browsers can differ in the last digit.
+  const angle = ((Math.atan2(to[1] - from[1], to[0] - from[0]) * 180) / Math.PI).toFixed(1);
+  return (
+    <>
+      <line x1={from[0]} y1={from[1]} x2={to[0]} y2={to[1]} stroke={TONES[tone]} strokeWidth="1.4" strokeDasharray={dashed ? "3 3" : undefined} />
+      <path d="M 0 0 L -6 -3 L -6 3 Z" transform={`translate(${to[0]} ${to[1]}) rotate(${angle})`} fill={tone === "plain" ? "#8ea6b4" : TONES[tone]} />
+    </>
+  );
+}
+
+function Drawing({ note, noteAt = [120, 113], routes, children }: { note: string; noteAt?: XY; routes: readonly { path: string; seconds: number }[]; children: ReactElement | ReactElement[] }) {
+  return (
+    <svg viewBox="10 12 220 108" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" fontFamily="ui-monospace, monospace">
+      {children}
+      <text x={noteAt[0]} y={noteAt[1]} textAnchor="middle" dominantBaseline="central" fontSize="9.6" fill="#8ea6b4">
+        {note}
+      </text>
+      {routes.map(({ path, seconds }) => (
+        <circle key={path} r="3.2" fill="#63f0de">
+          <animateMotion dur={`${seconds}s`} repeatCount="indefinite" path={path} />
+        </circle>
+      ))}
+    </svg>
+  );
+}
+
+/** Six boxes: left to right, down, then back to the left. */
+function Loop({ labels, tones = [], note, seconds }: { labels: readonly string[]; tones?: readonly Tone[]; note: string; seconds: number }) {
+  const places: XY[] = [[COL[0], 24], [COL[1], 24], [COL[2], 24], [COL[2], 70], [COL[1], 70], [COL[0], 70]];
+  return (
+    <Drawing note={note} routes={[{ path: "M 44 38 H 196 V 84 H 44", seconds }]}>
+      <Arrow from={[76, 38]} to={[88, 38]} />
+      <Arrow from={[152, 38]} to={[164, 38]} />
+      <Arrow from={[196, 52]} to={[196, 70]} />
+      <Arrow from={[164, 84]} to={[152, 84]} />
+      <Arrow from={[88, 84]} to={[76, 84]} />
+      <>
+        {labels.map((label, index) => (
+          <Box key={label} at={places[index]} label={label} tone={tones[index]} />
+        ))}
+      </>
+    </Drawing>
+  );
+}
+
+/** Three boxes in a row. */
+function Row({ labels, tones = [], note, seconds, children }: { labels: readonly [string, string, string]; tones?: readonly Tone[]; note: string; seconds: number; children?: ReactElement }) {
+  return (
+    <Drawing note={note} noteAt={[120, 108]} routes={[{ path: "M 44 64 H 196", seconds }]}>
+      <Arrow from={[76, 64]} to={[88, 64]} />
+      <Arrow from={[152, 64]} to={[164, 64]} />
+      <>
+        {labels.map((label, index) => (
+          <Box key={label} at={[COL[index], 50]} label={label} tone={tones[index]} />
+        ))}
+        {children}
+      </>
+    </Drawing>
+  );
+}
 
 // prettier-ignore
 const DIAGRAMS: Record<string, () => ReactElement> = {
   "warqah-store:0x01": () => (
-    <svg viewBox="0 0 240 132" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Async fulfillment pipeline">
+    <svg viewBox="10 12 220 108" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Async fulfillment pipeline">
       <path id="wa01flow" d="M 42 50 L 198 50" fill="none" stroke="none" />
       <line x1="70" y1="50" x2="86" y2="50" stroke="rgba(139,171,204,0.28)" strokeWidth="1.3" />
       <path d="M 86 47 L 92 50 L 86 53 Z" fill="#8ea6b4" />
@@ -18,14 +108,14 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
       <path d="M 164 47 L 170 50 L 164 53 Z" fill="#8ea6b4" />
       <path d="M 198 66 C 190 92, 130 92, 120 66" fill="none" stroke="#d8ad65" strokeWidth="1.3" strokeDasharray="3 3" strokeLinecap="round" />
       <path d="M 117 71 L 120 65 L 123 71 Z" fill="#d8ad65" />
-      <text x="159" y="90" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="8.5" fill="#8ea6b4">RETRY</text>
+      <text x="159" y="90" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="9.6" fill="#8ea6b4">RETRY</text>
       <rect x="14" y="35" width="56" height="30" rx="6" fill="rgba(7,25,31,0.55)" stroke="rgba(139,171,204,0.28)" strokeWidth="1.4" />
       <rect x="92" y="35" width="56" height="30" rx="6" fill="rgba(7,25,31,0.55)" stroke="#31e6d0" strokeWidth="1.4" />
       <rect x="170" y="35" width="56" height="30" rx="6" fill="rgba(7,25,31,0.55)" stroke="rgba(139,171,204,0.28)" strokeWidth="1.4" />
       <text x="42" y="53.7" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="10.5" fill="#f4f7fb">VALIDATE</text>
       <text x="120" y="53.7" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="10.5" fill="#63f0de">QUEUE</text>
       <text x="198" y="53.7" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="10.5" fill="#f4f7fb">FULFILL</text>
-      <text x="120" y="107" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="8.5" fill="#8ea6b4">Validated callback, retry-safe jobs</text>
+      <text x="120" y="107" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="9.6" fill="#8ea6b4">Validated callback, retry-safe jobs</text>
       <circle r="3.2" fill="#63f0de">
         <animateMotion dur="3s" repeatCount="indefinite">
           <mpath href="#wa01flow" />
@@ -34,7 +124,7 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
     </svg>
   ),
   "warqah-store:0x02": () => (
-    <svg viewBox="0 0 240 132" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Concurrency-safe inventory">
+    <svg viewBox="10 12 220 108" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Concurrency-safe inventory">
       <path id="wa02flow" d="M 44 39 C 80 41, 98 52, 124 58 L 198 58" fill="none" stroke="none" />
       <line x1="69" y1="40" x2="94" y2="50" stroke="rgba(139,171,204,0.28)" strokeWidth="1.3" />
       <path d="M 90 48 L 98 52 L 90 54 Z" fill="#8ea6b4" />
@@ -50,7 +140,7 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
       <text x="44" y="80.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="10" fill="#cfdae3">ORDER B</text>
       <text x="124" y="61.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="10.5" fill="#63f0de">ROW LOCK</text>
       <text x="198" y="61.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="10.5" fill="#f4f7fb">STOCK</text>
-      <text x="120" y="107" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="8.5" fill="#8ea6b4">Locked update, no oversell</text>
+      <text x="120" y="107" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="9.6" fill="#8ea6b4">Locked update, no oversell</text>
       <circle r="3.2" fill="#63f0de">
         <animateMotion dur="3.2s" repeatCount="indefinite">
           <mpath href="#wa02flow" />
@@ -59,11 +149,11 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
     </svg>
   ),
   "warqah-store:0x03": () => (
-    <svg viewBox="0 0 240 132" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Idempotent shipping handoff">
+    <svg viewBox="10 12 220 108" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Idempotent shipping handoff">
       <path id="wa03flow" d="M 42 50 L 198 50" fill="none" stroke="none" />
       <path d="M 42 35 C 72 21, 168 21, 198 35" fill="none" stroke="#31e6d0" strokeWidth="1.3" strokeDasharray="3 3" strokeLinecap="round" />
       <path d="M 195 30 L 198 36 L 201 30 Z" fill="#31e6d0" />
-      <text x="120" y="31" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="8.5" fill="#63f0de">SKIP</text>
+      <text x="120" y="31" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="9.6" fill="#63f0de">SKIP</text>
       <line x1="70" y1="50" x2="86" y2="50" stroke="rgba(139,171,204,0.28)" strokeWidth="1.3" />
       <path d="M 86 47 L 92 50 L 86 53 Z" fill="#8ea6b4" />
       <line x1="148" y1="50" x2="164" y2="50" stroke="rgba(139,171,204,0.28)" strokeWidth="1.3" />
@@ -74,7 +164,7 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
       <text x="42" y="53.7" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="10.5" fill="#f4f7fb">ORDER</text>
       <text x="120" y="53.7" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="10" fill="#f4f7fb">BOSTA API</text>
       <text x="198" y="53.7" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="10" fill="#63f0de">TRACKING</text>
-      <text x="120" y="107" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="8.5" fill="#8ea6b4">Skip if tracked, retry on fail</text>
+      <text x="120" y="107" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="9.6" fill="#8ea6b4">Skip if tracked, retry on fail</text>
       <circle r="3.2" fill="#63f0de">
         <animateMotion dur="2.8s" repeatCount="indefinite">
           <mpath href="#wa03flow" />
@@ -83,7 +173,7 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
     </svg>
   ),
   "smart-lockers-platform:0x01": () => (
-    <svg viewBox="0 0 240 132" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Command state machine">
+    <svg viewBox="10 12 220 108" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Command state machine">
       <path id="sl01flow" d="M 42 50 L 198 50" fill="none" stroke="none" />
       <path d="M 108 35 C 100 22, 140 22, 132 35" fill="none" stroke="#78aefb" strokeWidth="1.3" strokeLinecap="round" />
       <path d="M 129 30 L 132 36 L 135 30 Z" fill="#78aefb" />
@@ -97,7 +187,7 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
       <text x="42" y="53.7" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="10.5" fill="#f4f7fb">QUEUED</text>
       <text x="120" y="53.7" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="10.5" fill="#78aefb">SENT</text>
       <text x="198" y="53.7" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="10.5" fill="#f4f7fb">DONE</text>
-      <text x="120" y="107" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="8.5" fill="#8ea6b4">Ack, timeout, backoff retry</text>
+      <text x="120" y="107" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="9.6" fill="#8ea6b4">Ack, timeout, backoff retry</text>
       <circle r="3.2" fill="#63f0de">
         <animateMotion dur="3s" repeatCount="indefinite">
           <mpath href="#sl01flow" />
@@ -106,7 +196,7 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
     </svg>
   ),
   "smart-lockers-platform:0x02": () => (
-    <svg viewBox="0 0 240 132" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="HMAC-signed API boundary">
+    <svg viewBox="10 12 220 108" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="HMAC-signed API boundary">
       <path id="sl02flow" d="M 42 44 L 198 44" fill="none" stroke="none" />
       <line x1="70" y1="44" x2="86" y2="44" stroke="rgba(139,171,204,0.28)" strokeWidth="1.3" />
       <path d="M 86 41 L 92 44 L 86 47 Z" fill="#8ea6b4" />
@@ -120,9 +210,9 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
       <rect x="97" y="80" width="46" height="24" rx="6" fill="rgba(7,25,31,0.55)" stroke="#e08c8c" strokeWidth="1.4" />
       <text x="42" y="47.7" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="10" fill="#f4f7fb">REQUEST</text>
       <text x="120" y="47.7" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="10.5" fill="#63f0de">VERIFY</text>
-      <text x="198" y="47.7" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="10" fill="#f4f7fb">TENANT API</text>
+      <text x="198" y="47.7" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="10" fill="#f4f7fb">API</text>
       <text x="120" y="95.5" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="10" fill="#e08c8c">DENY</text>
-      <text x="120" y="114" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="8.5" fill="#8ea6b4">HMAC, nonce, timestamp</text>
+      <text x="120" y="114" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="9.6" fill="#8ea6b4">HMAC, nonce, timestamp</text>
       <circle r="3.2" fill="#63f0de">
         <animateMotion dur="3.4s" repeatCount="indefinite">
           <mpath href="#sl02flow" />
@@ -131,7 +221,7 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
     </svg>
   ),
   "smart-lockers-platform:0x03": () => (
-    <svg viewBox="0 0 240 132" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="MQTT device agent">
+    <svg viewBox="10 12 220 108" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="MQTT device agent">
       <path id="sl03flow" d="M 42 50 L 198 50" fill="none" stroke="none" />
       <line x1="70" y1="50" x2="86" y2="50" stroke="rgba(139,171,204,0.28)" strokeWidth="1.3" />
       <path d="M 86 47 L 92 50 L 86 53 Z" fill="#8ea6b4" />
@@ -148,7 +238,7 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
         <animate attributeName="r" values="2.4;9" dur="1.8s" repeatCount="indefinite" />
         <animate attributeName="opacity" values="0.9;0" dur="1.8s" repeatCount="indefinite" />
       </circle>
-      <text x="120" y="107" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="8.5" fill="#8ea6b4">MQTT QoS 1, heartbeat online</text>
+      <text x="120" y="107" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="9.6" fill="#8ea6b4">MQTT QoS 1, heartbeat online</text>
       <circle r="3.2" fill="#63f0de">
         <animateMotion dur="2.6s" repeatCount="indefinite">
           <mpath href="#sl03flow" />
@@ -156,81 +246,8 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
       </circle>
     </svg>
   ),
-  "wasfaty-smart-vending:0x01": () => (
-    <svg viewBox="0 0 240 132" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Transaction state machine">
-      <path id="wf01path" d="M 50 41 L 190 41 L 190 91 L 50 91" fill="none" stroke="none" />
-      <line x1="84" y1="41" x2="151" y2="41" stroke="#8ea6b4" strokeWidth="1.4" />
-      <path d="M 157 41 l -7 -4 l 0 8 z" fill="#8ea6b4" />
-      <line x1="190" y1="57" x2="190" y2="69" stroke="#8ea6b4" strokeWidth="1.4" />
-      <path d="M 190 75 l -4 -7 l 8 0 z" fill="#8ea6b4" />
-      <line x1="156" y1="91" x2="90" y2="91" stroke="#8ea6b4" strokeWidth="1.4" />
-      <path d="M 83 91 l 7 -4 l 0 8 z" fill="#8ea6b4" />
-      <rect x="18" y="26" width="64" height="30" rx="6" fill="rgba(7,25,31,0.55)" stroke="#31e6d0" strokeWidth="1.4" />
-      <rect x="158" y="26" width="64" height="30" rx="6" fill="rgba(7,25,31,0.55)" stroke="rgba(139,171,204,0.28)" strokeWidth="1.4" />
-      <rect x="158" y="76" width="64" height="30" rx="6" fill="rgba(7,25,31,0.55)" stroke="#78aefb" strokeWidth="1.4" />
-      <rect x="18" y="76" width="64" height="30" rx="6" fill="rgba(7,25,31,0.55)" stroke="#91d98a" strokeWidth="1.4" />
-      <text x="50" y="41" textAnchor="middle" dominantBaseline="central" fontFamily="ui-monospace, monospace" fontSize="10" fill="#f4f7fb">INIT</text>
-      <text x="190" y="41" textAnchor="middle" dominantBaseline="central" fontFamily="ui-monospace, monospace" fontSize="10" fill="#f4f7fb">QUEUED</text>
-      <text x="190" y="91" textAnchor="middle" dominantBaseline="central" fontFamily="ui-monospace, monospace" fontSize="10" fill="#f4f7fb">DISPENSING</text>
-      <text x="50" y="91" textAnchor="middle" dominantBaseline="central" fontFamily="ui-monospace, monospace" fontSize="10" fill="#f4f7fb">SUCCESS</text>
-      <text x="120" y="66" textAnchor="middle" dominantBaseline="central" fontFamily="ui-monospace, monospace" fontSize="8.5" fill="#8ea6b4">AUDIT LOGGED</text>
-      <circle r="3.2" fill="#63f0de">
-        <animateMotion dur="3s" repeatCount="indefinite">
-          <mpath href="#wf01path" />
-        </animateMotion>
-      </circle>
-    </svg>
-  ),
-  "wasfaty-smart-vending:0x02": () => (
-    <svg viewBox="0 0 240 132" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Callback reconciliation">
-      <path id="wf02path" d="M 45 67 L 108 67 L 108 39 L 150 39" fill="none" stroke="none" />
-      <line x1="74" y1="67" x2="104" y2="67" stroke="#8ea6b4" strokeWidth="1.4" />
-      <line x1="108" y1="63" x2="108" y2="39" stroke="#8ea6b4" strokeWidth="1.4" />
-      <line x1="108" y1="39" x2="144" y2="39" stroke="#8ea6b4" strokeWidth="1.4" />
-      <path d="M 150 39 l -7 -4 l 0 8 z" fill="#91d98a" />
-      <line x1="108" y1="71" x2="108" y2="95" stroke="#8ea6b4" strokeWidth="1.4" />
-      <line x1="108" y1="95" x2="144" y2="95" stroke="#8ea6b4" strokeWidth="1.4" />
-      <path d="M 150 95 l -7 -4 l 0 8 z" fill="#e08c8c" />
-      <circle cx="108" cy="67" r="4" fill="rgba(7,25,31,0.55)" stroke="rgba(139,171,204,0.28)" strokeWidth="1.4" />
-      <rect x="16" y="52" width="58" height="30" rx="6" fill="rgba(7,25,31,0.55)" stroke="#78aefb" strokeWidth="1.4" />
-      <rect x="150" y="24" width="64" height="30" rx="6" fill="rgba(7,25,31,0.55)" stroke="#91d98a" strokeWidth="1.4" />
-      <rect x="150" y="80" width="64" height="30" rx="6" fill="rgba(7,25,31,0.55)" stroke="#e08c8c" strokeWidth="1.4" />
-      <text x="45" y="67" textAnchor="middle" dominantBaseline="central" fontFamily="ui-monospace, monospace" fontSize="10" fill="#f4f7fb">MACHINE</text>
-      <text x="182" y="39" textAnchor="middle" dominantBaseline="central" fontFamily="ui-monospace, monospace" fontSize="10" fill="#f4f7fb">SUCCESS</text>
-      <text x="182" y="95" textAnchor="middle" dominantBaseline="central" fontFamily="ui-monospace, monospace" fontSize="10" fill="#f4f7fb">FAILURE</text>
-      <text x="89" y="59" textAnchor="middle" dominantBaseline="central" fontFamily="ui-monospace, monospace" fontSize="8.5" fill="#8ea6b4">CALLBACK</text>
-      <circle r="3.2" fill="#63f0de">
-        <animateMotion dur="3.2s" repeatCount="indefinite">
-          <mpath href="#wf02path" />
-        </animateMotion>
-      </circle>
-    </svg>
-  ),
-  "wasfaty-smart-vending:0x03": () => (
-    <svg viewBox="0 0 240 132" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Resilient external integration">
-      <path id="wf03path" d="M 40 67 L 197 67" fill="none" stroke="none" />
-      <path d="M 197 52 C 197 26 130 26 119 51" fill="none" stroke="#d8ad65" strokeWidth="1.4" />
-      <path d="M 119 52 l -4 -7 l 8 0 z" fill="#d8ad65" />
-      <line x1="64" y1="67" x2="84" y2="67" stroke="#8ea6b4" strokeWidth="1.4" />
-      <path d="M 89 67 l -7 -4 l 0 8 z" fill="#8ea6b4" />
-      <line x1="148" y1="67" x2="162" y2="67" stroke="#8ea6b4" strokeWidth="1.4" />
-      <path d="M 167 67 l -7 -4 l 0 8 z" fill="#8ea6b4" />
-      <rect x="16" y="52" width="48" height="30" rx="6" fill="rgba(7,25,31,0.55)" stroke="rgba(139,171,204,0.28)" strokeWidth="1.4" />
-      <rect x="90" y="52" width="58" height="30" rx="6" fill="rgba(7,25,31,0.55)" stroke="#31e6d0" strokeWidth="1.4" />
-      <rect x="168" y="52" width="58" height="30" rx="6" fill="rgba(7,25,31,0.55)" stroke="#78aefb" strokeWidth="1.4" />
-      <text x="40" y="67" textAnchor="middle" dominantBaseline="central" fontFamily="ui-monospace, monospace" fontSize="10" fill="#f4f7fb">APP</text>
-      <text x="119" y="67" textAnchor="middle" dominantBaseline="central" fontFamily="ui-monospace, monospace" fontSize="10" fill="#f4f7fb">OAUTH2</text>
-      <text x="197" y="67" textAnchor="middle" dominantBaseline="central" fontFamily="ui-monospace, monospace" fontSize="10" fill="#f4f7fb">WASFATY</text>
-      <text x="158" y="23" textAnchor="middle" dominantBaseline="central" fontFamily="ui-monospace, monospace" fontSize="8.5" fill="#d8ad65">RETRY</text>
-      <circle r="3.2" fill="#63f0de">
-        <animateMotion dur="2.8s" repeatCount="indefinite">
-          <mpath href="#wf03path" />
-        </animateMotion>
-      </circle>
-    </svg>
-  ),
   "your-obour-guide:0x01": () => (
-    <svg viewBox="0 0 240 132" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Place data pipeline">
+    <svg viewBox="10 12 220 108" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Place data pipeline">
       <path id="ob01path" d="M 44 67 L 197 67" fill="none" stroke="none" />
       <line x1="72" y1="67" x2="86" y2="67" stroke="#8ea6b4" strokeWidth="1.4" />
       <path d="M 91 67 l -7 -4 l 0 8 z" fill="#8ea6b4" />
@@ -242,7 +259,7 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
       <text x="44" y="67" textAnchor="middle" dominantBaseline="central" fontFamily="ui-monospace, monospace" fontSize="10" fill="#f4f7fb">RAW DATA</text>
       <text x="120" y="67" textAnchor="middle" dominantBaseline="central" fontFamily="ui-monospace, monospace" fontSize="10" fill="#f4f7fb">REVIEW</text>
       <text x="197" y="67" textAnchor="middle" dominantBaseline="central" fontFamily="ui-monospace, monospace" fontSize="10" fill="#f4f7fb">LIVE</text>
-      <text x="120" y="42" textAnchor="middle" dominantBaseline="central" fontFamily="ui-monospace, monospace" fontSize="8.5" fill="#8ea6b4">DEDUP · APPROVE</text>
+      <text x="120" y="42" textAnchor="middle" dominantBaseline="central" fontFamily="ui-monospace, monospace" fontSize="9.6" fill="#8ea6b4">DEDUP · APPROVE</text>
       <circle r="3.2" fill="#63f0de">
         <animateMotion dur="3s" repeatCount="indefinite">
           <mpath href="#ob01path" />
@@ -251,7 +268,7 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
     </svg>
   ),
   "your-obour-guide:0x02": () => (
-    <svg viewBox="0 0 240 132" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Signed CDN media delivery">
+    <svg viewBox="10 12 220 108" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Signed CDN media delivery">
       <path id="ob02path" d="M 45 41 L 182 41 L 182 95 L 120 95" fill="none" stroke="none" />
       <line x1="74" y1="41" x2="144" y2="41" stroke="#8ea6b4" strokeWidth="1.4" />
       <path d="M 149 41 l -7 -4 l 0 8 z" fill="#8ea6b4" />
@@ -266,7 +283,7 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
       <text x="45" y="41" textAnchor="middle" dominantBaseline="central" fontFamily="ui-monospace, monospace" fontSize="10" fill="#f4f7fb">DB KEY</text>
       <text x="182" y="41" textAnchor="middle" dominantBaseline="central" fontFamily="ui-monospace, monospace" fontSize="10" fill="#f4f7fb">SIGNED</text>
       <text x="120" y="95" textAnchor="middle" dominantBaseline="central" fontFamily="ui-monospace, monospace" fontSize="10" fill="#f4f7fb">CLIENT</text>
-      <text x="150" y="70" textAnchor="middle" dominantBaseline="central" fontFamily="ui-monospace, monospace" fontSize="8.5" fill="#8ea6b4">EXPIRES</text>
+      <text x="150" y="70" textAnchor="middle" dominantBaseline="central" fontFamily="ui-monospace, monospace" fontSize="9.6" fill="#8ea6b4">EXPIRES</text>
       <circle r="3.2" fill="#63f0de">
         <animateMotion dur="3.2s" repeatCount="indefinite">
           <mpath href="#ob02path" />
@@ -275,7 +292,7 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
     </svg>
   ),
   "your-obour-guide:0x03": () => (
-    <svg viewBox="0 0 240 132" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Unified API and moderation layer">
+    <svg viewBox="10 12 220 108" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Unified API and moderation layer">
       <path id="ob03path" d="M 46 65 L 120 65 L 194 66" fill="none" stroke="none" />
       <line x1="76" y1="65" x2="112" y2="65" stroke="#8ea6b4" strokeWidth="1.4" />
       <line x1="128" y1="63" x2="163" y2="34" stroke="#8ea6b4" strokeWidth="1.4" />
@@ -293,7 +310,7 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
       <text x="194" y="32" textAnchor="middle" dominantBaseline="central" fontFamily="ui-monospace, monospace" fontSize="10" fill="#f4f7fb">APP</text>
       <text x="194" y="66" textAnchor="middle" dominantBaseline="central" fontFamily="ui-monospace, monospace" fontSize="10" fill="#f4f7fb">WEB</text>
       <text x="194" y="100" textAnchor="middle" dominantBaseline="central" fontFamily="ui-monospace, monospace" fontSize="10" fill="#f4f7fb">ADMIN</text>
-      <text x="120" y="82" textAnchor="middle" dominantBaseline="central" fontFamily="ui-monospace, monospace" fontSize="8.5" fill="#d8ad65">MODERATE</text>
+      <text x="120" y="82" textAnchor="middle" dominantBaseline="central" fontFamily="ui-monospace, monospace" fontSize="9.6" fill="#d8ad65">MODERATE</text>
       <circle r="3.2" fill="#63f0de">
         <animateMotion dur="3s" repeatCount="indefinite">
           <mpath href="#ob03path" />
@@ -302,7 +319,7 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
     </svg>
   ),
   "nabd:0x01": () => (
-    <svg viewBox="0 0 240 132" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Isolated channel services" fontFamily="ui-monospace, monospace">
+    <svg viewBox="10 12 220 108" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Isolated channel services" fontFamily="ui-monospace, monospace">
       <path id="nb01path" d="M76 58 C 110 50, 122 42, 148 38" fill="none" stroke="none" />
       <rect x="18" y="46" width="58" height="32" rx="6" fill="rgba(7,25,31,0.55)" stroke="#31e6d0" strokeWidth="1.4" />
       <rect x="150" y="24" width="62" height="26" rx="6" fill="rgba(7,25,31,0.55)" stroke="rgba(139,171,204,0.28)" strokeWidth="1.4" />
@@ -314,7 +331,7 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
       <text x="47" y="62" textAnchor="middle" dominantBaseline="central" fontSize="11" fill="#f4f7fb">CONTROL</text>
       <text x="181" y="37" textAnchor="middle" dominantBaseline="central" fontSize="10.5" fill="#f4f7fb">WHATSAPP</text>
       <text x="181" y="85" textAnchor="middle" dominantBaseline="central" fontSize="10.5" fill="#f4f7fb">TELEGRAM</text>
-      <text x="120" y="110" textAnchor="middle" dominantBaseline="central" fontSize="8.5" fill="#8ea6b4">ISOLATED CHANNELS</text>
+      <text x="120" y="110" textAnchor="middle" dominantBaseline="central" fontSize="9.6" fill="#8ea6b4">ISOLATED CHANNELS</text>
       <circle r="3.2" fill="#63f0de">
         <animateMotion dur="3s" repeatCount="indefinite">
           <mpath href="#nb01path" />
@@ -323,7 +340,7 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
     </svg>
   ),
   "nabd:0x02": () => (
-    <svg viewBox="0 0 240 132" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Queue with retry recovery" fontFamily="ui-monospace, monospace">
+    <svg viewBox="10 12 220 108" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Queue with retry recovery" fontFamily="ui-monospace, monospace">
       <path id="nb02path" d="M70 65 L168 65" fill="none" stroke="none" />
       <rect x="16" y="50" width="54" height="30" rx="6" fill="rgba(7,25,31,0.55)" stroke="rgba(139,171,204,0.28)" strokeWidth="1.4" />
       <rect x="94" y="50" width="54" height="30" rx="6" fill="rgba(7,25,31,0.55)" stroke="#31e6d0" strokeWidth="1.4" />
@@ -337,8 +354,8 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
       <text x="43" y="65" textAnchor="middle" dominantBaseline="central" fontSize="11" fill="#f4f7fb">EVENTS</text>
       <text x="121" y="65" textAnchor="middle" dominantBaseline="central" fontSize="11" fill="#f4f7fb">QUEUE</text>
       <text x="197" y="65" textAnchor="middle" dominantBaseline="central" fontSize="11" fill="#f4f7fb">WORKERS</text>
-      <text x="120" y="36" textAnchor="middle" dominantBaseline="central" fontSize="8.5" fill="#8ea6b4">REDIS · SUPERVISOR</text>
-      <text x="159" y="99" textAnchor="middle" dominantBaseline="central" fontSize="8.5" fill="#d8ad65">RETRY</text>
+      <text x="120" y="36" textAnchor="middle" dominantBaseline="central" fontSize="9.6" fill="#8ea6b4">REDIS · SUPERVISOR</text>
+      <text x="159" y="99" textAnchor="middle" dominantBaseline="central" fontSize="9.6" fill="#d8ad65">RETRY</text>
       <circle r="3.2" fill="#63f0de">
         <animateMotion dur="2.8s" repeatCount="indefinite">
           <mpath href="#nb02path" />
@@ -347,7 +364,7 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
     </svg>
   ),
   "nabd:0x03": () => (
-    <svg viewBox="0 0 240 132" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Multi-tenant commerce routing" fontFamily="ui-monospace, monospace">
+    <svg viewBox="10 12 220 108" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Multi-tenant commerce routing" fontFamily="ui-monospace, monospace">
       <path id="nb03path" d="M68 42 L92 58 L120 66 L172 65" fill="none" stroke="none" />
       <rect x="16" y="26" width="52" height="26" rx="6" fill="rgba(7,25,31,0.55)" stroke="rgba(139,171,204,0.28)" strokeWidth="1.4" />
       <rect x="16" y="80" width="52" height="26" rx="6" fill="rgba(7,25,31,0.55)" stroke="rgba(139,171,204,0.28)" strokeWidth="1.4" />
@@ -363,7 +380,7 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
       <text x="42" y="93" textAnchor="middle" dominantBaseline="central" fontSize="11" fill="#f4f7fb">ZID</text>
       <text x="120" y="66" textAnchor="middle" dominantBaseline="central" fontSize="11" fill="#f4f7fb">TENANT</text>
       <text x="198" y="65" textAnchor="middle" dominantBaseline="central" fontSize="10.5" fill="#f4f7fb">MESSAGE</text>
-      <text x="120" y="112" textAnchor="middle" dominantBaseline="central" fontSize="8.5" fill="#8ea6b4">SIGNED WEBHOOKS</text>
+      <text x="120" y="112" textAnchor="middle" dominantBaseline="central" fontSize="9.6" fill="#8ea6b4">SIGNED WEBHOOKS</text>
       <circle r="3.2" fill="#63f0de">
         <animateMotion dur="3.2s" repeatCount="indefinite">
           <mpath href="#nb03path" />
@@ -372,7 +389,7 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
     </svg>
   ),
   "autopay-eg:0x01": () => (
-    <svg viewBox="0 0 240 132" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Payment matching engine" fontFamily="ui-monospace, monospace">
+    <svg viewBox="10 12 220 108" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Payment matching engine" fontFamily="ui-monospace, monospace">
       <path id="ap01path" d="M70 65 L120 65 C 150 65, 164 86, 170 90" fill="none" stroke="none" />
       <rect x="16" y="50" width="54" height="30" rx="6" fill="rgba(7,25,31,0.55)" stroke="rgba(139,171,204,0.28)" strokeWidth="1.4" />
       <rect x="92" y="48" width="56" height="34" rx="6" fill="rgba(7,25,31,0.55)" stroke="#31e6d0" strokeWidth="1.4" />
@@ -388,7 +405,7 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
       <text x="120" y="65" textAnchor="middle" dominantBaseline="central" fontSize="11" fill="#f4f7fb">MATCH</text>
       <text x="197" y="37" textAnchor="middle" dominantBaseline="central" fontSize="10.5" fill="#f4f7fb">INVOICES</text>
       <text x="197" y="93" textAnchor="middle" dominantBaseline="central" fontSize="11" fill="#f4f7fb">MATCHED</text>
-      <text x="120" y="112" textAnchor="middle" dominantBaseline="central" fontSize="8.5" fill="#8ea6b4">AMOUNT · REF · TIME</text>
+      <text x="120" y="112" textAnchor="middle" dominantBaseline="central" fontSize="9.6" fill="#8ea6b4">AMOUNT · REF · TIME</text>
       <circle r="3.2" fill="#63f0de">
         <animateMotion dur="3s" repeatCount="indefinite">
           <mpath href="#ap01path" />
@@ -397,7 +414,7 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
     </svg>
   ),
   "autopay-eg:0x02": () => (
-    <svg viewBox="0 0 240 132" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Lock-guarded confirmation" fontFamily="ui-monospace, monospace">
+    <svg viewBox="10 12 220 108" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Lock-guarded confirmation" fontFamily="ui-monospace, monospace">
       <path id="ap02path" d="M68 39 L92 58 L119 66 L172 65" fill="none" stroke="none" />
       <rect x="16" y="26" width="52" height="26" rx="6" fill="rgba(7,25,31,0.55)" stroke="rgba(139,171,204,0.28)" strokeWidth="1.4" />
       <rect x="16" y="80" width="52" height="26" rx="6" fill="rgba(7,25,31,0.55)" stroke="#e08c8c" strokeWidth="1.4" />
@@ -413,7 +430,7 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
       <text x="42" y="93" textAnchor="middle" dominantBaseline="central" fontSize="11" fill="#f4f7fb">EVENT B</text>
       <text x="119" y="66" textAnchor="middle" dominantBaseline="central" fontSize="11" fill="#f4f7fb">LOCK</text>
       <text x="198" y="65" textAnchor="middle" dominantBaseline="central" fontSize="11" fill="#f4f7fb">CONFIRM</text>
-      <text x="120" y="112" textAnchor="middle" dominantBaseline="central" fontSize="8.5" fill="#8ea6b4">ROW LOCK · UNIQUE</text>
+      <text x="120" y="112" textAnchor="middle" dominantBaseline="central" fontSize="9.6" fill="#8ea6b4">ROW LOCK · UNIQUE</text>
       <circle r="3.2" fill="#63f0de">
         <animateMotion dur="2.8s" repeatCount="indefinite">
           <mpath href="#ap02path" />
@@ -422,7 +439,7 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
     </svg>
   ),
   "autopay-eg:0x03": () => (
-    <svg viewBox="0 0 240 132" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Signed device ingestion" fontFamily="ui-monospace, monospace">
+    <svg viewBox="10 12 220 108" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Signed device ingestion" fontFamily="ui-monospace, monospace">
       <path id="ap03path" d="M68 73 L170 73" fill="none" stroke="none" />
       <rect x="16" y="58" width="52" height="30" rx="6" fill="rgba(7,25,31,0.55)" stroke="rgba(139,171,204,0.28)" strokeWidth="1.4" />
       <rect x="92" y="58" width="54" height="30" rx="6" fill="rgba(7,25,31,0.55)" stroke="#31e6d0" strokeWidth="1.4" />
@@ -438,7 +455,7 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
       <text x="119" y="73" textAnchor="middle" dominantBaseline="central" fontSize="11" fill="#f4f7fb">VERIFY</text>
       <text x="198" y="73" textAnchor="middle" dominantBaseline="central" fontSize="11" fill="#f4f7fb">STORE</text>
       <text x="119" y="31" textAnchor="middle" dominantBaseline="central" fontSize="10.5" fill="#f4f7fb">REGISTRY</text>
-      <text x="120" y="104" textAnchor="middle" dominantBaseline="central" fontSize="8.5" fill="#8ea6b4">HMAC + REPLAY</text>
+      <text x="120" y="104" textAnchor="middle" dominantBaseline="central" fontSize="9.6" fill="#8ea6b4">HMAC + REPLAY</text>
       <circle r="3.2" fill="#63f0de">
         <animateMotion dur="3s" repeatCount="indefinite">
           <mpath href="#ap03path" />
@@ -447,7 +464,7 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
     </svg>
   ),
   "riders-shopify-wordpress:0x01": () => (
-    <svg viewBox="0 0 240 132" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Store orders from two platforms mapped into one Riders shipment" fontFamily="ui-monospace, monospace">
+    <svg viewBox="10 12 220 108" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Store orders from two platforms mapped into one Riders shipment" fontFamily="ui-monospace, monospace">
       <path id="rd01pathA" d="M 66 41 L 100 62 L 124 66 L 197 66" fill="none" stroke="none" />
       <path id="rd01pathB" d="M 66 93 L 100 70 L 124 66" fill="none" stroke="none" />
       <line x1="66" y1="41" x2="100" y2="60" stroke="rgba(139,171,204,0.28)" strokeWidth="1.4" />
@@ -464,13 +481,13 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
       <text x="40" y="93" textAnchor="middle" dominantBaseline="central" fontSize="10" fill="#f4f7fb">WOO</text>
       <text x="124" y="66" textAnchor="middle" dominantBaseline="central" fontSize="11" fill="#63f0de">MAP</text>
       <text x="197" y="66" textAnchor="middle" dominantBaseline="central" fontSize="11" fill="#f4f7fb">RIDERS</text>
-      <text x="120" y="110" textAnchor="middle" dominantBaseline="central" fontSize="8.5" fill="#8ea6b4">STORE ORDER TO SHIPMENT</text>
+      <text x="146" y="110" textAnchor="middle" dominantBaseline="central" fontSize="9.6" fill="#8ea6b4">STORE ORDER TO SHIPMENT</text>
       <circle r="3.2" fill="#63f0de"><animateMotion dur="3s" repeatCount="indefinite"><mpath href="#rd01pathA" /></animateMotion></circle>
       <circle r="2.6" fill="#31e6d0" opacity="0.5"><animateMotion dur="3.4s" repeatCount="indefinite"><mpath href="#rd01pathB" /></animateMotion></circle>
     </svg>
   ),
   "riders-shopify-wordpress:0x02": () => (
-    <svg viewBox="0 0 240 132" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Sync retries and reconciles without creating duplicate shipments" fontFamily="ui-monospace, monospace">
+    <svg viewBox="10 12 220 108" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Sync retries and reconciles without creating duplicate shipments" fontFamily="ui-monospace, monospace">
       <path id="rd02loop" d="M 40 65 H 202 C 216 65 216 98 202 98 H 40 C 26 98 26 65 40 65 Z" fill="none" stroke="none" />
       <line x1="66" y1="65" x2="96" y2="65" stroke="rgba(139,171,204,0.28)" strokeWidth="1.4" />
       <path d="M 96 65 L 90 62 L 90 68 Z" fill="#8ea6b4" />
@@ -482,14 +499,14 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
       <rect x="96" y="50" width="56" height="30" rx="6" fill="rgba(7,25,31,0.55)" stroke="#63f0de" strokeWidth="1.4" />
       <rect x="180" y="50" width="44" height="30" rx="6" fill="rgba(7,25,31,0.55)" stroke="#31e6d0" strokeWidth="1.4" />
       <text x="40" y="65" textAnchor="middle" dominantBaseline="central" fontSize="10" fill="#f4f7fb">SYNC JOB</text>
-      <text x="124" y="65" textAnchor="middle" dominantBaseline="central" fontSize="10" fill="#63f0de">DEDUP GATE</text>
+      <text x="124" y="65" textAnchor="middle" dominantBaseline="central" fontSize="10" fill="#63f0de">CHECK</text>
       <text x="202" y="65" textAnchor="middle" dominantBaseline="central" fontSize="10" fill="#f4f7fb">RIDERS</text>
-      <text x="120" y="108" textAnchor="middle" dominantBaseline="central" fontSize="8.5" fill="#78aefb">RETRY, NO DUPLICATES</text>
+      <text x="120" y="108" textAnchor="middle" dominantBaseline="central" fontSize="9.6" fill="#78aefb">RETRY, NO DUPLICATES</text>
       <circle r="3.2" fill="#63f0de"><animateMotion dur="3.2s" repeatCount="indefinite" rotate="auto"><mpath href="#rd02loop" /></animateMotion></circle>
     </svg>
   ),
   "riders-shopify-wordpress:0x03": () => (
-    <svg viewBox="0 0 240 132" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Signature-verified webhooks apply valid events and reject the rest" fontFamily="ui-monospace, monospace">
+    <svg viewBox="10 12 220 108" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Signature-verified webhooks apply valid events and reject the rest" fontFamily="ui-monospace, monospace">
       <path id="rd03path" d="M 40 59 H 204" fill="none" stroke="none" />
       <line x1="66" y1="59" x2="96" y2="59" stroke="rgba(139,171,204,0.28)" strokeWidth="1.4" />
       <path d="M 96 59 L 90 56 L 90 62 Z" fill="#8ea6b4" />
@@ -502,77 +519,14 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
       <rect x="184" y="44" width="40" height="30" rx="6" fill="rgba(7,25,31,0.55)" stroke="#91d98a" strokeWidth="1.4" />
       <rect x="100" y="96" width="48" height="18" rx="6" fill="rgba(7,25,31,0.55)" stroke="#e08c8c" strokeWidth="1.4" />
       <text x="40" y="59" textAnchor="middle" dominantBaseline="central" fontSize="10" fill="#f4f7fb">WEBHOOK</text>
-      <text x="124" y="59" textAnchor="middle" dominantBaseline="central" fontSize="10" fill="#63f0de">VERIFY SIG</text>
+      <text x="124" y="59" textAnchor="middle" dominantBaseline="central" fontSize="10" fill="#63f0de">VERIFY</text>
       <text x="204" y="59" textAnchor="middle" dominantBaseline="central" fontSize="10" fill="#91d98a">APPLY</text>
-      <text x="124" y="105" textAnchor="middle" dominantBaseline="central" fontSize="9" fill="#e08c8c">REJECT</text>
+      <text x="124" y="105" textAnchor="middle" dominantBaseline="central" fontSize="9.6" fill="#e08c8c">REJECT</text>
       <circle r="3.2" fill="#63f0de"><animateMotion dur="2.8s" repeatCount="indefinite"><mpath href="#rd03path" /></animateMotion></circle>
     </svg>
   ),
-  "alzahaby-loyalty-app:0x01": () => (
-    <svg viewBox="0 0 240 132" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Scanned QR codes earn points only after backend validation" fontFamily="ui-monospace, monospace">
-      <path id="az01path" d="M 40 61 H 204" fill="none" stroke="none" />
-      <line x1="66" y1="61" x2="100" y2="61" stroke="rgba(139,171,204,0.28)" strokeWidth="1.4" />
-      <path d="M 100 61 L 94 58 L 94 64 Z" fill="#8ea6b4" />
-      <line x1="152" y1="61" x2="184" y2="61" stroke="rgba(139,171,204,0.28)" strokeWidth="1.4" />
-      <path d="M 184 61 L 178 58 L 178 64 Z" fill="#8ea6b4" />
-      <rect x="14" y="44" width="52" height="34" rx="6" fill="rgba(7,25,31,0.55)" stroke="#31e6d0" strokeWidth="1.4" />
-      <rect x="100" y="44" width="52" height="34" rx="6" fill="rgba(7,25,31,0.55)" stroke="#63f0de" strokeWidth="1.4" />
-      <rect x="184" y="44" width="40" height="34" rx="6" fill="rgba(7,25,31,0.55)" stroke="#31e6d0" strokeWidth="1.4" />
-      <rect x="32" y="49" width="14" height="14" rx="1" fill="none" stroke="#8ea6b4" strokeWidth="1" />
-      <rect x="34" y="51" width="3.5" height="3.5" fill="#63f0de" />
-      <rect x="40.5" y="51" width="3.5" height="3.5" fill="#63f0de" />
-      <rect x="34" y="57.5" width="3.5" height="3.5" fill="#63f0de" />
-      <text x="40" y="71" textAnchor="middle" dominantBaseline="central" fontSize="10" fill="#f4f7fb">SCAN QR</text>
-      <text x="126" y="61" textAnchor="middle" dominantBaseline="central" fontSize="10" fill="#63f0de">VALIDATE</text>
-      <text x="204" y="61" textAnchor="middle" dominantBaseline="central" fontSize="10" fill="#f4f7fb">POINTS</text>
-      <text x="120" y="106" textAnchor="middle" dominantBaseline="central" fontSize="8.5" fill="#8ea6b4">SERVER-SIDE ONLY</text>
-      <circle r="3.2" fill="#63f0de"><animateMotion dur="3s" repeatCount="indefinite"><mpath href="#az01path" /></animateMotion></circle>
-    </svg>
-  ),
-  "alzahaby-loyalty-app:0x02": () => (
-    <svg viewBox="0 0 240 132" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A row lock lets a product code redeem once and rejects any reuse" fontFamily="ui-monospace, monospace">
-      <path id="az02path" d="M 38 65 L 110 65 L 176 44 L 200 41" fill="none" stroke="none" />
-      <line x1="62" y1="65" x2="82" y2="65" stroke="rgba(139,171,204,0.28)" strokeWidth="1.4" />
-      <path d="M 82 65 L 76 62 L 76 68 Z" fill="#8ea6b4" />
-      <line x1="138" y1="58" x2="176" y2="44" stroke="rgba(139,171,204,0.28)" strokeWidth="1.4" />
-      <path d="M 176 44 L 170 43 L 172 49 Z" fill="#91d98a" />
-      <line x1="138" y1="72" x2="176" y2="94" stroke="rgba(139,171,204,0.28)" strokeWidth="1.4" />
-      <path d="M 176 94 L 170 89 L 168 95 Z" fill="#e08c8c" />
-      <rect x="14" y="50" width="48" height="30" rx="6" fill="rgba(7,25,31,0.55)" stroke="#31e6d0" strokeWidth="1.4" />
-      <rect x="82" y="50" width="56" height="30" rx="6" fill="rgba(7,25,31,0.55)" stroke="#63f0de" strokeWidth="1.4" />
-      <rect x="176" y="28" width="48" height="26" rx="6" fill="rgba(7,25,31,0.55)" stroke="#91d98a" strokeWidth="1.4" />
-      <rect x="176" y="84" width="48" height="26" rx="6" fill="rgba(7,25,31,0.55)" stroke="#e08c8c" strokeWidth="1.4" />
-      <rect x="92" y="63" width="9" height="7" rx="1" fill="none" stroke="#63f0de" strokeWidth="1.2" />
-      <path d="M 93.5 63 L 93.5 60.5 A 3 3 0 0 1 99.5 60.5 L 99.5 63" fill="none" stroke="#63f0de" strokeWidth="1.2" />
-      <text x="38" y="65" textAnchor="middle" dominantBaseline="central" fontSize="10" fill="#f4f7fb">CODE</text>
-      <text x="116" y="66" textAnchor="middle" dominantBaseline="central" fontSize="10" fill="#63f0de">LOCK ROW</text>
-      <text x="200" y="41" textAnchor="middle" dominantBaseline="central" fontSize="10" fill="#91d98a">ACCEPT</text>
-      <text x="200" y="97" textAnchor="middle" dominantBaseline="central" fontSize="10" fill="#e08c8c">REJECT</text>
-      <circle r="3.2" fill="#63f0de"><animateMotion dur="3s" repeatCount="indefinite"><mpath href="#az02path" /></animateMotion></circle>
-    </svg>
-  ),
-  "alzahaby-loyalty-app:0x03": () => (
-    <svg viewBox="0 0 240 132" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A signed ledger keeps point balances consistent and auditable" fontFamily="ui-monospace, monospace">
-      <path id="az03path" d="M 38 63 H 200" fill="none" stroke="none" />
-      <line x1="62" y1="63" x2="84" y2="63" stroke="rgba(139,171,204,0.28)" strokeWidth="1.4" />
-      <path d="M 84 63 L 78 60 L 78 66 Z" fill="#8ea6b4" />
-      <line x1="142" y1="63" x2="172" y2="63" stroke="rgba(139,171,204,0.28)" strokeWidth="1.4" />
-      <path d="M 172 63 L 166 60 L 166 66 Z" fill="#8ea6b4" />
-      <rect x="14" y="48" width="48" height="30" rx="6" fill="rgba(7,25,31,0.55)" stroke="#31e6d0" strokeWidth="1.4" />
-      <rect x="84" y="46" width="58" height="34" rx="6" fill="rgba(7,25,31,0.55)" stroke="#63f0de" strokeWidth="1.4" />
-      <rect x="172" y="46" width="48" height="34" rx="6" fill="rgba(7,25,31,0.55)" stroke="#31e6d0" strokeWidth="1.4" />
-      <line x1="120" y1="57" x2="136" y2="57" stroke="#91d98a" strokeWidth="2" />
-      <line x1="120" y1="63" x2="136" y2="63" stroke="#e08c8c" strokeWidth="2" />
-      <line x1="120" y1="69" x2="136" y2="69" stroke="#91d98a" strokeWidth="2" />
-      <text x="38" y="63" textAnchor="middle" dominantBaseline="central" fontSize="10" fill="#f4f7fb">CHANGE</text>
-      <text x="103" y="63" textAnchor="middle" dominantBaseline="central" fontSize="10" fill="#63f0de">LEDGER</text>
-      <text x="196" y="63" textAnchor="middle" dominantBaseline="central" fontSize="10" fill="#f4f7fb">BALANCE</text>
-      <text x="120" y="106" textAnchor="middle" dominantBaseline="central" fontSize="8.5" fill="#8ea6b4">SIGNED, SNAPSHOTS</text>
-      <circle r="3.2" fill="#63f0de"><animateMotion dur="3.2s" repeatCount="indefinite"><mpath href="#az03path" /></animateMotion></circle>
-    </svg>
-  ),
   "sim-express:0x01": () => (
-    <svg viewBox="0 0 240 132" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Queued activation pipeline" fontFamily="ui-monospace, monospace">
+    <svg viewBox="10 12 220 108" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Queued activation pipeline" fontFamily="ui-monospace, monospace">
       <path id="se01path" d="M70 57 H170" fill="none" stroke="none" />
       <line x1="70" y1="57" x2="90" y2="57" stroke="rgba(139,171,204,0.28)" strokeWidth="1.4" />
       <line x1="147" y1="57" x2="167" y2="57" stroke="rgba(139,171,204,0.28)" strokeWidth="1.4" />
@@ -588,16 +542,16 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
       <text x="43" y="57" textAnchor="middle" dominantBaseline="central" fontSize="10.5" fontWeight="600" fill="#f4f7fb">REQUEST</text>
       <text x="120" y="57" textAnchor="middle" dominantBaseline="central" fontSize="10.5" fontWeight="600" fill="#f4f7fb">QUEUE</text>
       <text x="197" y="57" textAnchor="middle" dominantBaseline="central" fontSize="10.5" fontWeight="600" fill="#f4f7fb">ACTIVATE</text>
-      <text x="120" y="94" textAnchor="middle" fontSize="8.5" fill="#8ea6b4">REDIS · HORIZON</text>
+      <text x="120" y="94" textAnchor="middle" fontSize="9.6" fill="#8ea6b4">REDIS · HORIZON</text>
       <circle r="3.2" fill="#63f0de">
         <animateMotion dur="3s" repeatCount="indefinite"><mpath href="#se01path" /></animateMotion>
       </circle>
     </svg>
   ),
   "sim-express:0x02": () => (
-    <svg viewBox="0 0 240 132" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Independent step failure recovery" fontFamily="ui-monospace, monospace">
+    <svg viewBox="10 12 220 108" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Independent step failure recovery" fontFamily="ui-monospace, monospace">
       <path id="se02path" d="M74 44 H166" fill="none" stroke="none" />
-      <text x="120" y="22" textAnchor="middle" fontSize="8.5" fill="#8ea6b4">STEPS FAIL ALONE</text>
+      <text x="120" y="22" textAnchor="middle" fontSize="9.6" fill="#8ea6b4">STEPS FAIL ALONE</text>
       <line x1="74" y1="44" x2="90" y2="44" stroke="rgba(139,171,204,0.28)" strokeWidth="1.4" />
       <line x1="149" y1="44" x2="165" y2="44" stroke="rgba(139,171,204,0.28)" strokeWidth="1.4" />
       <path d="M92 44 l -6 -3 l 0 6 z" fill="#31e6d0" />
@@ -622,7 +576,7 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
     </svg>
   ),
   "sim-express:0x03": () => (
-    <svg viewBox="0 0 240 132" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Signed scoped auth gate" fontFamily="ui-monospace, monospace">
+    <svg viewBox="10 12 220 108" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Signed scoped auth gate" fontFamily="ui-monospace, monospace">
       <path id="se03path" d="M64 33 L94 60" fill="none" stroke="none" />
       <line x1="64" y1="33" x2="94" y2="60" stroke="rgba(139,171,204,0.28)" strokeWidth="1.4" />
       <line x1="64" y1="101" x2="94" y2="78" stroke="rgba(139,171,204,0.28)" strokeWidth="1.4" />
@@ -638,17 +592,17 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
       <text x="40" y="101" textAnchor="middle" dominantBaseline="central" fontSize="10.5" fontWeight="600" fill="#f4f7fb">WORKER</text>
       <text x="200" y="69" textAnchor="middle" dominantBaseline="central" fontSize="10.5" fontWeight="600" fill="#f4f7fb">STC</text>
       <text x="120" y="69" textAnchor="middle" dominantBaseline="central" fontSize="10.5" fontWeight="600" fill="#63f0de">AUTH</text>
-      <text x="120" y="100" textAnchor="middle" fontSize="8.5" fill="#8ea6b4">SIGNED · SCOPED</text>
+      <text x="120" y="100" textAnchor="middle" fontSize="9.6" fill="#8ea6b4">SIGNED · SCOPED</text>
       <circle r="3.2" fill="#63f0de">
         <animateMotion dur="3.2s" repeatCount="indefinite"><mpath href="#se03path" /></animateMotion>
       </circle>
     </svg>
   ),
   "tawfir:0x01": () => (
-    <svg viewBox="0 0 240 132" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Independent Laravel modules" fontFamily="ui-monospace, monospace">
+    <svg viewBox="10 12 220 108" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Independent Laravel modules" fontFamily="ui-monospace, monospace">
       <path id="tw01path" d="M24 46 H206" fill="none" stroke="none" />
       <rect x="14" y="24" width="212" height="84" rx="6" fill="rgba(7,25,31,0.55)" stroke="#31e6d0" strokeWidth="1.4" />
-      <text x="120" y="37" textAnchor="middle" fontSize="9" fill="#8ea6b4">LARAVEL MODULES</text>
+      <text x="120" y="37" textAnchor="middle" fontSize="9.6" fill="#8ea6b4">LARAVEL MODULES</text>
       <line x1="24" y1="46" x2="206" y2="46" stroke="rgba(139,171,204,0.28)" strokeWidth="1.4" />
       <line x1="52" y1="46" x2="52" y2="54" stroke="rgba(139,171,204,0.28)" strokeWidth="1.4" />
       <line x1="123" y1="46" x2="123" y2="54" stroke="rgba(139,171,204,0.28)" strokeWidth="1.4" />
@@ -665,9 +619,9 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
     </svg>
   ),
   "tawfir:0x02": () => (
-    <svg viewBox="0 0 240 132" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Stripe Connect payout flow" fontFamily="ui-monospace, monospace">
+    <svg viewBox="10 12 220 108" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Stripe Connect payout flow" fontFamily="ui-monospace, monospace">
       <path id="tw02path" d="M70 50 H170" fill="none" stroke="none" />
-      <text x="120" y="22" textAnchor="middle" fontSize="8.5" fill="#8ea6b4">STRIPE CONNECT</text>
+      <text x="120" y="22" textAnchor="middle" fontSize="9.6" fill="#8ea6b4">STRIPE CONNECT</text>
       <line x1="70" y1="50" x2="90" y2="50" stroke="rgba(139,171,204,0.28)" strokeWidth="1.4" />
       <line x1="147" y1="50" x2="167" y2="50" stroke="rgba(139,171,204,0.28)" strokeWidth="1.4" />
       <path d="M92 50 l -6 -3 l 0 6 z" fill="#31e6d0" />
@@ -690,7 +644,7 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
     </svg>
   ),
   "tawfir:0x03": () => (
-    <svg viewBox="0 0 240 132" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Role-scoped access routing" fontFamily="ui-monospace, monospace">
+    <svg viewBox="10 12 220 108" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Role-scoped access routing" fontFamily="ui-monospace, monospace">
       <path id="tw03path" d="M66 68 H116 L170 98" fill="none" stroke="none" />
       <line x1="66" y1="68" x2="88" y2="68" stroke="rgba(139,171,204,0.28)" strokeWidth="1.4" />
       <line x1="142" y1="60" x2="170" y2="38" stroke="rgba(139,171,204,0.28)" strokeWidth="1.4" />
@@ -706,14 +660,14 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
       <text x="116" y="68" textAnchor="middle" dominantBaseline="central" fontSize="10.5" fontWeight="600" fill="#63f0de">GUARD</text>
       <text x="197" y="38" textAnchor="middle" dominantBaseline="central" fontSize="10.5" fontWeight="600" fill="#f4f7fb">ADMIN</text>
       <text x="197" y="98" textAnchor="middle" dominantBaseline="central" fontSize="10.5" fontWeight="600" fill="#f4f7fb">TENANT</text>
-      <text x="104" y="104" textAnchor="middle" fontSize="8.5" fill="#8ea6b4">SANCTUM · LARATRUST</text>
+      <text x="104" y="104" textAnchor="middle" fontSize="9.6" fill="#8ea6b4">SANCTUM · LARATRUST</text>
       <circle r="3.2" fill="#63f0de">
         <animateMotion dur="3.2s" repeatCount="indefinite"><mpath href="#tw03path" /></animateMotion>
       </circle>
     </svg>
   ),
   "pdf-extractor:0x01": () => (
-    <svg viewBox="0 0 240 132" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Native text first, OCR only when a page is empty" fontFamily="ui-monospace, monospace">
+    <svg viewBox="10 12 220 108" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Native text first, OCR only when a page is empty" fontFamily="ui-monospace, monospace">
       <path id="pd01path" d="M42,66 L118,66 L196,90" fill="none" stroke="none" />
       <line x1="66" y1="66" x2="88" y2="66" stroke="rgba(139,171,204,0.45)" strokeWidth="1.4" />
       <path d="M90,66 L84,63 L84,69 Z" fill="#8ea6b4" />
@@ -729,14 +683,14 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
       <text x="196" y="39" textAnchor="middle" dominantBaseline="central" fontSize="10" fontWeight="600" fill="#cfdae3">TEXT</text>
       <rect x="172" y="80" width="48" height="26" rx="6" fill="rgba(7,25,31,0.55)" stroke="#d8ad65" strokeWidth="1.4" />
       <text x="196" y="93" textAnchor="middle" dominantBaseline="central" fontSize="10" fontWeight="600" fill="#cfdae3">OCR</text>
-      <text x="116" y="110" textAnchor="middle" dominantBaseline="central" fontSize="8.5" fill="#8ea6b4">OCR IF NO TEXT</text>
+      <text x="116" y="110" textAnchor="middle" dominantBaseline="central" fontSize="9.6" fill="#8ea6b4">OCR IF NO TEXT</text>
       <circle r="3.2" fill="#63f0de">
         <animateMotion dur="3s" repeatCount="indefinite"><mpath href="#pd01path" /></animateMotion>
       </circle>
     </svg>
   ),
   "pdf-extractor:0x02": () => (
-    <svg viewBox="0 0 240 132" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Chained queue jobs preserve page order" fontFamily="ui-monospace, monospace">
+    <svg viewBox="10 12 220 108" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Chained queue jobs preserve page order" fontFamily="ui-monospace, monospace">
       <path id="pd02path" d="M47,66 L193,66" fill="none" stroke="none" />
       <line x1="74" y1="66" x2="91" y2="66" stroke="rgba(139,171,204,0.45)" strokeWidth="1.4" />
       <path d="M93,66 L87,63 L87,69 Z" fill="#8ea6b4" />
@@ -748,14 +702,14 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
       <text x="120" y="66" textAnchor="middle" dominantBaseline="central" fontSize="10" fontWeight="600" fill="#f4f7fb">PAGE JOB</text>
       <rect x="166" y="51" width="54" height="30" rx="6" fill="rgba(7,25,31,0.55)" stroke="#31e6d0" strokeWidth="1.4" />
       <text x="193" y="66" textAnchor="middle" dominantBaseline="central" fontSize="10" fontWeight="600" fill="#f4f7fb">PARA JOB</text>
-      <text x="120" y="100" textAnchor="middle" dominantBaseline="central" fontSize="8.5" fill="#8ea6b4">CHAINED IN ORDER</text>
+      <text x="120" y="100" textAnchor="middle" dominantBaseline="central" fontSize="9.6" fill="#8ea6b4">CHAINED IN ORDER</text>
       <circle r="3.2" fill="#63f0de">
         <animateMotion dur="2.8s" repeatCount="indefinite"><mpath href="#pd02path" /></animateMotion>
       </circle>
     </svg>
   ),
   "pdf-extractor:0x03": () => (
-    <svg viewBox="0 0 240 132" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Server streams live progress to the browser over SSE" fontFamily="ui-monospace, monospace">
+    <svg viewBox="10 12 220 108" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Server streams live progress to the browser over SSE" fontFamily="ui-monospace, monospace">
       <path id="pd03path" d="M47,66 L193,66" fill="none" stroke="none" />
       <line x1="76" y1="66" x2="162" y2="66" stroke="rgba(139,171,204,0.4)" strokeWidth="1.4" strokeDasharray="5 4">
         <animate attributeName="stroke-dashoffset" from="0" to="-18" dur="1.1s" repeatCount="indefinite" />
@@ -765,15 +719,15 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
       <text x="47" y="66" textAnchor="middle" dominantBaseline="central" fontSize="11" fontWeight="600" fill="#f4f7fb">SERVER</text>
       <rect x="164" y="48" width="58" height="36" rx="6" fill="rgba(7,25,31,0.55)" stroke="#78aefb" strokeWidth="1.4" />
       <text x="193" y="66" textAnchor="middle" dominantBaseline="central" fontSize="11" fontWeight="600" fill="#f4f7fb">BROWSER</text>
-      <text x="120" y="54" textAnchor="middle" dominantBaseline="central" fontSize="8.5" fill="#8ea6b4">SSE</text>
-      <text x="120" y="100" textAnchor="middle" dominantBaseline="central" fontSize="8.5" fill="#8ea6b4">LIVE PROGRESS</text>
+      <text x="120" y="54" textAnchor="middle" dominantBaseline="central" fontSize="9.6" fill="#8ea6b4">SSE</text>
+      <text x="120" y="100" textAnchor="middle" dominantBaseline="central" fontSize="9.6" fill="#8ea6b4">LIVE PROGRESS</text>
       <circle r="3.2" fill="#91d98a">
         <animateMotion dur="2.8s" repeatCount="indefinite"><mpath href="#pd03path" /></animateMotion>
       </circle>
     </svg>
   ),
   "pinoyaid:0x01": () => (
-    <svg viewBox="0 0 240 132" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Many payment gateways normalized into one donation flow" fontFamily="ui-monospace, monospace">
+    <svg viewBox="10 12 220 108" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Many payment gateways normalized into one donation flow" fontFamily="ui-monospace, monospace">
       <path id="pn01path" d="M42,61 L126,66 L196,66" fill="none" stroke="none" />
       <line x1="68" y1="39" x2="86" y2="63" stroke="rgba(139,171,204,0.4)" strokeWidth="1.3" />
       <line x1="68" y1="61" x2="86" y2="66" stroke="rgba(139,171,204,0.4)" strokeWidth="1.3" />
@@ -781,26 +735,25 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
       <line x1="88" y1="66" x2="96" y2="66" stroke="rgba(139,171,204,0.45)" strokeWidth="1.4" />
       <path d="M98,66 L92,63 L92,69 Z" fill="#8ea6b4" />
       <rect x="16" y="30" width="52" height="18" rx="5" fill="rgba(7,25,31,0.55)" stroke="rgba(139,171,204,0.28)" strokeWidth="1.4" />
-      <text x="42" y="39" textAnchor="middle" dominantBaseline="central" fontSize="8.5" fontWeight="600" fill="#cfdae3">STRIPE</text>
+      <text x="42" y="39" textAnchor="middle" dominantBaseline="central" fontSize="9.6" fontWeight="600" fill="#cfdae3">STRIPE</text>
       <rect x="16" y="52" width="52" height="18" rx="5" fill="rgba(7,25,31,0.55)" stroke="rgba(139,171,204,0.28)" strokeWidth="1.4" />
-      <text x="42" y="61" textAnchor="middle" dominantBaseline="central" fontSize="8.5" fontWeight="600" fill="#cfdae3">PAYPAL</text>
+      <text x="42" y="61" textAnchor="middle" dominantBaseline="central" fontSize="9.6" fontWeight="600" fill="#cfdae3">PAYPAL</text>
       <rect x="16" y="74" width="52" height="18" rx="5" fill="rgba(7,25,31,0.55)" stroke="rgba(139,171,204,0.28)" strokeWidth="1.4" />
-      <text x="42" y="83" textAnchor="middle" dominantBaseline="central" fontSize="8.5" fontWeight="600" fill="#cfdae3">PAYSTACK</text>
-      <text x="42" y="102" textAnchor="middle" dominantBaseline="central" fontSize="11" fontWeight="600" fill="#6f7d90">...</text>
+      <text x="42" y="83" textAnchor="middle" dominantBaseline="central" fontSize="9.6" fontWeight="600" fill="#cfdae3">OTHERS</text>
       <rect x="98" y="51" width="56" height="30" rx="6" fill="rgba(7,25,31,0.55)" stroke="#31e6d0" strokeWidth="1.4" />
       <text x="126" y="66" textAnchor="middle" dominantBaseline="central" fontSize="9.5" fontWeight="600" fill="#f4f7fb">NORMALIZE</text>
       <line x1="154" y1="66" x2="168" y2="66" stroke="rgba(139,171,204,0.45)" strokeWidth="1.4" />
       <path d="M170,66 L164,63 L164,69 Z" fill="#8ea6b4" />
       <rect x="170" y="51" width="52" height="30" rx="6" fill="rgba(7,25,31,0.55)" stroke="#91d98a" strokeWidth="1.4" />
       <text x="196" y="66" textAnchor="middle" dominantBaseline="central" fontSize="10" fontWeight="600" fill="#f4f7fb">DONATE</text>
-      <text x="126" y="104" textAnchor="middle" dominantBaseline="central" fontSize="8.5" fill="#8ea6b4">9 GATEWAYS, 1 FLOW</text>
+      <text x="126" y="104" textAnchor="middle" dominantBaseline="central" fontSize="9.6" fill="#8ea6b4">SEVERAL GATEWAYS, 1 FLOW</text>
       <circle r="3.2" fill="#63f0de">
         <animateMotion dur="3.2s" repeatCount="indefinite"><mpath href="#pn01path" /></animateMotion>
       </circle>
     </svg>
   ),
   "pinoyaid:0x02": () => (
-    <svg viewBox="0 0 240 132" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="One confirmed payment updates donation, campaign, and balance in sync" fontFamily="ui-monospace, monospace">
+    <svg viewBox="10 12 220 108" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="One confirmed payment updates donation, campaign, and balance in sync" fontFamily="ui-monospace, monospace">
       <path id="pn02path" d="M45,65 L185,65" fill="none" stroke="none" />
       <line x1="74" y1="62" x2="150" y2="30" stroke="rgba(139,171,204,0.45)" strokeWidth="1.4" />
       <path d="M154,29 L147.6,31 L148,25.6 Z" fill="#8ea6b4" />
@@ -816,14 +769,14 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
       <text x="185" y="65" textAnchor="middle" dominantBaseline="central" fontSize="10" fontWeight="600" fill="#cfdae3">CAMPAIGN</text>
       <rect x="154" y="90" width="62" height="22" rx="6" fill="rgba(7,25,31,0.55)" stroke="rgba(139,171,204,0.28)" strokeWidth="1.4" />
       <text x="185" y="101" textAnchor="middle" dominantBaseline="central" fontSize="10" fontWeight="600" fill="#cfdae3">BALANCE</text>
-      <text x="45" y="96" textAnchor="middle" dominantBaseline="central" fontSize="8.5" fill="#8ea6b4">STAYS IN SYNC</text>
+      <text x="49" y="96" textAnchor="middle" dominantBaseline="central" fontSize="9.6" fill="#8ea6b4">STAYS IN SYNC</text>
       <circle r="3.2" fill="#78aefb">
         <animateMotion dur="2.8s" repeatCount="indefinite"><mpath href="#pn02path" /></animateMotion>
       </circle>
     </svg>
   ),
   "pinoyaid:0x03": () => (
-    <svg viewBox="0 0 240 132" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Campaigns pass admin review before publishing" fontFamily="ui-monospace, monospace">
+    <svg viewBox="10 12 220 108" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Campaigns pass admin review before publishing" fontFamily="ui-monospace, monospace">
       <path id="pn03path" d="M47,64 L193,64" fill="none" stroke="none" />
       <line x1="74" y1="64" x2="91" y2="64" stroke="rgba(139,171,204,0.45)" strokeWidth="1.4" />
       <path d="M93,64 L87,61 L87,67 Z" fill="#8ea6b4" />
@@ -837,15 +790,15 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
       <text x="120" y="64" textAnchor="middle" dominantBaseline="central" fontSize="10.5" fontWeight="600" fill="#f4f7fb">REVIEW</text>
       <rect x="166" y="49" width="54" height="30" rx="6" fill="rgba(7,25,31,0.55)" stroke="#91d98a" strokeWidth="1.4" />
       <text x="193" y="64" textAnchor="middle" dominantBaseline="central" fontSize="10.5" fontWeight="600" fill="#f4f7fb">PUBLISH</text>
-      <text x="120" y="30" textAnchor="middle" dominantBaseline="central" fontSize="8.5" fill="#8ea6b4">ADMIN APPROVAL</text>
-      <text x="120" y="103" textAnchor="middle" dominantBaseline="central" fontSize="8.5" fill="#e08c8c">REJECT</text>
+      <text x="120" y="30" textAnchor="middle" dominantBaseline="central" fontSize="9.6" fill="#8ea6b4">ADMIN APPROVAL</text>
+      <text x="120" y="103" textAnchor="middle" dominantBaseline="central" fontSize="9.6" fill="#e08c8c">REJECT</text>
       <circle r="3.2" fill="#63f0de">
         <animateMotion dur="3s" repeatCount="indefinite"><mpath href="#pn03path" /></animateMotion>
       </circle>
     </svg>
   ),
   "chocolate-smart-vending:0x01": () => (
-    <svg viewBox="0 0 240 132" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Confirmed payment unlocks the locker, finalized on the door result" fontFamily="ui-monospace, monospace">
+    <svg viewBox="10 12 220 108" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Confirmed payment unlocks the locker, finalized on the door result" fontFamily="ui-monospace, monospace">
       <path id="ch01path" d="M47,64 L193,64" fill="none" stroke="none" />
       <line x1="74" y1="64" x2="91" y2="64" stroke="rgba(139,171,204,0.45)" strokeWidth="1.4" />
       <path d="M93,64 L87,61 L87,67 Z" fill="#8ea6b4" />
@@ -859,15 +812,15 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
       <text x="120" y="64" textAnchor="middle" dominantBaseline="central" fontSize="10.5" fontWeight="600" fill="#f4f7fb">UNLOCK</text>
       <rect x="166" y="49" width="54" height="30" rx="6" fill="rgba(7,25,31,0.55)" stroke="#d8ad65" strokeWidth="1.4" />
       <text x="193" y="64" textAnchor="middle" dominantBaseline="central" fontSize="10.5" fontWeight="600" fill="#f4f7fb">DOOR</text>
-      <text x="120" y="30" textAnchor="middle" dominantBaseline="central" fontSize="8.5" fill="#8ea6b4">CONFIRM TO OPEN</text>
-      <text x="120" y="106" textAnchor="middle" dominantBaseline="central" fontSize="8.5" fill="#8ea6b4">RESULT FINALIZES</text>
+      <text x="120" y="30" textAnchor="middle" dominantBaseline="central" fontSize="9.6" fill="#8ea6b4">CONFIRM TO OPEN</text>
+      <text x="120" y="106" textAnchor="middle" dominantBaseline="central" fontSize="9.6" fill="#8ea6b4">RESULT FINALIZES</text>
       <circle r="3.2" fill="#63f0de">
         <animateMotion dur="3s" repeatCount="indefinite"><mpath href="#ch01path" /></animateMotion>
       </circle>
     </svg>
   ),
   "chocolate-smart-vending:0x02": () => (
-    <svg viewBox="0 0 240 132" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="HMAC API publishes MQTT commands to the machine" fontFamily="ui-monospace, monospace">
+    <svg viewBox="10 12 220 108" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="HMAC API publishes MQTT commands to the machine" fontFamily="ui-monospace, monospace">
       <path id="ch02path" d="M47,66 L193,66" fill="none" stroke="none" />
       <line x1="74" y1="66" x2="91" y2="66" stroke="rgba(139,171,204,0.45)" strokeWidth="1.4" />
       <path d="M93,66 L87,63 L87,69 Z" fill="#8ea6b4" />
@@ -879,15 +832,15 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
       <text x="120" y="66" textAnchor="middle" dominantBaseline="central" fontSize="10.5" fontWeight="600" fill="#f4f7fb">MQTT</text>
       <rect x="166" y="51" width="54" height="30" rx="6" fill="rgba(7,25,31,0.55)" stroke="#d8ad65" strokeWidth="1.4" />
       <text x="193" y="66" textAnchor="middle" dominantBaseline="central" fontSize="10.5" fontWeight="600" fill="#f4f7fb">MACHINE</text>
-      <text x="120" y="30" textAnchor="middle" dominantBaseline="central" fontSize="8.5" fill="#8ea6b4">AUTHENTICATED</text>
-      <text x="120" y="100" textAnchor="middle" dominantBaseline="central" fontSize="8.5" fill="#8ea6b4">PUB / SUB</text>
+      <text x="120" y="30" textAnchor="middle" dominantBaseline="central" fontSize="9.6" fill="#8ea6b4">AUTHENTICATED</text>
+      <text x="120" y="100" textAnchor="middle" dominantBaseline="central" fontSize="9.6" fill="#8ea6b4">PUB / SUB</text>
       <circle r="3.2" fill="#63f0de">
         <animateMotion dur="2.8s" repeatCount="indefinite"><mpath href="#ch02path" /></animateMotion>
       </circle>
     </svg>
   ),
   "chocolate-smart-vending:0x03": () => (
-    <svg viewBox="0 0 240 132" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Commerce app and locker core are two independent, reusable apps" fontFamily="ui-monospace, monospace">
+    <svg viewBox="10 12 220 108" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Commerce app and locker core are two independent, reusable apps" fontFamily="ui-monospace, monospace">
       <path id="ch03path" d="M59,66 L181,66" fill="none" stroke="none" />
       <line x1="120" y1="30" x2="120" y2="102" stroke="rgba(139,171,204,0.28)" strokeWidth="1.4" strokeDasharray="4 4" />
       <line x1="98" y1="66" x2="138" y2="66" stroke="rgba(139,171,204,0.45)" strokeWidth="1.4" />
@@ -896,12 +849,143 @@ const DIAGRAMS: Record<string, () => ReactElement> = {
       <text x="59" y="66" textAnchor="middle" dominantBaseline="central" fontSize="11" fontWeight="600" fill="#f4f7fb">SALES APP</text>
       <rect x="142" y="38" width="78" height="56" rx="6" fill="rgba(7,25,31,0.55)" stroke="#78aefb" strokeWidth="1.4" />
       <text x="181" y="66" textAnchor="middle" dominantBaseline="central" fontSize="11" fontWeight="600" fill="#f4f7fb">LOCKERS</text>
-      <text x="120" y="56" textAnchor="middle" dominantBaseline="central" fontSize="8.5" fill="#8ea6b4">API</text>
-      <text x="120" y="108" textAnchor="middle" dominantBaseline="central" fontSize="8.5" fill="#8ea6b4">TWO REUSABLE APPS</text>
+      <text x="120" y="56" textAnchor="middle" dominantBaseline="central" fontSize="9.6" fill="#8ea6b4">API</text>
+      <text x="120" y="108" textAnchor="middle" dominantBaseline="central" fontSize="9.6" fill="#8ea6b4">TWO REUSABLE APPS</text>
       <circle r="3.2" fill="#63f0de">
         <animateMotion dur="3s" repeatCount="indefinite"><mpath href="#ch03path" /></animateMotion>
       </circle>
     </svg>
+  ),
+  "wasfaty-smart-vending:0x01": () => (
+    <Loop
+      labels={["LOADED", "CONFIRMED", "AUTHORISED", "DISPENSED", "CLAIM SENT", "COMPLETED"]}
+      tones={["accent", "plain", "plain", "info", "plain", "ok"]}
+      note="EVERY STEP IS SAVED"
+      seconds={5}
+    />
+  ),
+  "wasfaty-smart-vending:0x02": () => (
+    <Drawing note="FAILURES RAISE AN ALERT" routes={[{ path: "M 44 60 H 120 L 196 38", seconds: 3.2 }]}>
+      <Arrow from={[76, 60]} to={[88, 60]} />
+      <Arrow from={[152, 54]} to={[164, 42]} tone="ok" />
+      <Arrow from={[152, 66]} to={[164, 78]} tone="stop" />
+      <Box at={[COL[0], 46]} label="RESERVE" tone="accent" />
+      <Box at={[COL[1], 46]} label="MACHINE" tone="info" />
+      <Box at={[COL[2], 24]} label="DISPENSED" tone="ok" />
+      <Box at={[COL[2], 68]} label="FAILED" tone="stop" />
+    </Drawing>
+  ),
+  "wasfaty-smart-vending:0x03": () => (
+    <Row labels={["CLAIM", "QUEUE", "WASFATY"]} tones={["plain", "accent", "info"]} note="SENT IN THE BACKGROUND" seconds={2.8}>
+      <>
+        <path d="M 196 50 C 196 26 120 26 120 44" fill="none" stroke="#d8ad65" strokeWidth="1.4" />
+        <path d="M 120 50 l -3 -6 l 6 0 z" fill="#d8ad65" />
+        <text x="158" y="22" textAnchor="middle" dominantBaseline="central" fontSize="9.6" fill="#d8ad65">RETRY</text>
+      </>
+    </Row>
+  ),
+  "alzahaby-loyalty-app:0x01": () => (
+    <Drawing
+      note="THE SERVER DECIDES"
+      noteAt={[82, 104]}
+      routes={[
+        { path: "M 44 63 H 120 L 196 31", seconds: 3 },
+        { path: "M 44 63 H 120 L 196 95", seconds: 4.5 },
+      ]}
+    >
+      <Arrow from={[76, 63]} to={[88, 63]} />
+      <Arrow from={[152, 55]} to={[164, 35]} tone="ok" />
+      <Arrow from={[152, 63]} to={[164, 63]} tone="info" />
+      <Arrow from={[152, 71]} to={[164, 91]} />
+      <Box at={[COL[0], 49]} label="SCAN" />
+      <Box at={[COL[1], 49]} label="READ CODE" tone="accent" />
+      <Box at={[COL[2], 20]} h={22} label="POINTS" tone="ok" />
+      <Box at={[COL[2], 52]} h={22} label="LINK" tone="info" />
+      <Box at={[COL[2], 84]} h={22} label="PRODUCT" />
+    </Drawing>
+  ),
+  "alzahaby-loyalty-app:0x02": () => (
+    <Row labels={["SERVER", "PHONE", "HOME"]} tones={["plain", "accent", "ok"]} note="OPENS WITHOUT A CONNECTION" seconds={3} />
+  ),
+  "alzahaby-loyalty-app:0x03": () => (
+    <Row labels={["AMOUNT", "SERVER", "BALANCE"]} tones={["accent", "info", "ok"]} note="TO ANOTHER PHONE NUMBER" seconds={3.2} />
+  ),
+  "cashly:0x01": () => (
+    <Drawing
+      note="BOTH SIDES ADD UP TO ZERO"
+      routes={[
+        { path: "M 44 60 L 120 38 L 196 60", seconds: 3.2 },
+        { path: "M 44 60 L 120 82 L 196 60", seconds: 3.2 },
+      ]}
+    >
+      <Arrow from={[76, 54]} to={[88, 42]} />
+      <Arrow from={[76, 66]} to={[88, 78]} />
+      <Arrow from={[152, 42]} to={[164, 54]} tone="ok" />
+      <Arrow from={[152, 78]} to={[164, 66]} tone="ok" />
+      <Box at={[COL[0], 46]} label="ENTRY" tone="accent" />
+      <Box at={[COL[1], 24]} label="MONEY OUT" />
+      <Box at={[COL[1], 68]} label="MONEY IN" />
+      <Box at={[COL[2], 46]} label="LEDGER" tone="ok" />
+    </Drawing>
+  ),
+  "cashly:0x02": () => (
+    <Loop
+      labels={["ALERT", "FILTER", "QUEUE", "SUGGESTION", "CONFIRM", "BALANCE"]}
+      tones={["plain", "accent", "plain", "warn", "ok", "plain"]}
+      note="NOTHING COUNTS UNTIL YOU CONFIRM"
+      seconds={5}
+    />
+  ),
+  "cashly:0x03": () => (
+    <Drawing
+      note="WHAT YOU CAN SPEND"
+      noteAt={[166, 104]}
+      routes={[
+        { path: "M 44 31 L 120 63 H 196", seconds: 3.2 },
+        { path: "M 44 95 L 120 63", seconds: 3.2 },
+      ]}
+    >
+      <Arrow from={[76, 35]} to={[88, 55]} />
+      <Arrow from={[76, 63]} to={[88, 63]} tone="warn" />
+      <Arrow from={[76, 91]} to={[88, 71]} tone="warn" />
+      <Arrow from={[152, 63]} to={[164, 63]} tone="ok" />
+      <Box at={[COL[0], 20]} h={22} label="MONEY NOW" tone="ok" />
+      <Box at={[COL[0], 52]} h={22} label="BILLS DUE" tone="warn" />
+      <Box at={[COL[0], 84]} h={22} label="CARD DEBT" tone="warn" />
+      <Box at={[COL[1], 49]} label="SUBTRACT" tone="accent" />
+      <Box at={[COL[2], 49]} label="LEFT" tone="ok" />
+    </Drawing>
+  ),
+  "atlas-med:0x01": () => (
+    <Drawing
+      note="TWO WAYS TO ANSWER"
+      routes={[
+        { path: "M 44 60 L 120 38 H 196", seconds: 3 },
+        { path: "M 44 60 L 120 82 H 196", seconds: 4.5 },
+      ]}
+    >
+      <Arrow from={[76, 54]} to={[88, 42]} />
+      <Arrow from={[76, 66]} to={[88, 78]} />
+      <Arrow from={[152, 38]} to={[164, 38]} tone="ok" />
+      <Arrow from={[152, 82]} to={[164, 82]} tone="info" />
+      <Box at={[COL[0], 46]} label="QUESTION" tone="accent" />
+      <Box at={[COL[1], 24]} label="TUTOR" />
+      <Box at={[COL[1], 68]} label="EXAM" />
+      <Box at={[COL[2], 24]} label="ANSWER NOW" tone="ok" />
+      <Box at={[COL[2], 68]} label="AT THE END" tone="info" />
+    </Drawing>
+  ),
+  "atlas-med:0x02": () => (
+    <Row labels={["CARD", "YOU RATE", "NEXT DATE"]} tones={["plain", "accent", "info"]} note="AGAIN, HARD, GOOD OR EASY" seconds={3.2}>
+      <>
+        <path d="M 196 50 C 196 24 44 24 44 44" fill="none" stroke="#78aefb" strokeWidth="1.4" strokeDasharray="3 3" />
+        <path d="M 44 50 l -3 -6 l 6 0 z" fill="#78aefb" />
+        <text x="120" y="22" textAnchor="middle" dominantBaseline="central" fontSize="9.6" fill="#78aefb">COMES BACK</text>
+      </>
+    </Row>
+  ),
+  "atlas-med:0x03": () => (
+    <Row labels={["EXAM DATE", "DAYS LEFT", "DAILY GOAL"]} tones={["warn", "plain", "accent"]} note="WORK SPREAD OVER THE DAYS LEFT" seconds={3} />
   ),
 };
 

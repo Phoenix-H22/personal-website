@@ -1,114 +1,143 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import {
-  buildSystemsObservatoryLenses,
-  getObservatoryPanelId,
-  getObservatoryTabId,
-  INITIAL_OBSERVATORY_TAB_ID,
-  SYSTEMS_OBSERVATORY_TABS,
-} from "@/components/portfolio/systems-observatory/systems-observatory.config";
+import { buildObservatoryProjects } from "@/components/portfolio/systems-observatory/systems-observatory.config";
+import { SystemsObservatorySection } from "@/components/portfolio/systems-observatory/systems-observatory-section";
 import {
   hasMeaningfulViewportScroll,
   isInsideActiveAnnotation,
 } from "@/components/portfolio/systems-observatory/systems-observatory-annotation-behavior";
-import { getEvidenceDisplayMode } from "@/components/portfolio/systems-observatory/systems-observatory-evidence";
 import {
-  getOwnershipScope,
   getTechnologyInsight,
   SYSTEMS_OBSERVATORY_TECHNOLOGY_INSIGHTS,
 } from "@/components/portfolio/systems-observatory/systems-observatory-insights";
 import {
   formatObservatoryPosition,
   getNavigationTargetIndex,
-  getObservatoryRailAlignment,
   getObservatoryRailScrollTarget,
   getProjectTransitionDirection,
   resolveObservatoryGestureDirection,
   shouldStartObservatoryGesture,
 } from "@/components/portfolio/systems-observatory/systems-observatory-navigation";
 import { FEATURED_PROJECT_SLUGS } from "@/lib/portfolio/projects/canonical-projects";
-import mediaManifest from "@/lib/portfolio/projects/data/public-media-manifest.json";
-import projectSnapshot from "@/lib/portfolio/projects/data/public-projects.snapshot.json";
-import { toFeaturedProjectDto } from "@/lib/portfolio/projects/normalize";
-import { PortfolioProjectRepository } from "@/lib/portfolio/projects/repository";
+import {
+  getOrbitSystemBySlug,
+  ORBIT_COUNTS,
+} from "@/lib/portfolio/projects/orbit-systems";
+import { MotionPreferenceProvider } from "@/lib/motion-preference-context";
 
-const featuredProjects = new PortfolioProjectRepository(
-  projectSnapshot,
-  mediaManifest,
-)
-  .getFeaturedProjects()
-  .map(toFeaturedProjectDto);
+const projects = buildObservatoryProjects();
+const servedHtml = renderToStaticMarkup(
+  createElement(MotionPreferenceProvider, null, createElement(SystemsObservatorySection)),
+);
 
-describe("Systems Observatory configuration", () => {
-  it("defines exactly three immutable story lenses", () => {
-    expect(SYSTEMS_OBSERVATORY_TABS).toHaveLength(3);
-    expect(SYSTEMS_OBSERVATORY_TABS.map(({ label }) => label)).toEqual([
-      "THE SIGNATURE SYSTEMS",
-      "MINE, END TO END",
-      "BUILT TO OPERATE",
+describe("Systems Observatory projects", () => {
+  it("keeps the same seven projects in the same order", () => {
+    expect(projects.map(({ slug }) => slug)).toEqual([
+      "smart-lockers-platform",
+      "warqah-store",
+      "your-obour-guide",
+      "autopay-eg",
+      "nabd",
+      "wasfaty-smart-vending",
+      "alzahaby-loyalty-app",
     ]);
-    expect(SYSTEMS_OBSERVATORY_TABS.map(({ signalLine }) => signalLine)).toEqual([
-      "7 FLAGSHIP BUILDS",
-      "FOUNDER-BUILT / ZERO TO PRODUCTION",
-      "PRODUCTION / SCALE / DEVICES / INTEGRATIONS",
-    ]);
+    expect(projects.map(({ slug }) => slug)).toEqual([...FEATURED_PROJECT_SLUGS]);
   });
 
-  it("locks exact project membership and order for every lens", () => {
-    expect(SYSTEMS_OBSERVATORY_TABS.map(({ projects }) => projects.map(({ slug }) => slug))).toEqual([
-      [...FEATURED_PROJECT_SLUGS],
-      ["your-obour-guide", "autopay-eg", "nabd"],
-      [
-        "smart-lockers-platform",
-        "warqah-store",
-        "autopay-eg",
-        "nabd",
-        "wasfaty-smart-vending",
-        "alzahaby-loyalty-app",
-      ],
-    ]);
+  it.each(projects.map((project) => [project.slug, project] as const))(
+    "takes the facts and the picture of %s from ORBIT_SYSTEMS",
+    (slug, project) => {
+      expect(getOrbitSystemBySlug(slug)).toMatchObject({
+        name: project.name,
+        summary: project.summary,
+        myPart: project.myPart,
+        status: project.status,
+        ownership: project.ownership,
+        results: project.results,
+        tech: project.tech,
+        cover: project.cover,
+      });
+      expect(project.statement ?? "").not.toContain("\u2014");
+    },
+  );
+
+  it("offers the site, or the store pages when there is no site", () => {
+    const linkKinds = Object.fromEntries(
+      projects.map(({ slug, visitLinks }) => [slug, visitLinks.map(({ kind }) => kind)]),
+    );
+    expect(linkKinds).toEqual({
+      "smart-lockers-platform": ["site"],
+      "warqah-store": ["site"],
+      "your-obour-guide": ["site"],
+      "autopay-eg": ["site"],
+      nabd: ["site"],
+      "wasfaty-smart-vending": [],
+      "alzahaby-loyalty-app": ["app-store", "google-play"],
+    });
+  });
+});
+
+describe("Systems Observatory served HTML", () => {
+  it("shows the first project with its case study before any script runs", () => {
+    const first = projects[0];
+    expect(servedHtml).toMatch(/<h2[^>]*>\s*Projects\s*<\/h2>/);
+    expect(servedHtml).toContain(first.summary);
+    expect(servedHtml).toContain(first.myPart);
+    expect(servedHtml.split(`href="/projects/${first.slug}"`)).toHaveLength(3);
+    expect(servedHtml).toContain("Read the case study");
+    expect(servedHtml).not.toMatch(/visibility:\s*hidden|opacity:\s*0/);
   });
 
-  it("builds lenses only from exact canonical featured DTOs", () => {
-    const lenses = buildSystemsObservatoryLenses(featuredProjects);
-    expect(lenses[0].projects.map(({ slug }) => slug)).toEqual(FEATURED_PROJECT_SLUGS);
-    expect(new Set(lenses[0].projects.map(({ slug }) => slug)).size).toBe(7);
-    expect(lenses[1].projects.every(({ ownershipType }) => ownershipType === "founder-built")).toBe(true);
-    expect(() => buildSystemsObservatoryLenses(featuredProjects.slice(1))).toThrow();
+  it("derives every count from the project list", () => {
+    const text = servedHtml.replace(/<[^>]+>/g, "");
+    expect(text).toContain(`${projects.length} of ${ORBIT_COUNTS.total} systems`);
+    expect(text).toContain(
+      `All projects / ${ORBIT_COUNTS.total} systems, ${ORBIT_COUNTS.live} live today`,
+    );
+    expect(text).not.toMatch(/production builds|cataloged/i);
   });
 
-  it("provides unique, valid initial tab and panel relationships", () => {
-    const tabIds = SYSTEMS_OBSERVATORY_TABS.map(({ id }) => getObservatoryTabId(id));
-    const panelIds = SYSTEMS_OBSERVATORY_TABS.map(({ id }) => getObservatoryPanelId(id));
-    expect(new Set([...tabIds, ...panelIds]).size).toBe(6);
-    expect(INITIAL_OBSERVATORY_TAB_ID).toBe("signature");
+  it("renders one tab list with one tab stop and one labelled panel", () => {
+    const tabs: string[] = servedHtml.match(/<button[^>]*role="tab"[^>]*>/g) ?? [];
+    expect(tabs).toHaveLength(projects.length);
+    expect(tabs.filter((tab) => tab.includes('tabindex="0"'))).toHaveLength(1);
+    expect(tabs.filter((tab) => tab.includes('aria-selected="true"'))).toHaveLength(1);
+    expect(servedHtml.match(/role="tablist"/g)).toHaveLength(1);
+
+    const panels: string[] = servedHtml.match(/<div[^>]*role="tabpanel"[^>]*>/g) ?? [];
+    expect(panels).toHaveLength(1);
+    expect(panels[0]).not.toContain("tabindex");
+    const panelId = panels[0].match(/ id="([^"]+)"/)?.[1];
+    const labelId = panels[0].match(/aria-labelledby="([^"]+)"/)?.[1];
+    expect(tabs.every((tab) => tab.includes(`aria-controls="${panelId}"`))).toBe(true);
+    expect(tabs[0]).toContain(`id="${labelId}"`);
   });
 });
 
 describe("Systems Observatory navigation", () => {
   it("keeps every project reachable through circular keyboard navigation", () => {
-    for (const lens of SYSTEMS_OBSERVATORY_TABS) {
-      for (let index = 0; index < lens.projects.length; index += 1) {
-        expect(getNavigationTargetIndex("ArrowRight", index, lens.projects.length)).toBe(
-          (index + 1) % lens.projects.length,
-        );
-        expect(getNavigationTargetIndex("ArrowDown", index, lens.projects.length)).toBe(
-          (index + 1) % lens.projects.length,
-        );
-        expect(getNavigationTargetIndex("ArrowLeft", index, lens.projects.length)).toBe(
-          (index - 1 + lens.projects.length) % lens.projects.length,
-        );
-        expect(getNavigationTargetIndex("ArrowUp", index, lens.projects.length)).toBe(
-          (index - 1 + lens.projects.length) % lens.projects.length,
-        );
-        expect(getNavigationTargetIndex("Home", index, lens.projects.length)).toBe(0);
-        expect(getNavigationTargetIndex("End", index, lens.projects.length)).toBe(
-          lens.projects.length - 1,
-        );
-      }
+    for (let index = 0; index < projects.length; index += 1) {
+      expect(getNavigationTargetIndex("ArrowRight", index, projects.length)).toBe(
+        (index + 1) % projects.length,
+      );
+      expect(getNavigationTargetIndex("ArrowDown", index, projects.length)).toBe(
+        (index + 1) % projects.length,
+      );
+      expect(getNavigationTargetIndex("ArrowLeft", index, projects.length)).toBe(
+        (index - 1 + projects.length) % projects.length,
+      );
+      expect(getNavigationTargetIndex("ArrowUp", index, projects.length)).toBe(
+        (index - 1 + projects.length) % projects.length,
+      );
+      expect(getNavigationTargetIndex("Home", index, projects.length)).toBe(0);
+      expect(getNavigationTargetIndex("End", index, projects.length)).toBe(
+        projects.length - 1,
+      );
     }
   });
 
@@ -118,10 +147,7 @@ describe("Systems Observatory navigation", () => {
     expect(formatObservatoryPosition(6, 7)).toBe("07 / 07");
   });
 
-  it("aligns first, middle, and final story tabs to their local boundaries", () => {
-    expect(getObservatoryRailAlignment(0, 3)).toBe("start");
-    expect(getObservatoryRailAlignment(1, 3)).toBe("center");
-    expect(getObservatoryRailAlignment(2, 3)).toBe("end");
+  it("aligns first, middle, and final project tabs to their local boundaries", () => {
     const geometry = { viewportSize: 300, contentSize: 900, nodeSize: 240 };
     expect(
       getObservatoryRailScrollTarget({ ...geometry, nodeStart: 0 }, "start"),
@@ -134,7 +160,7 @@ describe("Systems Observatory navigation", () => {
     ).toBe(600);
   });
 
-  it("clamps story-tab alignment to actual rail bounds", () => {
+  it("clamps project-tab alignment to actual rail bounds", () => {
     const geometry = { viewportSize: 300, contentSize: 900, nodeSize: 240 };
     expect(
       getObservatoryRailScrollTarget({ ...geometry, nodeStart: -80 }, "start"),
@@ -188,14 +214,14 @@ describe("Systems Observatory annotations", () => {
   });
 
   it("keeps technology insight configuration presentation-only", () => {
-    const allowedFields = ["category", "label", "sentence"];
+    const allowedFields = ["category", "sentence"];
     for (const [projectSlug, insights] of Object.entries(
       SYSTEMS_OBSERVATORY_TECHNOLOGY_INSIGHTS,
     )) {
-      const project = featuredProjects.find(({ slug }) => slug === projectSlug);
+      const project = projects.find(({ slug }) => slug === projectSlug);
       expect(project).toBeDefined();
       for (const [technology, insight] of Object.entries(insights ?? {})) {
-        expect(project?.technologies).toContain(technology);
+        expect(project?.tech).toContain(technology);
         expect(Object.keys(insight).sort()).toEqual(
           Object.keys(insight).filter((field) => allowedFields.includes(field)).sort(),
         );
@@ -210,29 +236,6 @@ describe("Systems Observatory annotations", () => {
     );
     expect(getTechnologyInsight("smart-lockers-platform", "Unknown runtime")).toBeNull();
     expect(getTechnologyInsight("unknown-project", "Laravel 11")).toBeNull();
-  });
-
-  it("assembles ownership scope only from approved public DTO fields", () => {
-    const project = featuredProjects[0];
-    const scope = getOwnershipScope(project);
-    expect(scope).toContain(project.role);
-    expect(scope).toContain(project.strongestCapability);
-    expect(scope).not.toContain("publicSummary");
-    expect(scope).not.toContain("architectureDiagram");
-  });
-});
-
-describe("Systems Observatory evidence presentation", () => {
-  it.each([
-    ["Production", "textual"],
-    ["EGP 21M+", "numeric"],
-    ["5,000+", "numeric"],
-    ["Hajj season", "textual"],
-    ["iOS + Android", "textual"],
-    ["Multi-gateway", "textual"],
-    ["24/7 operational", "mixed"],
-  ] as const)("classifies %s as %s evidence", (value, expectedMode) => {
-    expect(getEvidenceDisplayMode(value)).toBe(expectedMode);
   });
 });
 
@@ -262,8 +265,9 @@ describe("Systems Observatory integration boundaries", () => {
     );
     const clientSource = `${experience}\n${presentation}\n${projectNavigation}`;
     expect(fs.existsSync(path.join(root, "src", "app", "projects"))).toBe(true);
-    expect(clientSource).not.toMatch(/architectureDiagram|gallery|["'`]\/projects\/|case stud/i);
+    expect(clientSource).not.toMatch(/architectureDiagram|gallery/i);
     expect(clientSource).not.toMatch(/public-projects\.(?:snapshot|editorial)\.json/);
+    expect(clientSource).not.toMatch(/orbit-systems/);
     expect(experience).toMatch(/effective === "reduced"/);
     expect(projectNavigation).toMatch(/aria-label=.*project/i);
     expect(presentation.match(/<LazyMedia\b/g)).toHaveLength(1);
@@ -300,19 +304,9 @@ describe("Systems Observatory integration boundaries", () => {
     expect(presentation).not.toContain("Lens sequence");
   });
 
-  it("keeps only the mobile Lens Deck as a horizontal primary rail", () => {
+  it("swaps the desktop rail for the command bar on small screens", () => {
     const stylesheet = readSource(
       "src/styles/portfolio/systems-observatory.module.scss",
-    );
-    const tabBlocks = [...stylesheet.matchAll(/\.tabs\s*\{([^}]*)\}/g)].map(
-      ([, declarations]) => declarations,
-    );
-    expect(tabBlocks.some((block) => /overflow-x:\s*auto/.test(block))).toBe(true);
-    expect(tabBlocks.some((block) => /scroll-snap-type:\s*x mandatory/.test(block))).toBe(
-      true,
-    );
-    expect(tabBlocks.every((block) => !/grid-template-columns:\s*1fr/.test(block))).toBe(
-      true,
     );
     expect(stylesheet).toMatch(/\.desktopNavigator\s*\{[\s\S]*display:\s*none/);
     expect(stylesheet).toMatch(/\.mobileCommandNavigator\s*\{[\s\S]*display:\s*block/);
@@ -327,7 +321,7 @@ describe("Systems Observatory integration boundaries", () => {
     expect(projectNavigation).toMatch(/aria-expanded=\{indexOpen\}/);
     expect(projectNavigation).toMatch(/aria-controls=\{indexId\}/);
     expect(projectNavigation).toMatch(/event\.key === "Escape"/);
-    expect(projectNavigation).toMatch(/lens\.projects\.map/);
+    expect(projectNavigation).toMatch(/projects\.map/);
     expect(projectNavigation).toMatch(/onSelectProject\(project\)/);
   });
 
@@ -346,17 +340,10 @@ describe("Systems Observatory integration boundaries", () => {
     );
   });
 
-  it("honors the effective reduced-motion preference in CSS", () => {
+  it("keeps motion on whatever the operating system asks for", () => {
     const stylesheet = readSource(
       "src/styles/portfolio/systems-observatory.module.scss",
     );
-    const blockStart = stylesheet.indexOf('.section[data-reduced-motion="true"]');
-    const blockEnd = stylesheet.indexOf("@media (prefers-reduced-motion", blockStart);
-    const effectiveReducedMotionBlock = stylesheet.slice(blockStart, blockEnd);
-    expect(blockStart).toBeGreaterThan(-1);
-    expect(blockEnd).toBeGreaterThan(blockStart);
-    expect(effectiveReducedMotionBlock).toMatch(/transition:\s*none/);
-    expect(effectiveReducedMotionBlock).toMatch(/scroll-behavior:\s*auto/);
+    expect(stylesheet).not.toContain("prefers-reduced-motion");
   });
-
 });

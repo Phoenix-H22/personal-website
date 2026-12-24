@@ -503,6 +503,20 @@
   line-height: 0.94;
 }
 
+.locationLine,
+.stackLine {
+  margin: 0.75rem 0 0;
+  color: #8ea6b4;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.stackLine {
+  margin-top: 0.6rem;
+  font-size: 0.875rem;
+}
+
 // Desktop/tablet: statement + support tied by a left signal rail.
 // Hidden on mobile in favor of the compact manifesto.
 .beliefRail {
@@ -600,7 +614,7 @@
   max-width: 48ch;
   margin: 0;
   color: #aab9c6;
-  font-size: clamp(0.95rem, 1.05vw, 1.06rem);
+  font-size: clamp(1rem, 1.05vw, 1.06rem);
   font-weight: 400;
   letter-spacing: -0.01em;
   line-height: 1.55;
@@ -671,10 +685,10 @@
 }
 
 .toolchainPrefix {
-  color: #78909d;
-  font-size: 0.63rem;
+  color: #8ea6b4;
+  font-size: 0.75rem;
   font-weight: 560;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.06em;
 }
 
 .toolchainVisual {
@@ -737,28 +751,38 @@
 }
 
 .proofRibbon {
+  // Each fact carries its own leading dot. The row starts one dot to the left
+  // and that strip is clipped, so no line ever begins or ends with a dot.
+  --ribbon-dot: 1.4rem;
+
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem 0.8rem;
+  row-gap: 0.35rem;
   align-items: center;
-  margin: clamp(1.375rem, 1.7vw, 1.75rem) 0 0;
-  color: #8fa1b1;
+  margin: clamp(1.375rem, 1.7vw, 1.75rem) 0 0 calc(-1 * var(--ribbon-dot));
+  clip-path: inset(0 0 0 var(--ribbon-dot));
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.67rem;
-  letter-spacing: 0.045em;
+  font-size: 0.75rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
 }
 
 .proofRibbon strong {
+  display: flex;
   color: #dce6ec;
   font-weight: 580;
 }
 
-.proofRibbon strong:last-child {
-  color: #91d98a;
+.proofRibbon strong::before {
+  flex: none;
+  width: var(--ribbon-dot);
+  color: #45606d;
+  content: "·";
+  text-align: center;
 }
 
-.proofRibbon > span {
-  color: #45606d;
+.proofRibbon strong:last-child {
+  color: #91d98a;
 }
 
 .actions {
@@ -777,13 +801,15 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.82rem 1.3rem;
+  width: auto;
+  padding: 0.7rem 1.2rem;
   border-radius: 0.55rem;
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.68rem;
+  font-size: 0.875rem;
   font-weight: 620;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.02em;
   text-decoration: none;
+  text-transform: uppercase;
   transition:
     transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 220ms ease,
@@ -834,7 +860,13 @@
 }
 
 .actions > section > button span {
+  color: inherit;
   font: inherit;
+}
+
+.actions > section > button span[aria-hidden] {
+  color: var(--hero-accent);
+  font-size: 0.55rem;
 }
 
 // Resume — the attention magnet: warm amber accent (pops against the cyan
@@ -845,7 +877,6 @@
   border: 1px solid rgb(216 173 101 / 58%);
   background: linear-gradient(180deg, rgb(216 173 101 / 14%), rgb(216 173 101 / 5%));
   color: #f6e8ce;
-  text-transform: uppercase;
   box-shadow: 0 8px 22px -12px rgb(216 173 101 / 45%);
   animation: resume-glow 3.4s ease-in-out infinite;
 }
@@ -870,10 +901,6 @@
   background: linear-gradient(180deg, rgb(216 173 101 / 22%), rgb(216 173 101 / 8%));
   color: #ffffff;
   box-shadow: 0 14px 32px -12px rgb(216 173 101 / 62%);
-}
-
-.resumeAction span {
-  color: #f2c877;
 }
 
 @keyframes resume-glow {
@@ -1844,7 +1871,7 @@
 
   .eyebrow {
     gap: 0.55rem;
-    font-size: 0.65rem;
+    font-size: 0.75rem;
     line-height: 1.45;
   }
 
@@ -1854,7 +1881,8 @@
 
   .name {
     margin-top: 0.65rem;
-    font-size: clamp(2.2rem, 9.5vw, 2.75rem);
+    // The vw cap keeps the name inside the screen when the base font is enlarged.
+    font-size: min(clamp(2.2rem, 9.5vw, 2.75rem), 11vw);
   }
 
   // Mobile keeps one small paragraph; hide the desktop belief rail.
@@ -1866,7 +1894,7 @@
     display: block;
     max-width: none;
     margin-top: 1rem;
-    font-size: 0.92rem;
+    font-size: 1rem;
     line-height: 1.55;
   }
 
@@ -1900,11 +1928,11 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 0.35rem;
-    margin-top: 1rem;
-    font-size: 0.7rem;
+    margin: 1rem 0 0;
+    clip-path: none;
   }
 
-  .proofRibbon > span {
+  .proofRibbon strong::before {
     display: none;
   }
 
@@ -2122,11 +2150,13 @@
   // Narrative-only grouping and prioritization for mobile. No orbit, route,
   // marker, card, signal, or timing rule is touched. Desktop/tablet unchanged.
 
-  // Living toolchain: one compact row (label + animated value). Fixed height so
-  // typing never shifts content; the value stays on a single line (never wraps).
+  // Living toolchain: one compact row (label + animated value). The value keeps
+  // the width of the longest phrase, so typing never shifts content. The label
+  // moves above it only when an enlarged base font leaves no room.
   .livingToolchain {
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 0.6rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.6rem;
     align-items: baseline;
     min-height: 2.1rem;
     margin-top: 1rem;
@@ -2135,38 +2165,32 @@
 
   .toolchainVisual {
     width: auto;
-    min-width: 0;
-    font-size: clamp(0.75rem, 3.4vw, 0.98rem);
+    min-width: 25ch;
+    font-size: min(clamp(0.75rem, 3.4vw, 0.98rem), 5.8vw);
   }
 
   // CTA hierarchy: one dominant full-width primary; the lighter brief and the
   // compact resume share the second row instead of three equal stacked buttons.
   .actions {
-    grid-template-columns: 1fr auto;
-    gap: 0.7rem 0.8rem;
+    display: flex;
+    gap: 0.6rem 0.5rem;
     margin-top: 1.15rem;
   }
 
   .primaryAction {
-    grid-column: 1 / -1;
     width: 100%;
   }
 
-  .actions > section > button {
-    width: 100%;
-    min-height: 2.85rem;
-    font-size: 0.63rem;
+  .actions > section > button,
+  .actions > .resumeAction {
+    flex: 1 1 auto;
+    width: auto;
+    padding-inline: 0.6rem;
+    letter-spacing: 0;
   }
 
   .actions > .resumeAction {
-    grid-column: 2;
-    align-self: center;
-    justify-self: end;
-    justify-content: flex-end;
-    width: auto;
-    min-height: 2.85rem;
-    padding: 0.7rem 0.8rem;
-    font-size: 0.63rem;
+    flex-grow: 0;
   }
 }
 

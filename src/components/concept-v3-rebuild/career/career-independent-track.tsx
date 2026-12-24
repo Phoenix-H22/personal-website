@@ -8,6 +8,7 @@ interface CareerIndependentTrackProps {
   selectedId: string;
   path: "main" | "independent";
   onSelect: (id: string) => void;
+  registerNode: (id: string, el: HTMLButtonElement | null) => void;
 }
 
 export function CareerIndependentTrack({
@@ -15,24 +16,16 @@ export function CareerIndependentTrack({
   selectedId,
   path,
   onSelect,
+  registerNode,
 }: CareerIndependentTrackProps) {
   return (
-    <div
-      className={[
-        styles.indieCompact,
-        path === "independent" ? styles.indieCompactActive : "",
-        path === "main" ? styles.indieCompactQuiet : "",
-      ]
-        .filter(Boolean)
-        .join(" ")}
-      data-independent-reel
-    >
-      <p className={styles.indieHeading}>Freelance</p>
-      <div
-        className={styles.indieLinks}
-        role="tablist"
-        aria-label="Freelance work"
-      >
+    <div className={styles.indieCompact} data-independent-reel>
+      {/* Hidden from assistive tech: it sits inside the tab list, and the tab
+          itself already says "Freelance Software Engineer". */}
+      <p className={styles.indieHeading} aria-hidden="true">
+        Freelance
+      </p>
+      <div className={styles.indieLinks}>
         {entries.map((entry) => {
           const selected = path === "independent" && entry.id === selectedId;
           const period = formatDateRange(
@@ -43,11 +36,13 @@ export function CareerIndependentTrack({
           return (
             <button
               key={entry.id}
+              ref={(el) => registerNode(entry.id, el)}
               type="button"
               role="tab"
               id={`career-node-${entry.id}`}
               aria-selected={selected}
               aria-controls="career-story-panel"
+              tabIndex={selected ? 0 : -1}
               className={[
                 styles.indieChip,
                 selected ? styles.indieChipActive : "",

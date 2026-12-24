@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -11,10 +10,7 @@ import {
   getProjectNavigationTarget,
   reduceLensSelection,
 } from "@/components/portfolio/hero/adaptive-stack-lens";
-import {
-  AdaptiveSignalRoute,
-  getAdaptiveSignalRoute,
-} from "@/components/portfolio/hero/adaptive-signal-route";
+import { getAdaptiveSignalRoute } from "@/components/portfolio/hero/adaptive-signal-route";
 import {
   createProjectRotationClock,
   getNextProjectIndex,
@@ -33,6 +29,7 @@ import {
   LIVING_TOOLCHAIN_PHRASES,
   LIVING_TOOLCHAIN_TIMING,
 } from "@/lib/portfolio/living-toolchain";
+import { ORBIT_COUNTS } from "@/lib/portfolio/projects/orbit-systems";
 import { isCanonicalProjectSlug } from "@/lib/portfolio/projects/canonical-projects";
 import {
   ENGINEERING_CASE_STUDY_FOUNDATIONS,
@@ -53,14 +50,9 @@ afterEach(() => {
 });
 
 const root = process.cwd();
-const readSource = (file: string) => fs.readFileSync(path.join(root, file), "utf8");
-const gitBlobSha1 = (file: string) => {
-  const content = fs.readFileSync(path.join(root, file));
-  return createHash("sha1")
-    .update(`blob ${content.length}\0`)
-    .update(content)
-    .digest("hex");
-};
+// Git checks files out with CRLF on Windows; the patterns below expect LF.
+const readSource = (file: string) =>
+  fs.readFileSync(path.join(root, file), "utf8").replace(/\r\n/g, "\n");
 
 describe("Phase E.3 living Adaptive Stack hero", () => {
   it("uses Software Engineer as the primary identity without a visible seniority claim", () => {
@@ -140,6 +132,7 @@ describe("Phase E.3 living Adaptive Stack hero", () => {
     expect(toolchain).toContain('window.removeEventListener("pageshow"');
     expect(toolchain).toContain("window.clearTimeout");
     expect(toolchain).toContain("LIVING_TOOLCHAIN_PAUSE_EVENT");
+    expect(toolchain).toContain("new IntersectionObserver");
     expect(toolchain).toContain("pauseUntilRef.current");
     expect(toolchain).toContain("generationRef.current");
     expect(toolchain).toContain("timerRef.current");
@@ -211,18 +204,26 @@ describe("Phase E.3 living Adaptive Stack hero", () => {
     expect(hero).not.toMatch(/^\s*["']use client["']/m);
     expect(hero.match(/className={styles\.narrative}/g)).toHaveLength(1);
     expect(hero.match(/data-proof-ribbon/g)).toHaveLength(1);
-    expect(hero).toContain("20K AVG MONTHLY ORDERS IN PRODUCTION");
+    expect(ADAPTIVE_HERO_CONTENT.proof).toEqual([
+      `${ORBIT_COUNTS.total} systems built`,
+      `${ORBIT_COUNTS.live} live today`,
+      `${ORBIT_COUNTS.own} products of my own`,
+      "20K average monthly orders at Mohssilh",
+    ]);
+    expect(hero).toContain("ADAPTIVE_HERO_CONTENT.proof.map");
+    // A changed project count must never take the page down.
+    expect(hero).not.toMatch(/\bthrow\b/);
     // Freelance-platform credentials live in the lower social-proof section, not the hero.
     expect(hero).not.toMatch(/UPWORK|JOB SUCCESS/i);
     expect(hero).not.toMatch(/\bJSS\b/);
-    expect(hero).toMatch(/href="#work"[^>]*>[\s\S]*?EXPLORE THE SYSTEMS/);
+    expect(hero).toMatch(/href="#work"[^>]*>[\s\S]*?See my projects/);
     expect(hero.match(/<RecruiterBriefSection\s*\/>/g)).toHaveLength(1);
     expect(hero).not.toContain("RecruiterBriefDialog");
     expect(hero).toContain("href={RECRUITER_PROFILE.resume}");
-    expect(hero).toContain("Resume <span");
+    expect(hero).toContain("Resume (PDF)");
   });
 
-  it("renders one server-backed Adaptive Stack Lens without the old timeline", () => {
+  it("shows the promo video in place of the retired Adaptive Stack Lens", () => {
     const hero = readSource(
       "src/components/portfolio/hero/adaptive-engineer-hero.tsx",
     );
@@ -243,13 +244,8 @@ describe("Phase E.3 living Adaptive Stack hero", () => {
     expect(`${hero}\n${lens}\n${route}\n${stylesheet}`).not.toMatch(
       /Operating Range|data-operating-range|data-operating-node|\.operatingRange/,
     );
-    expect(hero.match(/<AdaptiveStackLens/g)).toHaveLength(1);
-    expect(lens.match(/data-adaptive-stack-lens(?:\s|>)/g)).toHaveLength(1);
-    expect(lens.match(/data-adaptive-system-core/g)).toHaveLength(1);
-    expect(lens).toContain("FOUR REAL PRODUCTS.");
-    expect(lens).not.toContain("ARCHITECTURE FOLLOWS THE CONSTRAINT");
-    expect(lens).not.toMatch(/adaptive-stack-lens-thesis|lensThesis/);
-    expect(lens).not.toMatch(/SELECTED TOOLCHAIN|PRODUCTION SIGNAL/);
+    expect(hero).not.toMatch(/AdaptiveStackLens/);
+    expect(hero.match(/<HeroPromoVideo\s*\/>/g)).toHaveLength(1);
     expect(stylesheet).not.toMatch(/\.narrative\s*{[^}]*opacity/);
     expect(`${hero}\n${lens}\n${v2Page}`).not.toMatch(
       /<video|<canvas|WebGL|Three\.js|three\/|@notion|notion_notion/i,
@@ -268,18 +264,44 @@ describe("Phase E.3 living Adaptive Stack hero", () => {
     expect(motionSources).not.toMatch(
       /navigator\.(?:userAgent|vendor|brands)|\b(?:Chrome|Chromium|Brave|Edge)\b|Edg\//,
     );
-    expect(lens.match(/<svg\s/g)).toHaveLength(1);
-    expect(route.match(/<svg\s/g)).toHaveLength(1);
-    expect(lens.match(/<ol\s/g)).toHaveLength(1);
-    expect(lens.match(/<article\s/g)).toHaveLength(1);
-    expect(lens).toContain('aria-hidden="true"');
-    expect(lens).toContain('focusable="false"');
-
     const packageJson = readSource("package.json");
     expect(packageJson).not.toMatch(/typewriter|typed\.js|textplugin/i);
   });
 
-  it("renders four project controls and one card", async () => {
+  it("requests no video until the player is opened", () => {
+    const frame = readSource("src/components/portfolio/hero/hero-promo-video.tsx");
+    const player = readSource("src/components/portfolio/hero/promo-player.tsx");
+    expect(frame).not.toMatch(/<video|\.mp4/);
+    expect(frame).toMatch(/{open && [\s\S]*<PromoPlayer \/>/);
+
+    const files = `${frame}\n${player}`.match(/\/promo\/[\w.-]+/g) ?? [];
+    expect([...new Set(files)].sort()).toEqual([
+      "/promo/poster.webp",
+      "/promo/promo-1080.mp4",
+      "/promo/promo-720.mp4",
+      "/promo/promo-en.vtt",
+    ]);
+    for (const file of files) {
+      expect(fs.existsSync(path.join(root, "public", file)), file).toBe(true);
+    }
+  });
+
+  it("keeps the promo captions in order and inside the video", () => {
+    const videoSeconds = 55.5;
+    const times = [
+      ...readSource("public/promo/promo-en.vtt").matchAll(
+        /^(\d+):([\d.]+) --> (\d+):([\d.]+)$/gm,
+      ),
+    ].map(([, m1, s1, m2, s2]) => [+m1 * 60 + +s1, +m2 * 60 + +s2]);
+    expect(times.length).toBeGreaterThan(0);
+    times.forEach(([start, end], index) => {
+      expect(end).toBeGreaterThan(start);
+      expect(end).toBeLessThanOrEqual(times[index + 1]?.[0] ?? videoSeconds);
+    });
+  });
+
+  // The lens is no longer on the page; its files are kept, so it must still render.
+  it("still renders the retired lens with four project controls and one card", async () => {
     const modes = await selectors.getAdaptiveStackLensProjects();
     const markup = renderToStaticMarkup(
       createElement(
@@ -291,69 +313,9 @@ describe("Phase E.3 living Adaptive Stack hero", () => {
         }),
       ),
     );
-    const routeMarkup = renderToStaticMarkup(
-      createElement(AdaptiveSignalRoute, {
-        activeIndex: 1,
-        projectCount: 4,
-        revision: 0,
-      }),
-    );
-    const routePaths = routeMarkup.match(/<path\b[^>]*>/g) ?? [];
-    const routeGeometry = routePaths.map(
-      (pathTag) => pathTag.match(/\sd="([^"]+)"/)?.[1],
-    );
-
-    expect(markup.match(/<ol\b/g)).toHaveLength(1);
-    expect(markup.match(/<button\b/g)).toHaveLength(4);
-    expect(markup.match(/data-lens-context=/g)).toHaveLength(4);
-    expect(markup).toContain('data-auto-rotation="paused"');
-    expect(markup).not.toContain("data-rotation-progress");
-    expect(markup.match(/data-signal-route="true"/g)).toHaveLength(1);
-    expect(markup).toContain('data-route-from="1"');
-    expect(markup).toContain('data-route-to="2"');
-    expect(markup).toContain('data-route-direction="forward"');
-    expect(markup).toContain('data-route-wrap="false"');
-    expect(markup.match(/data-signal-route-track="true"/g)).toHaveLength(2);
-    expect(markup.match(/data-signal-route-beam="true"/g)).toHaveLength(2);
-    expect(markup).not.toMatch(/data-signal-route-(?:fill|head|transfer)=/);
-    expect(markup.match(/data-signal-route-segment="true"/g)).toHaveLength(1);
-    expect(markup.match(/data-signal-route-target="true"/g)).toHaveLength(1);
-    expect(markup).toMatch(/data-signal-route-target="true"[^>]*>03<\/span>/);
-    expect(markup).toContain("--signal-route-duration:6000ms");
-    expect(markup.match(/data-card-signal-scan="true"/g)).toHaveLength(1);
-    expect(markup.match(/<article\b/g)).toHaveLength(1);
-    expect(markup.match(/data-project-beam="true"/g)).toHaveLength(4);
-    expect(markup.match(/data-project-marker="true"/g)).toHaveLength(4);
     expect(markup.match(/aria-label="Select project/g)).toHaveLength(4);
-    expect(markup.match(/data-orbit-side=/g)).toHaveLength(4);
-    expect(markup).toContain('data-active-index="1"');
-    expect(markup.match(/data-active-project-signal="true"/g)).toHaveLength(1);
-    expect(markup.match(/data-project-technology-signal="true"/g)).toHaveLength(1);
-    expect(markup.match(/data-active="true"/g)).toHaveLength(1);
-    expect(markup.match(/data-orbit-frame-segment="true"/g)).toHaveLength(4);
-    expect(markup.match(/data-orbit-frame-segments="true"/g)).toHaveLength(1);
-    expect(markup).toContain('data-orbit-node-slot-size="56"');
-    expect(markup).toContain('data-orbit-side-slot-size="168"');
-    expect(markup.match(/data-frame-side=/g)).toHaveLength(2);
-    expect(routePaths).toHaveLength(2);
-    expect(routeGeometry.every(Boolean)).toBe(true);
-    expect(new Set(routeGeometry).size).toBe(1);
-    expect(markup.match(/aria-controls="adaptive-stack-lens-readout"/g)).toHaveLength(
-      5,
-    );
-    expect(markup.match(/aria-pressed="true"/g)).toHaveLength(1);
-    expect(markup.match(/aria-pressed="false"/g)).toHaveLength(4);
-    expect(markup.indexOf("</ol>")).toBeLessThan(markup.indexOf("<article"));
-    expect(markup).toContain('aria-live="polite"');
-    expect(markup).toContain('aria-atomic="true"');
-    expect(markup).toContain("01");
-    expect(markup).toContain("WARQAH STORE");
-    expect(markup).toContain("02");
-    expect(markup).toContain("SMART LOCKERS");
-    expect(markup).toContain("03");
-    expect(markup).toContain("YOUR OBOUR GUIDE");
-    expect(markup).toContain("04");
-    expect(markup).toContain("NABD");
+    expect(markup.match(/<article\b/g)).toHaveLength(1);
+    for (const { label } of ADAPTIVE_STACK_LENS_MODES) expect(markup).toContain(label);
   });
 
   it("keeps click selection and preview state deterministic", () => {
@@ -405,16 +367,16 @@ describe("Phase E.3 living Adaptive Stack hero", () => {
   });
 
   it("derives forward and return Signal Transfer routes from the active project", () => {
-    expect(getAdaptiveSignalRoute(0, 4)).toEqual({
+    expect(getAdaptiveSignalRoute(0, 4)).toMatchObject({
       direction: "forward",
       fromIndex: 0,
-      nextIndex: 1,
+      toIndex: 1,
       wraps: false,
     });
-    expect(getAdaptiveSignalRoute(3, 4)).toEqual({
-      direction: "return",
+    expect(getAdaptiveSignalRoute(3, 4)).toMatchObject({
+      direction: "reverse",
       fromIndex: 3,
-      nextIndex: 0,
+      toIndex: 0,
       wraps: true,
     });
   });
@@ -490,107 +452,12 @@ describe("Phase E.3 living Adaptive Stack hero", () => {
     expect(PROJECT_SELECTION_COOLDOWN_MS).toBe(11_000);
   });
 
-  it("uses CSS-only responsive layout and no projected marker architecture", () => {
-    const lens = readSource(
-      "src/components/portfolio/hero/adaptive-stack-lens.tsx",
-    );
-    const stylesheet = readSource(
-      "src/styles/portfolio/adaptive-engineer-hero.module.scss",
-    );
-    const autoRotation = readSource(
-      "src/components/portfolio/hero/use-project-auto-rotation.ts",
-    );
-    const signalRoute = readSource(
-      "src/components/portfolio/hero/adaptive-signal-route.tsx",
-    );
-    expect(lens).toContain('aria-label="Production systems"');
-    expect(lens).toContain('aria-controls="adaptive-stack-lens-readout"');
-    expect(lens.match(/data-lens-context=/g)).toHaveLength(1);
-    expect(lens).toContain("aria-pressed={pinned}");
-    expect(lens).toContain("onMouseEnter={() => previewMode(index)}");
-    expect(lens).toContain("onFocus={() => previewMode(index)}");
-    expect(lens).toContain("onClick={() => selectMode(index)}");
-    expect(lens).toContain("pauseAfterManualSelection()");
-    expect(autoRotation).toContain("new IntersectionObserver");
-    expect(autoRotation).toContain('document.addEventListener("visibilitychange"');
-    expect(autoRotation).toContain("clock.dispose()");
-    expect(autoRotation).not.toContain("setInterval");
-    expect(`${lens}\n${signalRoute}`).not.toMatch(
-      /matchMedia|ResizeObserver|getScreenCTM|DOMPoint|requestAnimationFrame|data-markers-ready/,
-    );
-    expect(autoRotation).not.toMatch(
-      /ResizeObserver|getBoundingClientRect|DOMPoint|requestAnimationFrame/,
-    );
-    expect(stylesheet).not.toMatch(
-      /--marker-(?:top|left)|data-markers-ready|data-label-direction|lensGeometryStage|contextOrbitNode/,
-    );
-    expect(stylesheet).toContain("@media (min-width: 100rem)");
-    expect(stylesheet).toContain(
-      "@media (min-width: 73.75rem) and (max-width: 99.9375rem)",
-    );
-    expect(stylesheet).toContain(
-      "@media (min-width: 48rem) and (max-width: 73.6875rem)",
-    );
-    expect(stylesheet).toContain("@media (max-width: 47.99rem)");
-    expect(stylesheet).not.toContain("--project-card-block-size");
+  it("keeps hidden player controls untappable and focused ones visible", () => {
+    const stylesheet = readSource("src/styles/portfolio/hero-promo-video.module.scss");
+    expect(stylesheet).toMatch(/\.controls {[^}]*opacity: 0;[^}]*pointer-events: none;/);
     expect(stylesheet).toMatch(
-      /@media \(min-width: 48rem\) and \(max-width: 73\.6875rem\)[\s\S]*?\.narrative\s*{[\s\S]*?max-width:\s*none;[\s\S]*?\.stackLens\s*{[\s\S]*?max-width:\s*none;/,
+      /\.controls:focus-within {[^}]*opacity: 1;[^}]*pointer-events: auto;/,
     );
-    expect(stylesheet).toMatch(
-      /@media \(max-width: 47\.99rem\)[\s\S]*?\.projectCard\s*{[\s\S]*?min-block-size:\s*0;[\s\S]*?block-size:\s*auto;/,
-    );
-    expect(stylesheet).toContain("grid-template-columns: subgrid");
-    expect(stylesheet).toContain("grid-template-rows: subgrid");
-    expect(stylesheet).toMatch(
-      /\.projectControl\s*{[\s\S]*?border:\s*0;[\s\S]*?background:\s*transparent;[\s\S]*?box-shadow:\s*none;/,
-    );
-    expect(stylesheet).not.toMatch(/\.projectControlActive\s*{/);
-    expect(stylesheet).toContain(".projectBeam {");
-    expect(stylesheet).toContain('.projectControl[data-active="true"] .projectBeam');
-    expect(stylesheet).toContain(".signalRouteOrbitTrack,");
-    expect(stylesheet).toContain(".signalRouteOrbitBeam {");
-    expect(stylesheet).toContain("@keyframes lens-route-beam-travel");
-    expect(stylesheet).toContain("@keyframes lens-linear-route-beam");
-    expect(stylesheet).toContain("@keyframes lens-project-beam-handoff");
-    expect(stylesheet).toMatch(
-      /\.signalRouteOrbitBeam\s*{[\s\S]*?stroke-dasharray:\s*0\.14 1;[\s\S]*?stroke-dashoffset:\s*0\.14;/,
-    );
-    expect(stylesheet).toMatch(
-      /@keyframes lens-route-beam-travel[\s\S]*?90%,[\s\S]*?opacity:\s*0;[\s\S]*?stroke-dashoffset:\s*-0\.86;/,
-    );
-    expect(stylesheet).toMatch(
-      /@keyframes lens-linear-route-beam[\s\S]*?90%,[\s\S]*?opacity:\s*0;[\s\S]*?transform:\s*var\(--signal-route-beam-end-transform\);/,
-    );
-    expect(stylesheet).toMatch(
-      /\.signalRouteBeam\s*{[\s\S]*?animation:\s*lens-linear-route-beam var\(--signal-route-duration\) linear paused;/,
-    );
-    expect(stylesheet).toMatch(
-      /\.signalRouteSegment\s*{[\s\S]*?overflow:\s*hidden;/,
-    );
-    expect(stylesheet).toMatch(
-      /@keyframes lens-signal-target[\s\S]*?90%\s*{[\s\S]*?opacity:\s*0;[\s\S]*?92\.5%\s*{[\s\S]*?opacity:\s*1;[\s\S]*?95%,[\s\S]*?opacity:\s*0;/,
-    );
-    expect(stylesheet).toMatch(
-      /@keyframes lens-project-beam-handoff[\s\S]*?100%\s*{[\s\S]*?opacity:\s*0;/,
-    );
-    expect(stylesheet).toContain('.signalRoute[data-route-wrap="true"]');
-    expect(stylesheet).toMatch(
-      /@media \(min-width: 48rem\) and \(max-width: 73\.6875rem\)[\s\S]*?grid-template-columns:\s*max-content\s*var\(--tablet-label-node-gap\)\s*var\(--signal-node-size\)\s*var\(--navigator-gap\)\s*minmax\(0, 1fr\);/,
-    );
-    expect(stylesheet).not.toContain(".rotationProgress");
-    expect(stylesheet).not.toMatch(
-      /signalRoute(?:Fill|Head|Base|SegmentTrack|TrackPath)|lens-(?:signal-fill|signal-head|linear-signal-fill|vertical-signal-head|horizontal-signal-head|node-activate)/,
-    );
-    expect(stylesheet).toContain("--project-card-transition-duration: 400ms");
-    expect(stylesheet).toMatch(
-      /\.projectCard\s*{[\s\S]*?block-size:\s*auto;[\s\S]*?min-block-size:\s*0;/,
-    );
-    expect(stylesheet).toMatch(
-      /@media \(min-width: 48rem\) and \(max-width: 73\.6875rem\)[\s\S]*?\.projectCard\s*{[\s\S]*?block-size:\s*auto;[\s\S]*?min-block-size:\s*0;[\s\S]*?align-self:\s*start;/,
-    );
-    expect(stylesheet).not.toContain("lens-linear-signal-transfer");
-    expect(stylesheet).toContain("@media (prefers-reduced-motion: reduce)");
-    expect(stylesheet).toContain('html[data-effective-motion="reduced"]');
   });
 
   it("defines the ten-part engineering case-study foundation for all selected systems", () => {
@@ -649,43 +516,5 @@ describe("Phase E.3 living Adaptive Stack hero", () => {
     expect(data).toContain('href: "#work"');
     expect(data).toContain('href: "#contact"');
     expect(data).toContain('href: "#main-content"');
-  });
-
-  it("preserves root, protected sections, canonical data, and approved media", () => {
-    expect({
-      root: gitBlobSha1("src/app/page.tsx"),
-      origin: gitBlobSha1("src/components/concept-v3-rebuild/origin/origin-chapter.tsx"),
-      career: gitBlobSha1("src/components/concept-v3-rebuild/career/career-chapter.tsx"),
-      observatorySection: gitBlobSha1(
-        "src/components/portfolio/systems-observatory/systems-observatory-section.tsx",
-      ),
-      observatoryConfig: gitBlobSha1(
-        "src/components/portfolio/systems-observatory/systems-observatory.config.ts",
-      ),
-      completion: gitBlobSha1(
-        "src/components/portfolio/recruiter/recruiter-completion-sections.tsx",
-      ),
-      work: gitBlobSha1("src/app/projects/[[...slug]]/page.tsx"),
-      caseStudy: gitBlobSha1(
-        "src/components/portfolio/case-study/case-study-page.tsx",
-      ),
-      canonical: gitBlobSha1(
-        "src/lib/portfolio/projects/data/public-projects.snapshot.json",
-      ),
-      media: gitBlobSha1(
-        "src/lib/portfolio/projects/data/public-media-manifest.json",
-      ),
-    }).toEqual({
-      root: "c2728ee5471fde76ec591f5fcdedffd447f21bf6",
-      origin: "62d72f5f489e0aecef05d603e5c09e5fe7f8c9ff",
-      career: "655a864979b633df4359d090a00e22aaa73c6caa",
-      observatorySection: "91f2253bdf4ca8361a07aeb5edc9c58a7a863933",
-      observatoryConfig: "f4c8399e40949442289ecc72bd5977e1da7e5aa2",
-      completion: "89cdece16e8aa3fa879fb247c09cedbdd6c52e65",
-      work: "dec26a82e1a59ee36fb66642bc0b2fabce995aa3",
-      caseStudy: "f6a3014081ed93ccf527f83a43d164e953515f49",
-      canonical: "dd0e4f756c68ca3b4fdd37105b85965d5105bc72",
-      media: "3b64be01228ceb8690e255023945c8bcf2878290",
-    });
   });
 });

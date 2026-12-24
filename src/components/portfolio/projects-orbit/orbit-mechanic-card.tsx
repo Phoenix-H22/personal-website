@@ -1,63 +1,68 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { OrbitMechanicDiagram } from "@/components/portfolio/projects-orbit/orbit-mechanic-diagram";
-import type { DossierMechanic } from "@/lib/portfolio/projects/orbit-dossiers";
+import { useOnScreen } from "@/lib/use-on-screen";
+import type { ProjectMechanism } from "@/types/portfolio-ui";
 import styles from "@/styles/portfolio/projects-orbit.module.scss";
 
 interface OrbitMechanicCardProps {
   slug: string;
-  mechanic: DossierMechanic;
+  mechanism: ProjectMechanism;
 }
 
 /**
- * Keep the back-face caption to a single, tidy sentence so it always fits under
- * the diagram with breathing room. Falls back to a soft length cap if the first
- * sentence runs long.
+ * One "How it works" card. The front shows the idea and its animated diagram;
+ * pressing it anywhere flips it in 3D to the full explanation. Both faces share
+ * one grid cell, so the card is always as tall as its longer face.
  */
-function shortCaption(how: string): string {
-  const firstSentence = how.split(/(?<=\.)\s+/)[0] ?? how;
-  if (firstSentence.length <= 92) return firstSentence;
-  const clipped = firstSentence.slice(0, 92);
-  return `${clipped.slice(0, clipped.lastIndexOf(" "))}…`;
-}
-
-/**
- * A single "what actually makes it work" card. The front shows the capability;
- * clicking (or Enter/Space) flips it in 3D to reveal a unique animated diagram
- * of how it works, plus a one-line explanation. The whole card is a button so
- * keyboard and screen-reader users get the same toggle.
- */
-export function OrbitMechanicCard({ slug, mechanic }: OrbitMechanicCardProps) {
+export function OrbitMechanicCard({ slug, mechanism }: OrbitMechanicCardProps) {
+  const { code, title, front, how } = mechanism;
   const [flipped, setFlipped] = useState(false);
+  const diagramRef = useRef<HTMLDivElement>(null);
+  const onScreen = useOnScreen(diagramRef);
+
+  useEffect(() => {
+    const svg = diagramRef.current?.querySelector("svg");
+    if (onScreen) svg?.unpauseAnimations();
+    else svg?.pauseAnimations();
+  }, [onScreen]);
 
   return (
-    <button
-      type="button"
-      className={styles.mechCard}
-      data-flipped={flipped}
-      aria-pressed={flipped}
-      onClick={() => setFlipped((value) => !value)}
-    >
-      <span className={styles.mechInner}>
-        <span className={styles.mechFace} data-face="front">
-          <span className={styles.mechCode}>{mechanic.code}</span>
-          <span className={styles.mechTitle}>{mechanic.title}</span>
-          <span className={styles.mechText}>{mechanic.front}</span>
-          <span className={styles.mechHint}>See it work ↻</span>
-        </span>
-        <span className={styles.mechFace} data-face="back">
-          <span className={styles.mechCode}>{mechanic.code} · How it works</span>
-          <span className={styles.mechDiagram}>
-            <OrbitMechanicDiagram slug={slug} code={mechanic.code} />
-          </span>
-          <span className={styles.mechText} data-back="true">
-            {shortCaption(mechanic.how)}
-          </span>
-          <span className={styles.mechHint}>↩ Back</span>
-        </span>
-      </span>
-    </button>
+    <li className={styles.mechCard} data-flipped={flipped}>
+      <div className={styles.mechInner}>
+        <div className={styles.mechFace} data-face="front" aria-hidden={flipped}>
+          <p className={styles.mechCode} aria-hidden="true">
+            {code}
+          </p>
+          <h3 className={styles.mechTitle}>{title}</h3>
+          <p className={styles.mechText}>{front}</p>
+          {/* The text on both faces says the same in words. */}
+          <div ref={diagramRef} className={styles.mechDiagram} aria-hidden="true">
+            <OrbitMechanicDiagram slug={slug} code={code} />
+          </div>
+          <p className={styles.mechHint} aria-hidden="true">
+            How it works ↻
+          </p>
+        </div>
+        <div className={styles.mechFace} data-face="back" aria-hidden={!flipped}>
+          <p className={styles.mechCode} aria-hidden="true">
+            {code}
+          </p>
+          <h3 className={styles.mechTitle}>{title}</h3>
+          <p className={styles.mechText}>{how}</p>
+          <p className={styles.mechHint} aria-hidden="true">
+            ↩ Back
+          </p>
+        </div>
+      </div>
+      <button
+        type="button"
+        className={styles.mechToggle}
+        aria-label={flipped ? `Back: ${title}` : `How it works: ${title}`}
+        onClick={() => setFlipped((value) => !value)}
+      />
+    </li>
   );
 }

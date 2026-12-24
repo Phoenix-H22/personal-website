@@ -8,8 +8,8 @@
  * purely decorative — the accessible name lives on the surrounding <a>.
  *
  * Brand marks (GitHub, LinkedIn, WhatsApp, Upwork) use the official Simple Icons
- * glyph paths so they stay recognizable. Phone and Email use matching solid
- * glyphs so the six icons read as one consistent set.
+ * glyph paths so they stay recognizable. Phone, Email and Resume use matching
+ * solid glyphs so the icons read as one consistent set.
  */
 
 export type ContactIconName =
@@ -18,7 +18,8 @@ export type ContactIconName =
   | "whatsapp"
   | "github"
   | "phone"
-  | "email";
+  | "email"
+  | "resume";
 
 type IconProps = {
   readonly className?: string;
@@ -92,6 +93,14 @@ function EmailIcon(props: IconProps) {
   );
 }
 
+function ResumeIcon(props: IconProps) {
+  return (
+    <Glyph {...props}>
+      <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z" />
+    </Glyph>
+  );
+}
+
 const ICONS: Record<ContactIconName, (props: IconProps) => React.ReactElement> = {
   upwork: UpworkIcon,
   linkedin: LinkedInIcon,
@@ -99,6 +108,7 @@ const ICONS: Record<ContactIconName, (props: IconProps) => React.ReactElement> =
   github: GitHubIcon,
   phone: PhoneIcon,
   email: EmailIcon,
+  resume: ResumeIcon,
 };
 
 export function ContactIcon({

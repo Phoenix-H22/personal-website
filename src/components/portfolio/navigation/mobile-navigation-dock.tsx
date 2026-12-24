@@ -5,13 +5,16 @@ import styles from "@/styles/portfolio/portfolio-navigation.module.scss";
 import {
   CONTACT_ACTION,
   DOCK_SECTION_IDS,
+  hrefOn,
   sectionById,
+  type NavigationPage,
   type PortfolioSectionId,
 } from "./navigation-data";
 import { NavIcon } from "./navigation-icons";
 
 interface MobileNavigationDockProps {
   activeId: PortfolioSectionId | null;
+  page?: NavigationPage;
   onNavigate?: (id: PortfolioSectionId) => void;
 }
 
@@ -24,6 +27,7 @@ const DOCK_SECTIONS = DOCK_SECTION_IDS.map((id) => sectionById(id));
  */
 export function MobileNavigationDock({
   activeId,
+  page = "home",
   onNavigate,
 }: MobileNavigationDockProps) {
   return (
@@ -35,7 +39,7 @@ export function MobileNavigationDock({
             <li key={section.id} className={styles.dockItem}>
               <a
                 className={styles.dockLink}
-                href={section.href}
+                href={hrefOn(page, section.href)}
                 aria-current={active ? "location" : undefined}
                 data-active={active || undefined}
                 onClick={() => onNavigate?.(section.id)}
@@ -51,7 +55,7 @@ export function MobileNavigationDock({
         <li className={styles.dockItem}>
           <a
             className={`${styles.dockLink} ${styles.dockContact}`}
-            href={sectionById("contact").href}
+            href={hrefOn(page, sectionById("contact").href)}
             aria-current={activeId === "contact" ? "location" : undefined}
             data-active={activeId === "contact" || undefined}
             onClick={() => onNavigate?.("contact")}

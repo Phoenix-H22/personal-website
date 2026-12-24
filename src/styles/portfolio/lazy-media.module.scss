@@ -37,6 +37,7 @@
 
 .frame[data-ready="true"] .skeleton {
   opacity: 0;
+  animation-play-state: paused;
 }
 
 @keyframes lazy-media-shimmer {
@@ -46,18 +47,5 @@
 
   to {
     background-position: -100% 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .skeleton {
-    animation: none;
-    background-image: none;
-    background-color: rgb(7 16 25 / 88%);
-    transition: none;
-  }
-
-  .frame[data-ready="true"] .skeleton {
-    transition: none;
   }
 }

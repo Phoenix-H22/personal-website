@@ -33,6 +33,7 @@ export function CareerCompanyNode({
       id={`career-node-${entry.id}`}
       aria-selected={selected}
       aria-controls="career-story-panel"
+      tabIndex={selected ? 0 : -1}
       className={[
         styles.milestone,
         selected && variant === "main" ? styles.milestoneActive : "",
@@ -51,6 +52,7 @@ export function CareerCompanyNode({
           companyShortName={entry.companyShortName}
           size="pedestal"
           decorative
+          onWhite={entry.homepage?.logoOnWhite}
         />
       </span>
       <span className={styles.milestoneName}>

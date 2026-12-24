@@ -42,7 +42,7 @@ export const CANONICAL_PROJECTS = CANONICAL_PROJECT_TITLES.map(
   (title, index) => ({ title, slug: CANONICAL_PROJECT_SLUGS[index] }),
 );
 
-/** Read only by the retired home explorer. The home page uses `LIVE_SYSTEMS`. */
+/** The seven projects in the home viewer, in order. */
 export const FEATURED_PROJECT_SLUGS = [
   "smart-lockers-platform",
   "warqah-store",

@@ -13,6 +13,10 @@ interface CareerReelTrackProps {
   progressRef: RefObject<HTMLDivElement | null>;
   signalRef: RefObject<HTMLDivElement | null>;
   registerNode: (id: string, el: HTMLButtonElement | null) => void;
+  /** Null until measured; the strip then scrolls or centres on its own. */
+  overflowing: boolean | null;
+  edges: { start: boolean; end: boolean };
+  onScroll: () => void;
 }
 
 export function CareerReelTrack({
@@ -24,6 +28,9 @@ export function CareerReelTrack({
   progressRef,
   signalRef,
   registerNode,
+  overflowing,
+  edges,
+  onScroll,
 }: CareerReelTrackProps) {
   const index = Math.max(
     0,
@@ -51,17 +58,13 @@ export function CareerReelTrack({
       <div
         ref={scrollRef}
         className={styles.filmScroll}
-        tabIndex={0}
-        aria-label="Professional career filmstrip"
+        onScroll={onScroll}
         data-film-scroll
-        data-overflowing="false"
+        data-overflowing={overflowing ?? undefined}
+        data-at-start={edges.start}
+        data-at-end={edges.end}
       >
-        <div
-          className={styles.filmTrack}
-          role="tablist"
-          aria-label="Companies"
-          data-film-track
-        >
+        <div className={styles.filmTrack} data-film-track>
           <div className={styles.routeLine} aria-hidden="true" data-route-line>
             <div
               ref={progressRef}

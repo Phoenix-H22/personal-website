@@ -1,4 +1,4 @@
-// Contact Signal Hub — the final homepage section ("OPEN CHANNEL").
+// Contact Signal Hub: the final homepage section.
 //
 // Visual language reuses the portfolio signal tokens (theme.css @theme) so the
 // section belongs to the same page: canvas-void base, cyan signal accents,
@@ -11,6 +11,8 @@
 // prefers-reduced-motion, matching the rest of the portfolio.
 
 $mono: var(--font-mono), ui-monospace, "SFMono-Regular", monospace;
+// Quiet text. At least 6:1 on every surface in this section.
+$quiet: #8ea6b4;
 
 .hub {
   // Section's own block-end padding, reused by the mobile dock-clearance calc.
@@ -59,18 +61,19 @@ $mono: var(--font-mono), ui-monospace, "SFMono-Regular", monospace;
   margin: 0;
   color: var(--color-signal-cyan, #31e6d0);
   font-family: $mono;
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   font-weight: 500;
-  letter-spacing: 0.24em;
+  letter-spacing: 0.2em;
 }
 
 .headline {
   margin: 0;
   max-width: 18ch;
   color: var(--color-text-primary, #f3f7fb);
-  font-size: clamp(2.1rem, 4.4vw, 4rem);
+  font-size: clamp(min(2.1rem, 10vw), 4.4vw, 4rem);
   line-height: 1.02;
   letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
   text-wrap: balance;
 }
 
@@ -108,11 +111,11 @@ $mono: var(--font-mono), ui-monospace, "SFMono-Regular", monospace;
 
 .coreTitle {
   margin: 0;
-  color: var(--color-text-muted, #6f7f92);
+  color: $quiet;
   font-family: $mono;
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   font-weight: 500;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.12em;
 }
 
 .coreMark {
@@ -131,16 +134,16 @@ $mono: var(--font-mono), ui-monospace, "SFMono-Regular", monospace;
 
   div {
     display: grid;
-    grid-template-columns: 4.75rem minmax(0, 1fr);
+    grid-template-columns: 5.25rem minmax(0, 1fr);
     align-items: baseline;
     gap: 0.5rem;
   }
 
   dt {
-    color: var(--color-text-muted, #6f7f92);
+    color: $quiet;
     font-family: $mono;
-    font-size: 0.6rem;
-    letter-spacing: 0.14em;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
   }
 
@@ -150,7 +153,7 @@ $mono: var(--font-mono), ui-monospace, "SFMono-Regular", monospace;
     gap: 0.4rem;
     margin: 0;
     color: var(--color-text-primary, #f3f7fb);
-    font-size: 0.82rem;
+    font-size: 0.875rem;
     font-weight: 500;
   }
 }
@@ -178,6 +181,61 @@ $mono: var(--font-mono), ui-monospace, "SFMono-Regular", monospace;
 
 .endpointItem {
   min-width: 0;
+
+  // Email leads: a full row, with the copy button beside it, or below it when
+  // the row is too narrow for the whole address.
+  &[data-primary] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    grid-column: 1 / -1;
+
+    .endpoint {
+      flex: 999 1 15rem;
+      min-width: 0;
+      block-size: auto;
+      border-color: rgb(49 230 208 / 42%);
+      background: rgb(49 230 208 / 6%);
+
+      &:hover,
+      &:focus-visible {
+        border-color: var(--color-signal-cyan, #31e6d0);
+        background: rgb(49 230 208 / 11%);
+      }
+    }
+
+    .icon {
+      color: var(--color-signal-cyan, #31e6d0);
+    }
+
+    .endpointHandle {
+      color: var(--color-text-primary, #f3f7fb);
+      font-size: min(0.9375rem, 4.6vw);
+    }
+  }
+}
+
+.copy {
+  flex: 1 0 auto;
+  max-inline-size: 100%;
+
+  button {
+    flex: 1 1 auto;
+    min-height: 2.75rem;
+    align-self: stretch;
+    place-content: center;
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--color-border-medium, rgb(139 171 204 / 22%));
+    background: rgb(139 171 204 / 3%);
+    color: var(--color-text-primary, #f3f7fb);
+    font-size: min(0.875rem, 4.6vw);
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  button > span {
+    gap: 0.5rem;
+  }
 }
 
 .endpoint {
@@ -254,13 +312,11 @@ $mono: var(--font-mono), ui-monospace, "SFMono-Regular", monospace;
 }
 
 .endpointHandle {
-  overflow: hidden;
-  color: var(--color-text-muted, #6f7f92);
+  color: $quiet;
   font-family: $mono;
-  font-size: 0.66rem;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
   transition: color 180ms ease;
 }
 
@@ -273,10 +329,10 @@ $mono: var(--font-mono), ui-monospace, "SFMono-Regular", monospace;
 }
 
 .channelTag {
-  color: var(--color-text-muted, #6f7f92);
+  color: $quiet;
   font-family: $mono;
-  font-size: 0.58rem;
-  letter-spacing: 0.1em;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
 }
 
 .endpointGlyph {
@@ -343,10 +399,10 @@ $mono: var(--font-mono), ui-monospace, "SFMono-Regular", monospace;
   margin: clamp(2.5rem, 5vw, 4rem) auto 0;
   padding-top: 1.25rem;
   border-top: 1px solid var(--color-border-subtle, rgb(139 171 204 / 12%));
-  color: var(--color-text-muted, #6f7f92);
+  color: $quiet;
   font-family: $mono;
-  font-size: 0.68rem;
-  letter-spacing: 0.06em;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
 }
 
 .signatureName {
@@ -354,7 +410,7 @@ $mono: var(--font-mono), ui-monospace, "SFMono-Regular", monospace;
 }
 
 .signatureYear {
-  color: var(--color-text-muted, #6f7f92);
+  color: $quiet;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -385,24 +441,19 @@ $mono: var(--font-mono), ui-monospace, "SFMono-Regular", monospace;
   }
 }
 
-// Tablet (portrait + landscape): single column, endpoints become a 3-wide
-// distribution board so the panel stays wide but not tall.
-@media (min-width: 48rem) and (max-width: 67.99rem) {
-  .endpoints {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .endpoint {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-
-  .endpointMeta {
+// Narrow desktop: the panel is at its tightest, so the values get the room.
+@media (min-width: 68rem) and (max-width: 77.99rem) {
+  .endpointItem:not([data-primary]) .endpointMeta {
     display: none;
+  }
+
+  .endpointItem:not([data-primary]) .endpoint {
+    grid-template-columns: auto minmax(0, 1fr);
   }
 }
 
-// Mobile: deliberate compact 2x3 grid — stacked icon + short label, routes and
-// secondary meta removed for a touch-first composition.
+// Mobile: compact two-column grid with the icon stacked over the name and value.
+// Routes and secondary meta are removed for a touch-first composition.
 @media (max-width: 47.99rem) {
   // The final section carries the dock + safe-area clearance so its atmospheric
   // background continues behind the floating dock — no flat page-background seam.
@@ -418,15 +469,19 @@ $mono: var(--font-mono), ui-monospace, "SFMono-Regular", monospace;
   }
 
   .coreReadout {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(7rem, 40%)), 1fr));
     gap: 0.6rem 1rem;
 
+    // Label above value, so neither runs into the other in half a phone width.
     div {
-      grid-template-columns: 4.25rem minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.15rem;
     }
   }
 
   .endpoints {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    // Two columns, or one when an enlarged base font needs the width.
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(8rem, 40%)), 1fr));
     gap: 0.55rem;
   }
 
@@ -448,8 +503,13 @@ $mono: var(--font-mono), ui-monospace, "SFMono-Regular", monospace;
   }
 
   .portNode {
-    inline-size: 2.5rem;
-    block-size: 2.5rem;
+    inline-size: min(2.5rem, 48px);
+    block-size: min(2.5rem, 48px);
+  }
+
+  .icon {
+    inline-size: min(1.35rem, 28px);
+    block-size: min(1.35rem, 28px);
   }
 
   .endpointBody {
@@ -457,16 +517,28 @@ $mono: var(--font-mono), ui-monospace, "SFMono-Regular", monospace;
     text-align: center;
   }
 
-  .endpointHandle {
-    display: none;
-  }
-
   .endpointMeta {
     display: none;
   }
+
+  // The email row has the full width, so it keeps the icon beside the address.
+  .endpointItem[data-primary] {
+    .endpoint {
+      grid-template-columns: auto minmax(0, 1fr);
+      justify-items: start;
+      gap: min(0.85rem, 16px);
+      min-block-size: 3.5rem;
+      text-align: start;
+    }
+
+    .endpointBody {
+      justify-items: start;
+      text-align: start;
+    }
+  }
 }
 
-// Narrow phones: keep the 2x3 grid, tighten the readout to a single column.
+// Narrow phones: keep the grid, tighten the readout to a single column.
 @media (max-width: 22.5rem) {
   .hub {
     padding-inline: 1rem;
@@ -481,7 +553,7 @@ $mono: var(--font-mono), ui-monospace, "SFMono-Regular", monospace;
   }
 
   .endpointName {
-    font-size: 0.82rem;
+    font-size: 0.875rem;
   }
 }
 
@@ -489,23 +561,13 @@ $mono: var(--font-mono), ui-monospace, "SFMono-Regular", monospace;
 /* Motion — entrance reveal (finite), gated on effective-motion = full        */
 /* -------------------------------------------------------------------------- */
 
+// Moves only. Text is readable before, during and without the reveal.
 @keyframes hub-rise {
   from {
-    opacity: 0;
     transform: translateY(14px);
   }
   to {
-    opacity: 1;
     transform: translateY(0);
-  }
-}
-
-@keyframes hub-fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
   }
 }
 
@@ -520,19 +582,18 @@ $mono: var(--font-mono), ui-monospace, "SFMono-Regular", monospace;
   }
 }
 
-// Pre-reveal: hide only once JS has armed the section, so no-JS renders fully.
+// Pre-reveal, once JS has armed the section: text waits 14px low but visible.
+// Only the decorative port routes are hidden, ready to be drawn.
 html[data-effective-motion="full"] .hub[data-armed="true"]:not([data-revealed="true"]) {
   .editorial,
   .core,
   .endpointItem,
   .signature {
-    opacity: 0;
+    transform: translateY(14px);
   }
 
-  .editorial,
-  .core,
-  .endpointItem {
-    transform: translateY(14px);
+  .portRoute {
+    opacity: 0;
   }
 }
 
@@ -556,7 +617,7 @@ html[data-effective-motion="full"] .hub[data-revealed="true"] {
   }
 
   .signature {
-    animation: hub-fade 520ms ease 560ms both;
+    animation: hub-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) 560ms both;
   }
 }
 

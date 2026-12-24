@@ -6,16 +6,10 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useRef, useState, type RefObject } from "react";
 
 import {
-  ObservatoryFooter,
   ObservatoryHeader,
-  ObservatoryLensControls,
   ObservatoryPanel,
 } from "@/components/portfolio/systems-observatory/systems-observatory-presentation";
-import {
-  INITIAL_OBSERVATORY_TAB_ID,
-  type ObservatoryLensView,
-  type ObservatoryProjectView,
-} from "@/components/portfolio/systems-observatory/systems-observatory.config";
+import type { ObservatoryProjectView } from "@/components/portfolio/systems-observatory/systems-observatory.config";
 import {
   getProjectTransitionDirection,
   type ObservatoryDirection,
@@ -26,11 +20,11 @@ import styles from "@/styles/portfolio/systems-observatory.module.scss";
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 interface SystemsObservatoryExperienceProps {
-  lenses: ObservatoryLensView[];
+  projects: ObservatoryProjectView[];
+  totalCount: number;
 }
 
 interface ProjectTransitionOptions {
-  activeLensId: string;
   activeProjectSlug: string;
   direction: number;
   reducedMotion: boolean;
@@ -46,11 +40,11 @@ function useEntranceMotion(
       const entranceTargets = gsap.utils.toArray<HTMLElement>(
         "[data-observatory-entrance]",
       );
+      // Moves only. The section must stay readable if the trigger never fires.
       gsap.fromTo(
         entranceTargets,
-        { autoAlpha: 0, y: 22 },
+        { y: 22 },
         {
-          autoAlpha: 1,
           y: 0,
           duration: 0.68,
           stagger: 0.08,
@@ -71,7 +65,7 @@ function useProjectTransition(
   rootRef: RefObject<HTMLElement | null>,
   options: ProjectTransitionOptions,
 ) {
-  const { activeLensId, activeProjectSlug, direction, reducedMotion } = options;
+  const { activeProjectSlug, direction, reducedMotion } = options;
   const transitionReadyRef = useRef(false);
 
   useGSAP(
@@ -125,19 +119,17 @@ function useProjectTransition(
     },
     {
       scope: rootRef,
-      dependencies: [activeLensId, activeProjectSlug, direction, reducedMotion],
+      dependencies: [activeProjectSlug, direction, reducedMotion],
       revertOnUpdate: true,
     },
   );
 }
 
 export function SystemsObservatoryExperience({
-  lenses,
+  projects,
+  totalCount,
 }: SystemsObservatoryExperienceProps) {
-  const initialLens =
-    lenses.find(({ id }) => id === INITIAL_OBSERVATORY_TAB_ID) ?? lenses[0];
-  const [activeLens, setActiveLens] = useState(initialLens);
-  const [activeProject, setActiveProject] = useState(initialLens.projects[0]);
+  const [activeProject, setActiveProject] = useState(projects[0]);
   const [transitionDirection, setTransitionDirection] = useState(1);
   const [gestureHintVisible, setGestureHintVisible] = useState(true);
   const rootRef = useRef<HTMLElement>(null);
@@ -148,19 +140,11 @@ export function SystemsObservatoryExperience({
   useProjectTransition(
     rootRef,
     {
-      activeLensId: activeLens.id,
       activeProjectSlug: activeProject.slug,
       direction: transitionDirection,
       reducedMotion,
     },
   );
-
-  const activateLens = (lens: ObservatoryLensView) => {
-    setTransitionDirection(1);
-    setActiveLens(lens);
-    setActiveProject(lens.projects[0]);
-    dismissGestureHint();
-  };
 
   const dismissGestureHint = () => {
     setGestureHintVisible(false);
@@ -168,24 +152,24 @@ export function SystemsObservatoryExperience({
 
   const selectProject = (project: ObservatoryProjectView) => {
     if (project.slug === activeProject.slug) return;
-    const currentIndex = activeLens.projects.findIndex(
+    const currentIndex = projects.findIndex(
       ({ slug }) => slug === activeProject.slug,
     );
-    const nextIndex = activeLens.projects.findIndex(({ slug }) => slug === project.slug);
+    const nextIndex = projects.findIndex(({ slug }) => slug === project.slug);
     setTransitionDirection(
-      getProjectTransitionDirection(currentIndex, nextIndex, activeLens.projects.length),
+      getProjectTransitionDirection(currentIndex, nextIndex, projects.length),
     );
     setActiveProject(project);
     dismissGestureHint();
   };
 
   const navigateProject = (direction: ObservatoryDirection) => {
-    const activeIndex = activeLens.projects.findIndex(
+    const activeIndex = projects.findIndex(
       ({ slug }) => slug === activeProject.slug,
     );
     const nextIndex =
-      (activeIndex + direction + activeLens.projects.length) % activeLens.projects.length;
-    selectProject(activeLens.projects[nextIndex]);
+      (activeIndex + direction + projects.length) % projects.length;
+    selectProject(projects[nextIndex]);
   };
 
   return (
@@ -200,23 +184,15 @@ export function SystemsObservatoryExperience({
       <span id="selected-systems" className={styles.compatibilityAnchor} aria-hidden="true" />
       <div className={styles.atmosphere} aria-hidden="true" />
       <div className={styles.shell}>
-        <ObservatoryHeader />
-        <ObservatoryLensControls
-          lenses={lenses}
-          activeLens={activeLens}
-          reducedMotion={reducedMotion}
-          onActivate={activateLens}
-        />
+        <ObservatoryHeader shownCount={projects.length} totalCount={totalCount} />
         <ObservatoryPanel
-          lenses={lenses}
-          lens={activeLens}
+          projects={projects}
           project={activeProject}
           reducedMotion={reducedMotion}
           gestureHintVisible={gestureHintVisible}
           onSelectProject={selectProject}
           onNavigateProject={navigateProject}
         />
-        <ObservatoryFooter />
       </div>
     </section>
   );

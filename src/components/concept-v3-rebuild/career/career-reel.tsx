@@ -5,10 +5,10 @@ import gsap from "gsap";
 import {
   useCallback,
   useEffect,
-  useId,
   useMemo,
   useRef,
   useState,
+  type KeyboardEvent,
 } from "react";
 
 import type { CareerEra, ExperienceEntry } from "@/content/experience";
@@ -37,12 +37,13 @@ function indexOf(list: ExperienceEntry[], id: string) {
 export function CareerReel({ eras, primary, independent }: CareerReelProps) {
   const { effective } = useMotionPreference();
   const reduced = effective === "reduced";
-  const labelId = useId();
 
   const [activeId, setActiveId] = useState(DEFAULT_ID);
   const [displayId, setDisplayId] = useState(DEFAULT_ID);
   const [path, setPath] = useState<Path>("main");
   const [displayPath, setDisplayPath] = useState<Path>("main");
+  const [overflowing, setOverflowing] = useState<boolean | null>(null);
+  const [edges, setEdges] = useState({ start: false, end: true });
 
   const transitioning = useRef(false);
   const pending = useRef<{ id: string; path: Path } | null>(null);
@@ -84,7 +85,7 @@ export function CareerReel({ eras, primary, independent }: CareerReelProps) {
   }, []);
 
   const centerNode = useCallback(
-    (id: string) => {
+    (id: string, behavior: ScrollBehavior = reduced ? "auto" : "smooth") => {
       const node = nodeRefs.current.get(id);
       const scroller = scrollRef.current;
       if (!node || !scroller) return;
@@ -105,7 +106,7 @@ export function CareerReel({ eras, primary, independent }: CareerReelProps) {
         const target = Math.min(Math.max(0, scroller.scrollLeft + delta), max);
         scroller.scrollTo({
           left: target,
-          behavior: reduced ? "auto" : "smooth",
+          behavior,
         });
       };
 
@@ -115,13 +116,32 @@ export function CareerReel({ eras, primary, independent }: CareerReelProps) {
     [reduced],
   );
 
-  useEffect(() => {
+  const readEdges = useCallback(() => {
     const scroller = scrollRef.current;
     if (!scroller) return;
+    const max = scroller.scrollWidth - scroller.clientWidth;
+    const start = scroller.scrollLeft <= 2;
+    const end = scroller.scrollLeft >= max - 2;
+    setEdges((prev) =>
+      prev.start === start && prev.end === end ? prev : { start, end },
+    );
+  }, []);
+
+  const scrollStrip = (direction: -1 | 1) => {
+    const scroller = scrollRef.current;
+    scroller?.scrollBy({
+      left: direction * scroller.clientWidth * 0.8,
+      behavior: "smooth",
+    });
+  };
+
+  // Runs again when `overflowing` changes, because the padding mode moves the line.
+  useEffect(() => {
+    const scroller = scrollRef.current;
+    const track = scroller?.querySelector<HTMLElement>("[data-film-track]");
+    if (!scroller || !track) return;
 
     const measure = () => {
-      const track = scroller.querySelector<HTMLElement>("[data-film-track]");
-      if (!track) return;
       const nodes = [
         ...track.querySelectorAll<HTMLElement>("[data-company-node]"),
       ];
@@ -131,65 +151,33 @@ export function CareerReel({ eras, primary, independent }: CareerReelProps) {
 
       const contentWidth =
         last.offsetLeft + last.offsetWidth - first.offsetLeft;
-      // Compare against the fit-mode content box (not snap-padding mode),
-      // so mode flips stay stable and don't lock into left-heavy scroll padding.
+      // Strip and track side padding, the same in both modes.
       const fitPad = 48;
       const available = Math.max(0, scroller.clientWidth - fitPad);
-      const overflowing = contentWidth > available + 2;
-      const wasOverflowing = scroller.dataset.overflowing === "true";
-      scroller.dataset.overflowing = overflowing ? "true" : "false";
-      if (!overflowing) scroller.scrollLeft = 0;
-      if (wasOverflowing !== overflowing) {
-        // Padding mode changed — one follow-up measure after layout settles.
-        requestAnimationFrame(() => {
-          const route = track.querySelector<HTMLElement>("[data-route-line]");
-          if (!route || !first || !last) return;
-          const trackRect = track.getBoundingClientRect();
-          const firstRect = first.getBoundingClientRect();
-          const lastRect = last.getBoundingClientRect();
-          const left =
-            firstRect.left + firstRect.width / 2 - trackRect.left;
-          const right =
-            lastRect.left + lastRect.width / 2 - trackRect.left;
-          route.style.left = `${left}px`;
-          route.style.width = `${Math.max(0, right - left)}px`;
-          route.style.right = "auto";
-        });
-        return;
-      }
+      setOverflowing(contentWidth > available + 2);
+      readEdges();
 
       const route = track.querySelector<HTMLElement>("[data-route-line]");
       if (route) {
-        const trackRect = track.getBoundingClientRect();
-        const firstRect = first.getBoundingClientRect();
-        const lastRect = last.getBoundingClientRect();
-        const left =
-          firstRect.left + firstRect.width / 2 - trackRect.left;
-        const right =
-          lastRect.left + lastRect.width / 2 - trackRect.left;
+        const left = first.offsetLeft + first.offsetWidth / 2;
+        const right = last.offsetLeft + last.offsetWidth / 2;
         route.style.left = `${left}px`;
         route.style.width = `${Math.max(0, right - left)}px`;
         route.style.right = "auto";
       }
     };
 
-    measure();
-    const ro = new ResizeObserver(() => {
-      measure();
-    });
+    // The observer reports once on observe, before the next paint.
+    const ro = new ResizeObserver(measure);
     ro.observe(scroller);
-    const track = scroller.querySelector("[data-film-track]");
-    if (track) ro.observe(track);
-    window.addEventListener("resize", measure);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener("resize", measure);
-    };
-  }, [primary]);
+    ro.observe(track);
+    return () => ro.disconnect();
+  }, [primary, overflowing, readEdges]);
 
   const runTransition = useCallback(
     (nextId: string, nextPath: Path) => {
       if (nextId === displayId && nextPath === displayPath) {
+        pending.current = null;
         if (nextPath === "main") centerNode(nextId);
         return;
       }
@@ -376,52 +364,28 @@ export function CareerReel({ eras, primary, independent }: CareerReelProps) {
 
   useEffect(() => {
     if (path === "main") centerNode(activeId);
-  }, [activeId, centerNode, path]);
+  }, [activeId, centerNode, overflowing, path]);
 
-  const step = useCallback(
-    (delta: number) => {
-      if (path === "independent") {
-        const index = indexOf(independent, activeId);
-        const next = Math.min(
-          Math.max(index + delta, 0),
-          independent.length - 1,
-        );
-        if (independent[next]) selectCompany(independent[next].id);
-        return;
-      }
-      const index = indexOf(primary, activeId);
-      const next = Math.min(Math.max(index + delta, 0), primary.length - 1);
-      if (primary[next]) selectCompany(primary[next].id);
-    },
-    [activeId, independent, path, primary, selectCompany],
-  );
+  const onTabListKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const focused = (event.target as HTMLElement).closest<HTMLElement>(
+      "[data-company-node]",
+    )?.dataset.companyNode;
+    if (!focused) return;
 
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      const chapter = document.getElementById("experience");
-      if (
-        !chapter?.contains(document.activeElement) &&
-        document.activeElement !== document.body
-      ) {
-        return;
-      }
-      if (event.key === "ArrowRight") {
-        event.preventDefault();
-        step(1);
-      } else if (event.key === "ArrowLeft") {
-        event.preventDefault();
-        step(-1);
-      } else if (event.key === "Home") {
-        event.preventDefault();
-        selectCompany(primary[0]?.id ?? DEFAULT_ID);
-      } else if (event.key === "End") {
-        event.preventDefault();
-        selectCompany(primary[primary.length - 1]?.id ?? DEFAULT_ID);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [primary, selectCompany, step]);
+    const ids = [...catalog.keys()];
+    const index = ids.indexOf(focused);
+    let next: string | undefined;
+    if (event.key === "ArrowRight") next = ids[(index + 1) % ids.length];
+    else if (event.key === "ArrowLeft") next = ids.at(index - 1);
+    else if (event.key === "Home") next = ids[0];
+    else if (event.key === "End") next = ids.at(-1);
+    if (!next) return;
+
+    event.preventDefault();
+    nodeRefs.current.get(next)?.focus();
+    selectCompany(next);
+  };
 
   useGSAP(
     () => {
@@ -429,8 +393,8 @@ export function CareerReel({ eras, primary, independent }: CareerReelProps) {
       if (incomingRef.current) gsap.set(incomingRef.current, { autoAlpha: 1 });
       if (signalRef.current) gsap.set(signalRef.current, { autoAlpha: 0 });
       requestAnimationFrame(() => {
-        centerNode(DEFAULT_ID);
-        requestAnimationFrame(() => centerNode(DEFAULT_ID));
+        centerNode(DEFAULT_ID, "instant");
+        requestAnimationFrame(() => centerNode(DEFAULT_ID, "instant"));
       });
     },
     { scope: rootRef },
@@ -454,31 +418,64 @@ export function CareerReel({ eras, primary, independent }: CareerReelProps) {
       data-path={path}
       data-reduced={reduced ? "true" : "false"}
     >
-      <p className={styles.direction} aria-hidden="true">
-        Earlier → Present
-      </p>
+      <div className={styles.direction}>
+        {overflowing ? (
+          <button
+            type="button"
+            className={styles.directionArrow}
+            aria-label="Show earlier jobs"
+            aria-disabled={edges.start}
+            onClick={() => scrollStrip(-1)}
+          >
+            <span aria-hidden="true">←</span>
+          </button>
+        ) : null}
+        <p aria-hidden="true">
+          {overflowing
+            ? `${primary.length} jobs · scroll for earlier`
+            : "Earlier → Present"}
+        </p>
+        {overflowing ? (
+          <button
+            type="button"
+            className={styles.directionArrow}
+            aria-label="Show newer jobs"
+            aria-disabled={edges.end}
+            onClick={() => scrollStrip(1)}
+          >
+            <span aria-hidden="true">→</span>
+          </button>
+        ) : null}
+      </div>
 
-      <CareerReelTrack
-        primary={primary}
-        selectedId={activeId}
-        path={path}
-        onSelect={selectCompany}
-        scrollRef={scrollRef}
-        progressRef={progressRef}
-        signalRef={signalRef}
-        registerNode={registerNode}
-      />
+      <div
+        className={styles.companyTabs}
+        role="tablist"
+        aria-label="Companies"
+        onKeyDown={onTabListKeyDown}
+      >
+        <CareerReelTrack
+          primary={primary}
+          selectedId={activeId}
+          path={path}
+          onSelect={selectCompany}
+          scrollRef={scrollRef}
+          progressRef={progressRef}
+          signalRef={signalRef}
+          registerNode={registerNode}
+          overflowing={overflowing}
+          edges={edges}
+          onScroll={readEdges}
+        />
 
-      <CareerIndependentTrack
-        entries={independent}
-        selectedId={activeId}
-        path={path}
-        onSelect={selectCompany}
-      />
-
-      {displayPath !== "independent" ? (
-        <p className={styles.eraContext}>{eraLabel}</p>
-      ) : null}
+        <CareerIndependentTrack
+          entries={independent}
+          selectedId={activeId}
+          path={path}
+          onSelect={selectCompany}
+          registerNode={registerNode}
+        />
+      </div>
 
       <div
         className={[
@@ -496,12 +493,8 @@ export function CareerReel({ eras, primary, independent }: CareerReelProps) {
         className={styles.storyStage}
         id="career-story-panel"
         role="tabpanel"
-        aria-live="polite"
-        aria-labelledby={labelId}
+        aria-labelledby={`career-node-${displayEntry.id}`}
       >
-        <span id={labelId} className={styles.srOnly}>
-          {displayEntry.companyShortName ?? displayEntry.company}
-        </span>
         <div className={styles.storyStack}>
           <div
             ref={outgoingRef}

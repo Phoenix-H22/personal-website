@@ -1,3 +1,5 @@
+import { ORBIT_COUNTS } from "@/lib/portfolio/projects/orbit-systems";
+
 export const ADAPTIVE_HERO_CONTENT = {
   identity: "SOFTWARE ENGINEER",
   // Retained for the content contract/test. The hero now renders a single,
@@ -5,6 +7,16 @@ export const ADAPTIVE_HERO_CONTENT = {
   // shown in the UI.
   eyebrow: "BUILDING PRODUCTION SOFTWARE SINCE 2021",
   name: "Abdalrhman M. Alkady",
+  location:
+    "Based in Egypt. Open to remote work, or relocation to Saudi Arabia or the UAE.",
+  stack:
+    "Laravel, PHP, Node.js, Python, MySQL, PostgreSQL, Redis, Vue, React, Next.js, Flutter, Docker",
+  proof: [
+    `${ORBIT_COUNTS.total} systems built`,
+    `${ORBIT_COUNTS.live} live today`,
+    `${ORBIT_COUNTS.own} products of my own`,
+    "20K average monthly orders at Mohssilh",
+  ],
   // Desktop/tablet presence: short stacked belief lines under the name.
   statement: [
     "I learn the system,",

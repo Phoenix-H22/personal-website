@@ -18,14 +18,14 @@ export function OriginChapter({ education }: OriginChapterProps) {
     >
       <div className={styles.originContent}>
         <div className={styles.originIntro}>
-          <ChapterMarker index="03" label="Origin" />
-          <p className={chapStyles.eyebrow}>Education</p>
-          <h2 id="origin-heading" className={chapStyles.heading}>
+          <ChapterMarker label="Education" headingId="origin-heading" />
+          <p className={styles.originStatement}>
             Where the engineering mindset started.
-          </h2>
+          </p>
           <p className={chapStyles.subheading}>
-            From STEM scientific thinking and problem-solving into a computer
-            and AI foundation built for shipping real systems.
+            I went from a STEM school, with its focus on science and
+            problem-solving, to a degree in computers and artificial
+            intelligence.
           </p>
         </div>
 

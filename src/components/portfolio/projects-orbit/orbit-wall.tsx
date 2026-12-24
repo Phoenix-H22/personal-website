@@ -1,70 +1,80 @@
 "use client";
 
 import {
-  ORBIT_SYSTEMS,
-  statusTone,
-  systemThumb,
-  systemTier,
+  ORBIT_COUNTS,
+  isFounderBuilt,
   type OrbitSystem,
-  type OrbitTier,
 } from "@/lib/portfolio/projects/orbit-systems";
+import { projectPath } from "@/lib/portfolio/projects/project-routes";
 import { LazyMedia } from "@/components/portfolio/media/lazy-media";
-import { formatIndex } from "@/components/portfolio/projects-orbit/orbit-utils";
+import {
+  hoverHandlers,
+  onPlainClick,
+  projectNumber,
+  statusTone,
+  tileId,
+} from "@/components/portfolio/projects-orbit/orbit-utils";
 import styles from "@/styles/portfolio/projects-orbit.module.scss";
 
 interface OrbitWallProps {
-  systems: OrbitSystem[];
-  focusSlug: string | null;
-  hintText: string;
+  systems: readonly OrbitSystem[];
+  /** The project the visitor points at. The sweep never lights a tile. */
+  hoverSlug: string | null;
   onOpen: (slug: string) => void;
   onHover: (slug: string | null) => void;
+  onShowAll: () => void;
 }
 
-const TIER_TAGS: Record<OrbitTier, string> = { 0: "FNDR", 1: "LIVE", 2: "DONE" };
-
-const GLOBAL_INDEX = new Map<string, number>(
-  ORBIT_SYSTEMS.map((system, index) => [system.slug, index]),
-);
-
-/** CCTV-style "monitor wall" — every visible system as a live channel. */
-export function OrbitWall({ systems, focusSlug, hintText, onOpen, onHover }: OrbitWallProps) {
+/** CCTV-style "monitor wall": every visible project as a picture tile. */
+export function OrbitWall({
+  systems,
+  hoverSlug,
+  onOpen,
+  onHover,
+  onShowAll,
+}: OrbitWallProps) {
+  const { total } = ORBIT_COUNTS;
   return (
-    <section className={styles.wallSection} aria-label="All systems">
-      <p className={styles.wallHead}>
-        <span>Monitor wall — {systems.length} channels</span>
-        <span className={styles.line} aria-hidden="true" />
-        <span>{hintText}</span>
-      </p>
-      {systems.length === 0 ? (
-        <p className={styles.empty} role="status">
-          No systems match this filter
+    <section className={styles.wallSection} aria-label="Project list">
+      <div className={styles.wallHead}>
+        <p role="status">
+          {systems.length === total
+            ? `All ${total} projects`
+            : `${systems.length} of ${total} projects`}
         </p>
+        <span className={styles.line} aria-hidden="true" />
+        <p>Open one for its case study</p>
+      </div>
+      {systems.length === 0 ? (
+        <div className={styles.empty}>
+          <p>No projects match these filters.</p>
+          <button type="button" className={styles.showAll} onClick={onShowAll}>
+            Show all
+          </button>
+        </div>
       ) : (
-        <div className={styles.wall}>
-          {systems.map((system) => {
-            const tier = systemTier(system);
-            const founder = tier === 0;
-            const index = GLOBAL_INDEX.get(system.slug) ?? 0;
-            return (
-              <button
-                key={system.slug}
-                type="button"
+        <ul className={styles.wall}>
+          {systems.map((system) => (
+            <li key={system.slug}>
+              <a
+                id={tileId(system.slug)}
+                href={projectPath(system.slug)}
                 className={styles.tile}
-                data-active={focusSlug === system.slug}
-                aria-label={`Open ${system.name} dossier`}
-                onClick={() => onOpen(system.slug)}
-                onMouseEnter={() => onHover(system.slug)}
-                onMouseLeave={() => onHover(null)}
-                onFocus={() => onHover(system.slug)}
+                data-active={hoverSlug === system.slug}
+                onClick={onPlainClick(() => onOpen(system.slug))}
+                onFocus={(event) => {
+                  if (event.currentTarget.matches(":focus-visible")) onHover(system.slug);
+                }}
                 onBlur={() => onHover(null)}
+                {...hoverHandlers(system.slug, onHover)}
               >
                 <span className={styles.screen}>
                   <span className={styles.screenCover}>
                     <LazyMedia
-                      src={systemThumb(system.slug)}
+                      src={system.thumb.src}
                       alt=""
                       fill
-                      sizes="(max-width: 700px) 45vw, 11rem"
+                      sizes="(max-width: 700px) 45vw, 17rem"
                       loading="lazy"
                     />
                   </span>
@@ -73,24 +83,28 @@ export function OrbitWall({ systems, focusSlug, hintText, onOpen, onHover }: Orb
                   <span className={styles.screenHeader}>
                     <span
                       className={styles.led}
-                      data-tone={statusTone(system.status)}
-                      data-founder={founder}
+                      data-tone={statusTone(system)}
+                      data-founder={isFounderBuilt(system)}
                       aria-hidden="true"
                     />
-                    <span>{formatIndex(index)}</span>
-                    <span className={styles.screenTag} data-tier={tier}>
-                      {TIER_TAGS[tier]}
+                    <span aria-hidden="true">{projectNumber(system.slug)}</span>
+                    <span className={styles.screenTag} data-tone={statusTone(system)}>
+                      {system.status}
                     </span>
                   </span>
                   <span className={styles.screenName}>{system.name}</span>
                   <span className={styles.bracketTL} aria-hidden="true" />
                   <span className={styles.bracketBR} aria-hidden="true" />
+                </span>{" "}
+                <span className={styles.tileSummary}>{system.summary}</span>{" "}
+                <span className={styles.tileOwner} data-founder={isFounderBuilt(system)}>
+                  {system.ownership}
+                  {system.statusNote ? `. ${system.statusNote}` : null}
                 </span>
-                <span className={styles.tileMetric}>{system.metric}</span>
-              </button>
-            );
-          })}
-        </div>
+              </a>
+            </li>
+          ))}
+        </ul>
       )}
     </section>
   );

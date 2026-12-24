@@ -1,6 +1,5 @@
 import type { ContentAsset } from "@/content/education";
 import { portfolioAssets } from "@/content/portfolio-assets";
-import type { CanonicalProjectSlug } from "@/lib/portfolio/projects/canonical-projects";
 
 export type ExperienceKind =
   | "employment"
@@ -40,13 +39,9 @@ export type ExperienceSource = {
 
 /** What the Career section on the home page prints for a role. */
 export type ExperienceHomepageCopy = {
-  /** Shown instead of `company` when that carries a second name or product. */
-  name?: string;
-  /** Follows the dates, for example "remote" or "Riyadh". */
-  place?: string;
   paragraphs: string[];
-  /** Case studies of work done in this role. */
-  projects?: CanonicalProjectSlug[];
+  /** An earlier, separate period at the same company. */
+  previously?: { label: string; period: string; result: string };
   /** The mark is drawn in dark ink, so it needs a white tile. */
   logoOnWhite?: boolean;
 };
@@ -97,6 +92,12 @@ export type CareerEra = {
 const RESUME = "docs/source/Abdalrhman_M_Alkady_Resume_2026-07-13.pdf";
 const LINKEDIN = "docs/source/Abdalrhman_Alkady_LinkedIn_Export.pdf";
 
+/**
+ * `portfolioAssets.companies.kayanac` is the white artwork, which disappears on
+ * a white tile. This is the same mark in its original dark ink.
+ */
+const KAYANAC_LOGO = "/images/companies/kayanac.webp";
+
 function companyLogo(
   path: string | null | undefined,
   alt: string,
@@ -130,19 +131,26 @@ export const experience: ExperienceEntry[] = [
     summary:
       "Rejoined Kayanac ERP after an earlier 2025 contract, continuing work on its ERP platform and operational workflows.",
     homepage: {
-      name: "Kayanac",
-      place: "remote",
       paragraphs: [
         "I work on the ERP: HR, payroll, CRM, attendance, transportation and notifications.",
       ],
+      previously: {
+        label: "Previously at Kayanac",
+        period: "Mar 2025 – Jun 2025 · Contract",
+        result:
+          "Six ERP modules for 2,000 employees, with about 60% fewer operational errors.",
+      },
       logoOnWhite: true,
     },
-    highlights: [],
+    highlights: [
+      "Back full-time since August 2026",
+      "Continuing the same ERP platform and its operational workflows",
+    ],
     outcomes: [],
     technologies: ["Laravel", "MySQL", "ERP"],
     companyUrl: null,
     linkedinSourceUrl: null,
-    logo: companyLogo(portfolioAssets.companies.kayanac, "Kayanac ERP"),
+    logo: companyLogo(KAYANAC_LOGO, "Kayanac ERP"),
     confidentiality: "client-confidential",
     publicationLevel: "primary",
     featured: true,
@@ -182,15 +190,8 @@ export const experience: ExperienceEntry[] = [
     summary:
       "Rejoined Theqah part-time, then transitioned to full-time as project scope expanded. Worked on multiple production projects under Theqah management and collaborated directly with the CEO on requirements, delivery, and release support.",
     homepage: {
-      place: "Riyadh",
       paragraphs: [
         "I built backends for connected machines: smart lockers, medicine vending, chocolate vending, telecom kiosks and an AI photo station.",
-      ],
-      projects: [
-        "smart-lockers-platform",
-        "wasfaty-smart-vending",
-        "chocolate-smart-vending",
-        "sim-express",
       ],
     },
     highlights: [
@@ -250,18 +251,17 @@ export const experience: ExperienceEntry[] = [
     summary:
       "Designed and maintained backend services for a multi-merchant reporting and reconciliation platform integrated with Salla APIs — including queues, webhooks, MySQL optimization, and production support.",
     homepage: {
-      name: "Mohssilh",
       paragraphs: [
-        "I worked on a commerce platform with 200 registered merchants and an average of 20K orders a month. I also built Smart Analyst, an Arabic assistant that answers merchants' questions from their own orders, products and customer data, using OpenAI and Gemini.",
+        "I worked on reporting and reconciliation for online stores, connected to Salla. I also built Smart Analyst, an Arabic assistant that answers merchants' questions from their own orders, products and customer data, using OpenAI and Gemini.",
         "It streams answers as they are written, and uses signed internal APIs, session tokens and rate limits for each store.",
       ],
       logoOnWhite: true,
     },
     highlights: [
       "Reliable synchronization with queues, Redis caching, and webhook handling",
-      "Product-sales reporting workflow materially optimized",
       "Webhook failure rate reduced to nearly zero",
       "Zero downtime maintained across a three-month period",
+      "Product-sales reporting workflow optimized",
     ],
     outcomes: [
       "200 registered merchants",
@@ -326,9 +326,8 @@ export const experience: ExperienceEntry[] = [
     summary:
       "Contract engagement building ERP modules across HR/employee management, attendance, biometric/fingerprint integration, payroll, CRM, transportation pricing, GPS workflows, and notifications.",
     homepage: {
-      name: "Kayanac",
       paragraphs: [
-        "Six ERP modules for 2,000 employees, with about 60% fewer operational errors.",
+        "On a fixed-term contract, I built six ERP modules that replaced manual operational work with structured workflows.",
       ],
       logoOnWhite: true,
     },
@@ -340,7 +339,7 @@ export const experience: ExperienceEntry[] = [
     ],
     outcomes: [
       "ERP used by 2,000 active employees",
-      "Achieved ~60% reduction in operational error rates",
+      "About 60% fewer operational errors",
     ],
     technologies: [
       "Laravel",
@@ -352,7 +351,7 @@ export const experience: ExperienceEntry[] = [
     ],
     companyUrl: null,
     linkedinSourceUrl: null,
-    logo: companyLogo(portfolioAssets.companies.kayanac, "Kayanac ERP"),
+    logo: companyLogo(KAYANAC_LOGO, "Kayanac ERP"),
     confidentiality: "client-confidential",
     publicationLevel: "primary",
     featured: true,
@@ -391,7 +390,9 @@ export const experience: ExperienceEntry[] = [
     summary:
       "Built and maintained education and payment systems with reliability and checkout performance as primary concerns. Face-recognition payment work for a school canteen (Fushati) was completed but not adopted in production.",
     homepage: {
-      paragraphs: ["My first period with the company."],
+      paragraphs: [
+        "My first period with the company. I built and maintained education and payment systems, with a focus on reliability and checkout speed.",
+      ],
     },
     highlights: [
       "Education and payment system delivery",
@@ -447,7 +448,7 @@ export const experience: ExperienceEntry[] = [
       "Built and maintained a multi-tenant e-commerce SaaS platform with Laravel, Livewire, and Tailwind.",
     homepage: {
       paragraphs: [
-        "Laravel and Livewire features for stores, orders, inventory and payments.",
+        "I built Laravel and Livewire features for stores, orders, inventory and payments on a multi-tenant e-commerce platform.",
       ],
     },
     highlights: [
@@ -496,7 +497,7 @@ export const experience: ExperienceEntry[] = [
     summary:
       "Contract engagement focused on API development and product stabilization across SaaS, CRM, and social application surfaces.",
     homepage: {
-      paragraphs: ["APIs and features for SaaS, CRM and social apps."],
+      paragraphs: ["I built APIs and features for SaaS, CRM and social apps."],
       logoOnWhite: true,
     },
     highlights: [
@@ -778,6 +779,11 @@ export const experience: ExperienceEntry[] = [
       "Independent client delivery across backends, integrations, and web products under a personal Upwork profile.",
     summary:
       "Freelance Software Engineer track for selected client systems and remote delivery. Separate from Phoenix Tech’s. Career emphasizes duration and progression — the Upwork Top Rated credential sits in the lower social-proof section, not the hero.",
+    homepage: {
+      paragraphs: [
+        "I build backends, integrations and web products for clients on Upwork, alongside my main jobs.",
+      ],
+    },
     highlights: [
       "Top Rated freelance delivery track",
       "Selected client systems across Laravel and modern frontends",
@@ -1101,7 +1107,7 @@ export const careerEras: CareerEra[] = [
   },
   {
     id: "owning-production-systems",
-    title: "ERP & operations",
+    title: "Production systems",
     period: "2024 – Present",
     proposition: "Integrations, reliability, and production delivery.",
     description:

@@ -4,7 +4,7 @@
   --orbit-ink: #f4f7fb;
   --orbit-body: #cfdae3;
   --orbit-muted: #8ea6b4;
-  --orbit-faint: #6f7d90;
+  --orbit-faint: #8ea6b4;
   --orbit-line: rgb(139 171 204 / 14%);
   --orbit-mono: var(--font-mono), ui-monospace, monospace;
 
@@ -30,8 +30,8 @@
   list-style: none;
   color: var(--orbit-faint);
   font-family: var(--orbit-mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.12em;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -60,13 +60,12 @@
 }
 
 .kicker,
-.sectionLabel,
-.mechanicCode {
+.sectionLabel {
   margin: 0;
   color: var(--orbit-faint);
   font-family: var(--orbit-mono);
-  font-size: 0.58rem;
-  letter-spacing: 0.14em;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -87,10 +86,6 @@
   background: #91d98a;
 }
 
-.statusDot[data-tone="active"] {
-  background: #78aefb;
-}
-
 .statusDot[data-founder="true"] {
   box-shadow: 0 0 0 3px rgb(49 230 208 / 22%);
 }
@@ -99,7 +94,6 @@
 .prose h2,
 .mechanics h2,
 .architecture h2,
-.metrics h2,
 .stack h2 {
   margin: 0.35rem 0 0;
   color: var(--orbit-ink);
@@ -143,8 +137,8 @@
 .meta dt {
   color: var(--orbit-faint);
   font-family: var(--orbit-mono);
-  font-size: 0.56rem;
-  letter-spacing: 0.12em;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -170,7 +164,7 @@
 .heroMedia figcaption {
   margin-top: 0.65rem;
   color: var(--orbit-muted);
-  font-size: 0.82rem;
+  font-size: 0.875rem;
   line-height: 1.45;
 }
 
@@ -178,7 +172,6 @@
 .split,
 .mechanics,
 .architecture,
-.metrics,
 .stack {
   margin-top: 2.75rem;
 }
@@ -186,7 +179,6 @@
 .prose h2,
 .mechanics h2,
 .architecture h2,
-.metrics h2,
 .stack h2 {
   font-size: clamp(1.35rem, 2.4vw, 1.8rem);
   line-height: 1.15;
@@ -236,7 +228,7 @@
 
 .numbers li span:last-child {
   color: var(--orbit-muted);
-  font-size: 0.78rem;
+  font-size: 0.875rem;
 }
 
 .mechanics ol {
@@ -279,27 +271,6 @@
   background: #050b12;
 }
 
-.metrics dl {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-  gap: 1rem;
-  margin: 1.1rem 0 0;
-}
-
-.metrics dt {
-  color: var(--orbit-ink);
-  font-size: 1.4rem;
-  font-weight: 650;
-  letter-spacing: -0.03em;
-}
-
-.metrics dd {
-  margin: 0.25rem 0 0;
-  color: var(--orbit-muted);
-  font-size: 0.82rem;
-  line-height: 1.45;
-}
-
 .stack ul {
   display: flex;
   flex-wrap: wrap;
@@ -314,7 +285,7 @@
   border: 1px solid var(--orbit-line);
   border-radius: 999px;
   color: var(--orbit-body);
-  font-size: 0.82rem;
+  font-size: 0.875rem;
 }
 
 .actions {
@@ -328,11 +299,11 @@
 .mapLink {
   display: inline-flex;
   align-items: center;
-  min-height: 2.5rem;
+  min-height: 2.75rem;
   padding: 0 1.1rem;
   border-radius: 0.55rem;
   font-family: var(--orbit-mono);
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -382,7 +353,7 @@
   place-items: center;
   color: var(--orbit-muted);
   font-family: var(--orbit-mono);
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -394,8 +365,8 @@
 .sequence span {
   color: var(--orbit-faint);
   font-family: var(--orbit-mono);
-  font-size: 0.58rem;
-  letter-spacing: 0.12em;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 

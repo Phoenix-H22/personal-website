@@ -1,28 +1,13 @@
-import { AdaptiveStackLens } from "@/components/portfolio/hero/adaptive-stack-lens";
+import { Fragment } from "react";
+
 import { HeroPromoVideo } from "@/components/portfolio/hero/hero-promo-video";
 import { LivingToolchain } from "@/components/portfolio/hero/living-toolchain";
 import { RecruiterBriefSection } from "@/components/portfolio/recruiter/recruiter-brief-section";
 import { ADAPTIVE_HERO_CONTENT } from "@/lib/portfolio/adaptive-hero";
-import { DEFAULT_ADAPTIVE_STACK_LENS_SLUG } from "@/lib/portfolio/adaptive-stack-lens";
-import {
-  getAdaptiveStackLensProjects,
-  getWorkIndexProjects,
-} from "@/lib/portfolio/projects";
 import { RECRUITER_PROFILE } from "@/lib/portfolio/recruiter-profile";
 import styles from "@/styles/portfolio/adaptive-engineer-hero.module.scss";
 
-export async function AdaptiveEngineerHero() {
-  const [projects, lensModes] = await Promise.all([
-    getWorkIndexProjects(),
-    getAdaptiveStackLensProjects(),
-  ]);
-  const founderBuiltCount = projects.filter(
-    ({ ownershipType }) => ownershipType === "founder-built",
-  ).length;
-  if (projects.length !== 13 || founderBuiltCount !== 3) {
-    throw new Error("Adaptive hero requires verified production evidence");
-  }
-
+export function AdaptiveEngineerHero() {
   return (
     <section
       id="proof-stage"
@@ -40,6 +25,7 @@ export async function AdaptiveEngineerHero() {
             <h1 id="adaptive-hero-name" className={styles.name}>
               {ADAPTIVE_HERO_CONTENT.name}
             </h1>
+            <p className={styles.locationLine}>{ADAPTIVE_HERO_CONTENT.location}</p>
             {/* Desktop/tablet: belief stack + support linked by a left rail.
                 Mobile: one compact manifesto paragraph (CSS swaps visibility). */}
             <div className={styles.beliefRail}>
@@ -63,34 +49,29 @@ export async function AdaptiveEngineerHero() {
             </div>
             <p className={styles.manifesto}>{ADAPTIVE_HERO_CONTENT.manifesto}</p>
             <LivingToolchain />
+            <p className={styles.stackLine}>{ADAPTIVE_HERO_CONTENT.stack}</p>
 
             <p className={styles.proofRibbon} data-proof-ribbon>
-              <strong>{projects.length} PRODUCTION SYSTEMS</strong>
-              <span aria-hidden="true">·</span>
-              <strong>{founderBuiltCount} FOUNDER-BUILT PRODUCTS</strong>
-              <span aria-hidden="true">·</span>
-              <strong>20K AVG MONTHLY ORDERS IN PRODUCTION</strong>
+              {ADAPTIVE_HERO_CONTENT.proof.map((fact, index) => (
+                <Fragment key={fact}>
+                  {index > 0 ? " " : null}
+                  <strong>{fact}</strong>
+                </Fragment>
+              ))}
             </p>
 
             <nav className={styles.actions} aria-label="Portfolio actions">
               <a className={styles.primaryAction} href="#work">
-                EXPLORE THE SYSTEMS
+                See my projects
               </a>
               <RecruiterBriefSection />
               <a className={styles.resumeAction} href={RECRUITER_PROFILE.resume} download>
-                Resume <span aria-hidden="true">↗</span>
+                Resume (PDF)
               </a>
             </nav>
           </div>
 
-          {/* Right column: promo video. The original Adaptive Stack Lens is
-              kept mounted (styles + animation untouched) but hidden behind it. */}
-          <HeroPromoVideo>
-            <AdaptiveStackLens
-              modes={lensModes}
-              defaultSlug={DEFAULT_ADAPTIVE_STACK_LENS_SLUG}
-            />
-          </HeroPromoVideo>
+          <HeroPromoVideo />
         </div>
       </div>
     </section>

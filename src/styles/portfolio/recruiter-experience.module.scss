@@ -27,13 +27,13 @@
   margin: 0;
   color: var(--phase-d-accent);
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.6rem;
-  letter-spacing: 0.14em;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
 }
 
 .briefRail span {
-  color: #8093a8;
-  font-size: 0.78rem;
+  color: #8ea6b4;
+  font-size: 0.875rem;
 }
 
 // ---- Trigger ----------------------------------------------------------------
@@ -51,7 +51,7 @@
   background: rgb(49 230 208 / 7%);
   color: #e8f3f4;
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.68rem;
+  font-size: 0.875rem;
   font-weight: 620;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -61,6 +61,12 @@
     border-color 200ms ease,
     background 200ms ease,
     box-shadow 220ms ease;
+}
+
+// The hero sizes its action buttons from its own sheet. Keep this label readable
+// there too; the height stays with the hero, so all its buttons match.
+.briefRail .briefTrigger {
+  font-size: 0.875rem;
 }
 
 .briefTriggerPlay {
@@ -85,7 +91,6 @@
 
 .briefTrigger:focus-visible,
 .briefClose:focus-visible,
-.briefPlay:focus-visible,
 .briefCtrl:focus-visible,
 .briefCta a:focus-visible,
 .socialProof a:focus-visible {
@@ -98,6 +103,7 @@
 .briefDialog {
   width: min(46rem, calc(100vw - 2rem));
   max-width: none;
+  max-height: none; // the stage below owns the limit
   margin: auto;
   padding: 0;
   overflow: hidden;
@@ -120,7 +126,15 @@
   display: flex;
   flex-direction: column;
   min-height: min(34rem, calc(100dvh - 3rem));
+  // Header and controls keep their size; the body takes what is left and scrolls.
+  max-height: calc(100dvh - 2rem);
   padding: clamp(1rem, 3vw, 1.6rem);
+}
+
+.briefSegs,
+.briefTop,
+.briefControls {
+  flex: none;
 }
 
 .briefSegs {
@@ -150,18 +164,20 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.5rem;
   margin-top: 0.85rem;
 }
 
 .briefEyebrow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0 0.5rem;
   margin: 0;
   color: var(--phase-d-accent);
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.58rem;
-  letter-spacing: 0.16em;
+  font-size: min(0.75rem, 3.6vw);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
@@ -171,14 +187,16 @@
 }
 
 .briefClose {
-  padding: 0.4rem 0.7rem;
+  flex: none;
+  min-height: min(2.75rem, 52px);
+  padding: 0 0.9em;
   border: 1px solid rgb(139 171 204 / 34%);
   border-radius: 0.45rem;
   background: rgb(3 6 11 / 40%);
   color: #cdd9e5;
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.58rem;
-  letter-spacing: 0.12em;
+  font-size: min(0.875rem, 4.4vw);
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   cursor: pointer;
   transition: border-color 160ms ease, background 160ms ease, color 160ms ease;
@@ -189,34 +207,38 @@
   color: var(--phase-d-accent);
 }
 
-.briefZone {
+.briefAnnounce {
   position: absolute;
-  z-index: 1;
-  top: 3.5rem;
-  bottom: 4.5rem;
-  width: 22%;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-}
-
-.briefZoneLeft {
-  left: 0;
-}
-
-.briefZoneRight {
-  right: 0;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .briefBody {
   position: relative;
-  z-index: 0;
-  flex: 1;
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 0.7rem;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: clamp(1.25rem, 4vw, 2.5rem) clamp(0.5rem, 3vw, 2rem);
+}
+
+.briefBody:focus-visible {
+  outline: 2px solid var(--phase-d-accent);
+  outline-offset: -2px;
+}
+
+// Auto margins centre a short beat and let a tall one start at the top.
+.briefBeat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin-block: auto;
   animation: brief-in 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -224,8 +246,8 @@
   margin: 0;
   color: #8ea6b4;
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.6rem;
-  letter-spacing: 0.16em;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
@@ -237,6 +259,7 @@
   font-weight: 600;
   letter-spacing: -0.04em;
   line-height: 1.05;
+  overflow-wrap: anywhere;
   text-wrap: balance;
 }
 
@@ -278,19 +301,17 @@
 .briefProof dd {
   margin: 0.25rem 0 0;
   color: #aab9c8;
-  font-size: 0.72rem;
+  font-size: 0.875rem;
   line-height: 1.4;
 }
 
 .briefProof dd span {
   display: block;
   margin-top: 0.1rem;
-  color: #61758b;
+  color: #8ea6b4;
 }
 
 .briefCta {
-  position: relative;
-  z-index: 2;
   display: flex;
   flex-direction: column;
   gap: 0.95rem;
@@ -301,8 +322,8 @@
   margin: 0;
   color: #8ea6b4;
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.62rem;
-  letter-spacing: 0.05em;
+  font-size: 0.875rem;
+  letter-spacing: 0;
   line-height: 1.6;
 }
 
@@ -329,8 +350,8 @@
   border-radius: 0.6rem;
   color: #dce6ef;
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.64rem;
-  letter-spacing: 0.06em;
+  font-size: 0.875rem;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   text-decoration: none;
   transition:
@@ -392,44 +413,66 @@
 }
 
 .briefControls {
-  position: relative;
-  z-index: 2;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0.6rem;
-  margin-top: auto;
+  gap: 0.5rem 1.25rem;
   padding-top: 1rem;
 }
 
-.briefCtrl,
-.briefPlay {
-  padding: 0.5rem 0.9rem;
+.briefTransport,
+.briefQuick {
+  display: flex;
+  align-items: center;
+  gap: min(0.5rem, 2vw);
+}
+
+// Keeps its space, so the controls do not move on the last beat.
+.briefQuick[data-hidden="true"] {
+  visibility: hidden;
+}
+
+// Sizes are capped so the row still fits a phone with an enlarged base font.
+.briefCtrl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-width: min(2.75rem, 52px);
+  min-height: min(2.75rem, 52px);
+  padding: 0 0.7em;
   border: 1px solid rgb(139 171 204 / 30%);
   border-radius: 0.45rem;
   background: rgb(3 6 11 / 40%);
   color: #cfdae3;
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.6rem;
-  letter-spacing: 0.1em;
+  font-size: min(0.875rem, 4.2vw);
+  letter-spacing: 0.02em;
+  text-decoration: none;
   text-transform: uppercase;
   cursor: pointer;
   transition: border-color 160ms ease, background 160ms ease, color 160ms ease;
 }
 
-.briefCtrl:disabled {
-  opacity: 0.35;
+.briefCtrl .briefCtaIcon {
+  width: 1.15em;
+  height: 1.15em;
+}
+
+.briefCtrl[aria-disabled="true"] {
+  border-color: rgb(139 171 204 / 14%);
+  color: #61758b;
   cursor: default;
 }
 
-.briefCtrl:not(:disabled):hover,
-.briefPlay:hover {
+.briefCtrl:not([aria-disabled="true"]):hover {
   border-color: rgb(49 230 208 / 55%);
   color: var(--phase-d-accent);
 }
 
 .briefPlay {
-  min-width: 7rem;
+  min-width: 8em;
   border-color: rgb(49 230 208 / 45%);
   background: rgb(49 230 208 / 8%);
   color: var(--phase-d-accent);
@@ -446,7 +489,7 @@
   }
 }
 
-// ---- Social proof (unchanged) -----------------------------------------------
+// ---- Social proof (Upwork band) ---------------------------------------------
 
 .socialProof {
   padding: clamp(4rem, 9vw, 8rem) clamp(1rem, 5vw, 5rem);
@@ -454,11 +497,12 @@
 }
 
 .socialProof h2 {
-  margin: 0.8rem 0 0;
+  margin: 0.8rem 0 1.25rem;
   color: #f5f8fb;
-  font-size: clamp(2.25rem, 5.5vw, 5.6rem);
-  letter-spacing: -0.06em;
-  line-height: 0.94;
+  font-size: clamp(min(2.25rem, 11vw), 5.5vw, 5.6rem);
+  font-weight: 570;
+  letter-spacing: -0.045em;
+  line-height: 1;
   text-wrap: balance;
 }
 
@@ -469,9 +513,25 @@
 }
 
 .socialProof a {
-  color: var(--phase-d-accent);
-  font-size: 0.72rem;
-  text-underline-offset: 0.25rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  margin-top: 1.5rem;
+  padding: 0.6rem 1.25rem;
+  border: 1px solid rgb(49 230 208 / 42%);
+  border-radius: 0.55rem;
+  background: rgb(49 230 208 / 7%);
+  color: #e8f3f4;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.875rem;
+  text-decoration: none;
+  transition: border-color 200ms ease, background 200ms ease;
+}
+
+.socialProof a:hover {
+  border-color: rgb(49 230 208 / 72%);
+  background: rgb(49 230 208 / 13%);
 }
 
 .socialProof {
@@ -499,8 +559,8 @@
 
 .socialProof dd {
   margin: 0.2rem 0 0;
-  color: #778ca1;
-  font-size: 0.72rem;
+  color: #8ea6b4;
+  font-size: 0.875rem;
 }
 
 // ---- Responsive -------------------------------------------------------------
@@ -516,6 +576,12 @@
     width: 100%;
   }
 
+  // Shares its row with the resume button in the hero.
+  .briefRail .briefTrigger {
+    padding-inline: 0.8rem;
+    letter-spacing: 0.02em;
+  }
+
   .briefDialog {
     width: 100%;
     margin: auto 0 0;
@@ -523,7 +589,7 @@
   }
 
   .briefStage {
-    min-height: min(82dvh, 40rem);
+    min-height: min(82dvh, 40rem, calc(100dvh - 3rem));
     padding-bottom: calc(1rem + env(safe-area-inset-bottom));
   }
 
@@ -543,14 +609,42 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .briefTrigger,
-  .briefDialog,
-  .briefBody,
-  .briefCtrl,
-  .briefPlay {
-    transition: none;
-    animation: none;
+// Phone in landscape: spend the height on the text.
+@media (max-height: 30rem) {
+  .briefStage {
+    padding-block: 0.6rem calc(0.6rem + env(safe-area-inset-bottom));
+    max-height: calc(100dvh - 1rem);
+  }
+
+  .briefTop {
+    margin-top: 0.4rem;
+  }
+
+  .briefBody {
+    padding-block: 0.6rem;
+  }
+
+  .briefControls {
+    padding-top: 0.5rem;
+  }
+}
+
+// Short and narrow, such as a page zoomed to 400%: icons only, on one row.
+@media (max-height: 30rem) and (max-width: 32rem) {
+  .briefControls,
+  .briefTransport,
+  .briefQuick {
+    flex-wrap: nowrap;
+    gap: 0.35rem;
+  }
+
+  .briefCtrl {
+    min-width: 2.75rem;
+    padding: 0;
+  }
+
+  .briefWord {
+    display: none;
   }
 }
 

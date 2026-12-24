@@ -9,56 +9,18 @@ interface ExperienceStoryProps {
   eraLabel?: string;
 }
 
-function ownershipStatement(
-  entry: ExperienceEntry,
-  path: "main" | "independent",
-) {
-  if (path === "independent") {
-    if (entry.id === "phoenix-techs") {
-      return "Independent product and engineering studio — long-running ownership across product and client systems.";
-    }
-    if (entry.id === "upwork-freelance") {
-      return "Independent responsibility across international client delivery and remote product work.";
-    }
-  }
-  return entry.mission;
-}
-
-function highlightsFor(
-  entry: ExperienceEntry,
-  path: "main" | "independent",
-) {
-  if (entry.id === "upwork-freelance" && path === "independent") {
-    return [
-      "Independent client delivery across product backends",
-      "Global and remote product engineering",
-      "Ownership progression across engagements",
-    ];
-  }
-  const limit =
-    entry.era === "entering-production"
-      ? 2
-      : entry.era === "owning-production-systems"
-        ? 3
-        : 3;
+function highlightsFor(entry: ExperienceEntry) {
   return entry.highlights
     .filter((item) => !/top rated|100%\s*jss|job success/i.test(item))
-    .slice(0, limit);
+    .slice(0, 3);
 }
 
 function splitProof(value: string) {
   const match = value.match(
-    /(\d[\d,]*(?:\.\d+)?%?\+?|\d[\d,]*K\+?)\s+(.+)$/i,
+    /((?:about )?\d[\d,]*(?:\.\d+)?%?\+?|\d[\d,]*K\+?)\s+(.+)$/i,
   );
   if (!match) return { value, hint: "Impact" };
   return { value: match[1], hint: match[2] };
-}
-
-function techLabel(entry: ExperienceEntry) {
-  if (entry.id === "kayanac-erp-rejoin") {
-    return "Laravel · MySQL · ERP";
-  }
-  return entry.technologies.slice(0, 5).join(" · ");
 }
 
 export function ExperienceStory({
@@ -71,12 +33,13 @@ export function ExperienceStory({
     entry.endDate,
     entry.isCurrent,
   );
-  const highlights = highlightsFor(entry, path);
+  const [lead, ...details] = entry.homepage?.paragraphs ?? [entry.mission];
+  const previously = entry.homepage?.previously;
+  const highlights = highlightsFor(entry);
   const outcomes = entry.outcomes.slice(0, 2);
-  const tech = techLabel(entry);
+  const tech = entry.technologies.slice(0, 5).join(" · ");
   const kicker =
     path === "independent" ? "Freelance" : eraLabel ?? "Career";
-  const isKayanacCurrent = entry.id === "kayanac-erp-rejoin";
 
   return (
     <article
@@ -98,6 +61,7 @@ export function ExperienceStory({
             company={entry.company}
             companyShortName={entry.companyShortName}
             size="xl"
+            onWhite={entry.homepage?.logoOnWhite}
           />
           <div className={styles.storyIdentityCopy}>
             <p className={styles.storyKicker}>{kicker}</p>
@@ -125,10 +89,15 @@ export function ExperienceStory({
 
         <div className={styles.storyBody}>
           <p className={styles.storyOwnership} data-story-ownership>
-            {ownershipStatement(entry, path)}
+            {lead}
           </p>
+          {details.map((detail) => (
+            <p key={detail} className={styles.storyDetail}>
+              {detail}
+            </p>
+          ))}
 
-          {!isKayanacCurrent && highlights.length > 0 ? (
+          {highlights.length > 0 ? (
             <ul className={styles.storyHighlights} data-story-work>
               {highlights.map((item) => (
                 <li key={item}>{item}</li>
@@ -136,7 +105,7 @@ export function ExperienceStory({
             </ul>
           ) : null}
 
-          {!isKayanacCurrent && outcomes.length > 0 ? (
+          {outcomes.length > 0 ? (
             <ul className={styles.proofStrip} data-story-proof>
               {outcomes.map((item) => {
                 const proof = splitProof(item);
@@ -152,14 +121,15 @@ export function ExperienceStory({
 
           {tech ? <p className={styles.storyTech}>{tech}</p> : null}
 
-          {isKayanacCurrent ? (
+          {previously ? (
             <p className={styles.storyPrevious}>
               <span className={styles.storyPreviousLabel}>
-                Previously at Kayanac
+                {previously.label}
               </span>
               <span className={styles.storyPreviousMeta}>
-                Mar 2025 – Jun 2025 · Contract
+                {previously.period}
               </span>
+              <span className={styles.storyDetail}>{previously.result}</span>
             </p>
           ) : null}
         </div>

@@ -20,6 +20,8 @@ interface CompanyLogoFrameProps {
    *  native lazy-loading often never resolves `src`. */
   loading?: "eager" | "lazy";
   decorative?: boolean;
+  /** The mark is drawn in dark ink and needs a white tile. */
+  onWhite?: boolean;
 }
 
 function getInitials(company: string, shortName?: string | null): string {
@@ -57,6 +59,7 @@ export function CompanyLogoFrame({
   className,
   loading = "eager",
   decorative = false,
+  onWhite = false,
 }: CompanyLogoFrameProps) {
   const { width, height } = sizeMap[size];
   const initials = getInitials(company, companyShortName);
@@ -74,7 +77,7 @@ export function CompanyLogoFrame({
     );
   }
 
-  const whiteBg = needsWhiteBackground(logo.src);
+  const whiteBg = onWhite || needsWhiteBackground(logo.src);
   // Filmstrip / independent chips sit in overflow scrollers where native
   // lazy-loading leaves `src` empty. Force priority for compact career sizes.
   const forcePriority = size === "pedestal" || size === "sm";

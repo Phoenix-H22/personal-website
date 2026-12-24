@@ -347,7 +347,7 @@ export function EducationJourney({
                       >
                         {index === 0
                           ? "STEM foundation in scientific problem-solving and software development"
-                          : "B.Sc. Computer & AI · A+ with Honors · Capstone graded A+"}
+                          : "B.Sc. Computer & AI · A with Honors · Capstone graded A+"}
                       </p>
                     </div>
                   </li>

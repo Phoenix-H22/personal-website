@@ -50,7 +50,6 @@ interface AnnotationControlProps {
   eyebrow: string;
   title?: string;
   content: string;
-  variant: "technology" | "detail";
   controller: AnnotationController;
   children: ReactNode;
 }
@@ -254,7 +253,6 @@ export function AnnotationControl({
   eyebrow,
   title,
   content,
-  variant,
   controller,
   children,
 }: AnnotationControlProps) {
@@ -297,10 +295,7 @@ export function AnnotationControl({
   };
 
   return (
-    <span
-      className={styles.annotationControl}
-      data-annotation-variant={variant}
-    >
+    <span className={styles.annotationControl}>
       <button
         ref={triggerRef}
         type="button"

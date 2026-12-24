@@ -3,114 +3,63 @@
 import { useEffect, useRef, useState } from "react";
 
 import type { ScanTarget } from "@/lib/portfolio/projects/orbit-geometry";
+import { ORBIT_SYSTEMS } from "@/lib/portfolio/projects/orbit-systems";
 
-interface OrbitScanInput {
-  /** Visible nodes in sweep order. */
-  order: ScanTarget[];
-  /** Identity of the current filter set; a change restarts the sweep. */
-  orderKey: string;
-  /** True while the sweep should hold position (hover, open dossier, auto off). */
-  paused: boolean;
-  /** Milliseconds the beam takes to rotate to the next node. */
-  seekMs: number;
-  /** Milliseconds the beam dwells on a locked node. */
-  dwellMs: number;
-}
+const SWEEP_SECONDS = 18;
+const DWELL_MS = 1900;
+const START_DELAY_MS = 120;
+/** Time the beam takes to turn to the next node. The turn is a CSS transition. */
+export const SEEK_MS = Math.max(
+  320,
+  Math.round((SWEEP_SECONDS * 1000) / ORBIT_SYSTEMS.length),
+);
 
 export interface OrbitScanState {
   /** Cumulative sweep rotation in degrees (monotonically increasing). */
   angle: number;
-  /** Slug the beam has locked onto, or null while seeking/idle. */
+  /** Slug the beam has locked onto, or null while it is turning. */
   acquired: string | null;
-  locked: boolean;
-  /** Increments each time the beam locks — used to replay ping animations. */
-  ping: number;
 }
 
-const PAUSED_RETRY_MS = 350;
-const EMPTY_RETRY_MS = 600;
-const START_DELAY_MS = 120;
+/** Clockwise turn to a target. The one it already points at is a full turn away. */
+function forwardTurn(angle: number, { conic }: ScanTarget): number {
+  const turn = (((conic - angle) % 360) + 360) % 360;
+  return turn < 0.01 ? 360 : turn;
+}
 
 /**
- * Autonomous sweep controller. The beam rotates forward to each visible node
- * in angular order, locks on (ping), dwells, then advances. It parks while
- * paused and resets when the filtered set changes. All state writes happen in
- * timer callbacks, so the effect body stays free of synchronous setState.
+ * Autonomous sweep. The beam turns clockwise to the next node, locks on (ping),
+ * dwells, then moves on. No timer runs while `paused`.
  */
-export function useOrbitScan(input: OrbitScanInput): OrbitScanState {
-  const [angle, setAngle] = useState(0);
-  const [acquired, setAcquired] = useState<string | null>(null);
-  const [locked, setLocked] = useState(false);
-  const [ping, setPing] = useState(0);
-
-  const orderRef = useRef(input.order);
-  const pausedRef = useRef(input.paused);
-  const seekRef = useRef(input.seekMs);
-  const dwellRef = useRef(input.dwellMs);
-  const cumulativeAngle = useRef(0);
-  const targetIndex = useRef(-1);
+export function useOrbitScan(
+  /** Visible nodes. Keep the reference stable between renders. */
+  targets: readonly ScanTarget[],
+  paused: boolean,
+): OrbitScanState {
+  const [scan, setScan] = useState<OrbitScanState>({ angle: 0, acquired: null });
+  const angleRef = useRef(0);
 
   useEffect(() => {
-    orderRef.current = input.order;
-  }, [input.order]);
-  useEffect(() => {
-    pausedRef.current = input.paused;
-  }, [input.paused]);
-  useEffect(() => {
-    seekRef.current = input.seekMs;
-  }, [input.seekMs]);
-  useEffect(() => {
-    dwellRef.current = input.dwellMs;
-  }, [input.dwellMs]);
-
-  // Restart the acquisition order whenever the filtered set changes. Any stale
-  // `acquired` slug that is no longer visible is ignored by the consumer, so we
-  // only need to rewind the sweep index here.
-  useEffect(() => {
-    targetIndex.current = -1;
-  }, [input.orderKey]);
-
-  useEffect(() => {
-    let cancelled = false;
+    if (paused || targets.length === 0) return;
     let timer: ReturnType<typeof setTimeout>;
 
     const step = () => {
-      if (cancelled) return;
-      if (pausedRef.current) {
-        timer = setTimeout(step, PAUSED_RETRY_MS);
-        return;
-      }
-      const order = orderRef.current;
-      if (order.length === 0) {
-        timer = setTimeout(step, EMPTY_RETRY_MS);
-        return;
-      }
-
-      targetIndex.current = (targetIndex.current + 1) % order.length;
-      const target = order[targetIndex.current];
-      const delta =
-        (((target.conic - (cumulativeAngle.current % 360)) % 360) + 360) % 360 || 360;
-      cumulativeAngle.current += delta;
-
-      setAngle(cumulativeAngle.current);
-      setLocked(false);
-      setAcquired(null);
+      const angle = angleRef.current;
+      const next = targets.reduce((nearest, target) =>
+        forwardTurn(angle, target) < forwardTurn(angle, nearest) ? target : nearest,
+      );
+      angleRef.current += forwardTurn(angle, next);
+      setScan({ angle: angleRef.current, acquired: null });
 
       timer = setTimeout(() => {
-        if (cancelled) return;
-        setAcquired(target.slug);
-        setLocked(true);
-        setPing((value) => value + 1);
-        timer = setTimeout(step, dwellRef.current);
-      }, seekRef.current);
+        setScan({ angle: angleRef.current, acquired: next.slug });
+        timer = setTimeout(step, DWELL_MS);
+      }, SEEK_MS);
     };
 
     timer = setTimeout(step, START_DELAY_MS);
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, []);
+    return () => clearTimeout(timer);
+  }, [targets, paused]);
 
-  return { angle, acquired, locked, ping };
+  return scan;
 }

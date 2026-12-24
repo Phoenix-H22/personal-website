@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  useEffect,
-  useRef,
-  useState,
-  type KeyboardEvent as ReactKeyboardEvent,
-} from "react";
+import Link from "next/link";
 
 import { LazyMedia } from "@/components/portfolio/media/lazy-media";
 import {
@@ -14,41 +9,18 @@ import {
   useObservatoryAnnotations,
 } from "@/components/portfolio/systems-observatory/systems-observatory-annotations";
 import {
-  alignObservatoryRailNode,
-  formatObservatoryPosition,
-  getObservatoryRailAlignment,
-  getNavigationTargetIndex,
+  getObservatoryTabId,
+  OBSERVATORY_PANEL_ID,
   type ObservatoryDirection,
 } from "@/components/portfolio/systems-observatory/systems-observatory-navigation";
-import { getEvidenceDisplayMode } from "@/components/portfolio/systems-observatory/systems-observatory-evidence";
-import {
-  getOwnershipScope,
-  getTechnologyInsight,
-} from "@/components/portfolio/systems-observatory/systems-observatory-insights";
+import { getTechnologyInsight } from "@/components/portfolio/systems-observatory/systems-observatory-insights";
 import { SystemNavigator } from "@/components/portfolio/systems-observatory/systems-observatory-project-navigation";
-import {
-  getObservatoryPanelId,
-  getObservatoryTabId,
-  type ObservatoryLensView,
-  type ObservatoryProjectView,
-} from "@/components/portfolio/systems-observatory/systems-observatory.config";
-import type {
-  PublicOwnershipType,
-  PublicProjectStatus,
-} from "@/lib/portfolio/projects/types";
+import type { ObservatoryProjectView } from "@/components/portfolio/systems-observatory/systems-observatory.config";
 import { useObservatoryMediaInteraction } from "@/components/portfolio/systems-observatory/use-observatory-media-interaction";
 import styles from "@/styles/portfolio/systems-observatory.module.scss";
 
-interface ObservatoryLensControlsProps {
-  lenses: ObservatoryLensView[];
-  activeLens: ObservatoryLensView;
-  reducedMotion: boolean;
-  onActivate: (lens: ObservatoryLensView) => void;
-}
-
 interface ObservatoryPanelProps {
-  lenses: ObservatoryLensView[];
-  lens: ObservatoryLensView;
+  projects: ObservatoryProjectView[];
   project: ObservatoryProjectView;
   reducedMotion: boolean;
   gestureHintVisible: boolean;
@@ -56,32 +28,26 @@ interface ObservatoryPanelProps {
   onNavigateProject: (direction: ObservatoryDirection) => void;
 }
 
-const OWNERSHIP_LABELS: Record<PublicOwnershipType, string> = {
-  "founder-built": "Independent product",
-  "built-entirely": "Built the system",
-  "backend-devops-owner": "Backend & DevOps",
-  "technical-owner": "Backend work",
-  "lead-developer": "Primary developer",
-  "major-contributor": "Contributor",
-};
-
-const STATUS_LABELS: Record<PublicProjectStatus, string> = {
-  live: "Live in production",
-  "active-development": "Active development",
-  completed: "Completed delivery",
-  "completed-before-launch": "Completed before launch",
-  archived: "Archived",
-};
+/** The rest of the stack is on the case study. */
+const VISIBLE_TECH_COUNT = 6;
 
 function sequenceNumber(index: number): string {
   return String(index + 1).padStart(2, "0");
 }
 
-export function ObservatoryHeader() {
+export function ObservatoryHeader({
+  shownCount,
+  totalCount,
+}: {
+  shownCount: number;
+  totalCount: number;
+}) {
   return (
     <header className={styles.header} data-observatory-entrance>
-      <p className={styles.eyebrow}>PROJECTS / 07 PRODUCTION BUILDS</p>
-      <h2 id="systems-observatory-heading" className={styles.headingLabel}>
+      <p className={styles.eyebrow}>
+        Selected work / {shownCount} of {totalCount} systems
+      </p>
+      <h2 id="systems-observatory-heading" className={styles.sectionTitle}>
         Projects
       </h2>
       {/* Kept in the tree for future reuse; visually hidden on every breakpoint. */}
@@ -97,112 +63,6 @@ export function ObservatoryHeader() {
         </p>
       </div>
     </header>
-  );
-}
-
-export function ObservatoryLensControls({
-  lenses,
-  activeLens,
-  reducedMotion,
-  onActivate,
-}: ObservatoryLensControlsProps) {
-  const deckRef = useRef<HTMLDivElement>(null);
-  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const [previewLensId, setPreviewLensId] = useState<string | null>(null);
-  const activeIndex = lenses.findIndex(({ id }) => id === activeLens.id);
-  const describedLens =
-    lenses.find(({ id }) => id === previewLensId) ?? activeLens;
-
-  useEffect(() => {
-    const deck = deckRef.current;
-    const activeTab = tabRefs.current[activeIndex];
-    if (!deck || !activeTab) return;
-    const frame = requestAnimationFrame(() => {
-      alignObservatoryRailNode(
-        deck,
-        activeTab,
-        getObservatoryRailAlignment(activeIndex, lenses.length),
-        reducedMotion ? "auto" : "smooth",
-      );
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [activeIndex, lenses.length, reducedMotion]);
-
-  const moveTabFocus = (
-    event: ReactKeyboardEvent<HTMLButtonElement>,
-    index: number,
-  ) => {
-    const nextIndex = getNavigationTargetIndex(event.key, index, lenses.length);
-    if (nextIndex === null) return;
-    event.preventDefault();
-    onActivate(lenses[nextIndex]);
-    tabRefs.current[nextIndex]?.focus();
-  };
-
-  return (
-    // Kept in the tree for future reuse; visually hidden on every breakpoint.
-    <div
-      className={styles.lensRegion}
-      data-observatory-entrance
-      hidden
-      aria-hidden="true"
-    >
-      <div className={styles.lensDeckHeading} aria-hidden="true">
-        <span>{formatObservatoryPosition(activeIndex, lenses.length)}</span>
-      </div>
-      <div
-        ref={deckRef}
-        className={styles.tabs}
-        role="tablist"
-        aria-label="Systems Observatory story lenses"
-        data-lens-deck
-      >
-        {lenses.map((lens, index) => {
-          const active = lens.id === activeLens.id;
-          return (
-            <button
-              key={lens.id}
-              ref={(node) => {
-                tabRefs.current[index] = node;
-              }}
-              id={getObservatoryTabId(lens.id)}
-              type="button"
-              role="tab"
-              className={styles.tab}
-              aria-selected={active}
-              aria-controls={getObservatoryPanelId(lens.id)}
-              tabIndex={active ? 0 : -1}
-              data-lens-tab
-              data-active={active ? "true" : "false"}
-              onClick={() => onActivate(lens)}
-              onKeyDown={(event) => moveTabFocus(event, index)}
-              onMouseEnter={() => setPreviewLensId(lens.id)}
-              onMouseLeave={() => setPreviewLensId(null)}
-              onFocus={() => setPreviewLensId(lens.id)}
-              onBlur={() => setPreviewLensId(null)}
-            >
-              <span className={styles.tabIndex}>{lens.index}</span>
-              <span className={styles.tabCopy}>
-                <span className={styles.tabLabel}>{lens.label}</span>
-                <span className={styles.tabSignal}>{lens.signalLine}</span>
-              </span>
-              <span className={styles.tabCount}>{lens.projects.length}</span>
-              <span className={styles.tabRail} aria-hidden="true">
-                <span />
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      <p
-        className={styles.lensDescription}
-        data-lens-description={describedLens.id}
-        data-previewing={previewLensId ? "true" : "false"}
-      >
-        {describedLens.description}
-      </p>
-    </div>
   );
 }
 
@@ -259,52 +119,35 @@ function ProjectMedia({
           </span>
         ) : null}
       </div>
+      {project.cover.caption ? (
+        <p className={styles.coverCaption}>{project.cover.caption}</p>
+      ) : null}
     </div>
   );
 }
 
 type ObservatoryAnnotationController = ReturnType<typeof useObservatoryAnnotations>;
 
-function EvidenceMoment({
-  project,
-  annotationController,
-}: {
-  project: ObservatoryProjectView;
-  annotationController: ObservatoryAnnotationController;
-}) {
-  const metric = project.strongestMetric;
-  if (!metric) return null;
-  const displayMode = getEvidenceDisplayMode(metric.value);
-  const contextId = `observatory-proof-context-${project.slug}`;
-
+function ProjectResults({ project }: { project: ObservatoryProjectView }) {
+  if (project.results.length === 0) return null;
   return (
-    <aside
+    <ul
       className={styles.evidenceMoment}
+      aria-label="Results"
       data-observatory-evidence
-      data-evidence-mode={displayMode}
+      data-single={project.results.length === 1 ? "true" : "false"}
     >
-      <strong className={styles.evidenceValue}>{metric.value}</strong>
-      <span className={styles.evidenceLabel}>{metric.label}</span>
-      {metric.context ? (
-        <span className={styles.evidenceContext}>
-          <AnnotationControl
-            id={contextId}
-            eyebrow="PROOF CONTEXT"
-            title={metric.label}
-            content={metric.context}
-            variant="detail"
-            controller={annotationController}
-          >
-            <MicroSystemNode category="infrastructure" />
-            <span>PROOF CONTEXT</span>
-          </AnnotationControl>
-        </span>
-      ) : null}
-    </aside>
+      {project.results.map(({ value, label }) => (
+        <li key={label}>
+          <strong className={styles.evidenceValue}>{value}</strong>{" "}
+          <span className={styles.evidenceLabel}>{label}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
-function ProjectEvidence({
+function ProjectStack({
   project,
   annotationController,
 }: {
@@ -312,28 +155,62 @@ function ProjectEvidence({
   annotationController: ObservatoryAnnotationController;
 }) {
   return (
-    <div className={styles.ownershipRegion}>
-      <dl className={styles.evidenceDetails}>
-        <div>
-          <dt>Role</dt>
-          <dd>{project.role}</dd>
-        </div>
-        <div>
-          <dt>Strongest responsibility</dt>
-          <dd>{project.strongestCapability}</dd>
-        </div>
-      </dl>
-      <AnnotationControl
-        id={`observatory-ownership-scope-${project.slug}`}
-        eyebrow="WHAT I OWNED"
-        title={project.title}
-        content={getOwnershipScope(project)}
-        variant="detail"
-        controller={annotationController}
+    <ul
+      className={styles.technologyLine}
+      aria-label="Main technologies"
+      data-observatory-technology-line
+    >
+      {project.tech.slice(0, VISIBLE_TECH_COUNT).map((technology, index) => {
+        const insight = getTechnologyInsight(project.slug, technology);
+        return (
+          <li key={technology}>
+            {insight ? (
+              <AnnotationControl
+                id={`observatory-tech-${project.slug}-${index}`}
+                eyebrow="Tech note"
+                title={technology}
+                content={insight.sentence}
+                controller={annotationController}
+              >
+                <MicroSystemNode category={insight.category} />
+                <span>{technology}</span>
+              </AnnotationControl>
+            ) : (
+              <span className={styles.technologyLabel}>
+                <MicroSystemNode />
+                <span>{technology}</span>
+              </span>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function ProjectActions({ project }: { project: ObservatoryProjectView }) {
+  return (
+    <div className={styles.actions}>
+      <Link
+        className={styles.caseStudyLink}
+        href={`/projects/${project.slug}`}
+        prefetch={false}
+        aria-label={`Read the case study: ${project.name}`}
       >
-        <MicroSystemNode category="backend" />
-        <span>WHAT I OWNED</span>
-      </AnnotationControl>
+        Read the case study
+      </Link>
+      {project.visitLinks.map(({ href, label }) => (
+        <a
+          key={href}
+          className={styles.externalLink}
+          href={href}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`${label}: ${project.name} (opens in a new tab)`}
+        >
+          {label} <span aria-hidden="true">&#8599;</span>
+        </a>
+      ))}
     </div>
   );
 }
@@ -347,98 +224,58 @@ function ProjectNarrative({
 }) {
   return (
     <article className={styles.narrative} data-observatory-narrative>
-      <h3 className={styles.projectTitle}>{project.title}</h3>
+      <h3 className={styles.projectTitle}>
+        <Link href={`/projects/${project.slug}`} prefetch={false}>
+          {project.name}
+        </Link>
+      </h3>
       <p className={styles.storyAngle} data-observatory-story>
-        {project.storyAngle}
+        {project.summary}
       </p>
       {project.statement ? (
         <blockquote className={styles.statement}>{project.statement}</blockquote>
       ) : null}
-
-      <EvidenceMoment
-        project={project}
-        annotationController={annotationController}
-      />
-      <ProjectEvidence
-        project={project}
-        annotationController={annotationController}
-      />
-
-      <p className={styles.tagline}>{project.shortTagline}</p>
-      <div className={styles.narrativeFooter}>
-        <div
-          className={styles.technologyLine}
-          aria-label="Primary technologies"
-          data-observatory-technology-line
-        >
-          {project.technologies.slice(0, 3).map((technology, index) => {
-            const insight = getTechnologyInsight(project.slug, technology);
-            if (!insight) {
-              return (
-                <span key={technology} className={styles.technologyLabel}>
-                  <MicroSystemNode />
-                  <span>{technology}</span>
-                </span>
-              );
-            }
-            return (
-              <AnnotationControl
-                key={technology}
-                id={`observatory-tech-${project.slug}-${index}`}
-                eyebrow={insight.label ?? "TECH NOTE"}
-                title={technology}
-                content={insight.sentence}
-                variant="technology"
-                controller={annotationController}
-              >
-                <MicroSystemNode category={insight.category} />
-                <span>{technology}</span>
-              </AnnotationControl>
-            );
-          })}
-        </div>
-
-        {project.website ? (
-          <a
-            className={styles.externalLink}
-            href={project.website}
-            target="_blank"
-            rel="noreferrer"
-            aria-label={`Visit live product: ${project.title} (opens in a new tab)`}
-          >
-            Visit live product <span aria-hidden="true">&#8599;</span>
-          </a>
-        ) : null}
-      </div>
-
-      <div className={styles.statusLine}>
-        <span>{STATUS_LABELS[project.status]}</span>
+      <ProjectResults project={project} />
+      <p className={styles.myPart}>
+        <span>My part</span> {project.myPart}
+      </p>
+      <ProjectStack project={project} annotationController={annotationController} />
+      <ProjectActions project={project} />
+      <p className={styles.statusLine}>
+        <span>
+          {project.statusNote
+            ? `${project.status}. ${project.statusNote}`
+            : project.status}
+        </span>
         <span aria-hidden="true" className={styles.statusDivider} />
-        <span>{OWNERSHIP_LABELS[project.ownershipType]}</span>
-      </div>
+        <span>{project.ownership}</span>
+      </p>
     </article>
   );
 }
 
 function ActiveProjectStage({
-  lens,
+  projects,
   project,
   reducedMotion,
   gestureHintVisible,
   onNavigateProject,
   annotationController,
 }: {
-  lens: ObservatoryLensView;
+  projects: ObservatoryProjectView[];
   project: ObservatoryProjectView;
   reducedMotion: boolean;
   gestureHintVisible: boolean;
   onNavigateProject: (direction: ObservatoryDirection) => void;
   annotationController: ObservatoryAnnotationController;
 }) {
-  const projectIndex = lens.projects.findIndex(({ slug }) => slug === project.slug);
+  const projectIndex = projects.findIndex(({ slug }) => slug === project.slug);
 
   return (
     <div
+      id={OBSERVATORY_PANEL_ID}
+      role="tabpanel"
+      aria-labelledby={getObservatoryTabId(project.slug)}
       className={styles.stage}
       data-accent={project.accent}
       data-active-project-stage
@@ -463,7 +300,7 @@ function ActiveProjectStage({
           onNavigateProject={onNavigateProject}
         />
         <ProjectNarrative
-          key={`${lens.id}:${project.slug}`}
+          key={project.slug}
           project={project}
           annotationController={annotationController}
         />
@@ -473,8 +310,7 @@ function ActiveProjectStage({
 }
 
 export function ObservatoryPanel({
-  lenses,
-  lens,
+  projects,
   project,
   reducedMotion,
   gestureHintVisible,
@@ -482,7 +318,7 @@ export function ObservatoryPanel({
   onNavigateProject,
 }: ObservatoryPanelProps) {
   const annotationController = useObservatoryAnnotations({
-    scopeKey: `${lens.id}:${project.slug}`,
+    scopeKey: project.slug,
     reducedMotion,
   });
 
@@ -496,51 +332,27 @@ export function ObservatoryPanel({
     onNavigateProject(direction);
   };
 
-  return (
-    <>
-      {lenses
-        .filter(({ id }) => id !== lens.id)
-        .map((inactiveLens) => (
-          <div
-            key={inactiveLens.id}
-            id={getObservatoryPanelId(inactiveLens.id)}
-            role="tabpanel"
-            aria-labelledby={getObservatoryTabId(inactiveLens.id)}
-            hidden
-          />
-        ))}
-      <div
-        id={getObservatoryPanelId(lens.id)}
-        role="tabpanel"
-        aria-labelledby={getObservatoryTabId(lens.id)}
-        className={styles.panelRegion}
-        data-accent={project.accent}
-        tabIndex={0}
-      >
-        <SystemNavigator
-          lens={lens}
-          activeProject={project}
-          reducedMotion={reducedMotion}
-          onSelectProject={selectProject}
-        />
-        <ActiveProjectStage
-          lens={lens}
-          project={project}
-          reducedMotion={reducedMotion}
-          gestureHintVisible={gestureHintVisible}
-          onNavigateProject={navigateProject}
-          annotationController={annotationController}
-        />
-      </div>
-    </>
-  );
-}
+  const position = projects.findIndex(({ slug }) => slug === project.slug) + 1;
 
-export function ObservatoryFooter() {
   return (
-    <footer className={styles.footer} data-observatory-entrance>
-      <span className={styles.footerSignal} aria-hidden="true" />
-      <span>13 SYSTEMS CATALOGED</span>
-    </footer>
+    <div className={styles.panelRegion} data-accent={project.accent}>
+      <SystemNavigator
+        projects={projects}
+        activeProject={project}
+        reducedMotion={reducedMotion}
+        onSelectProject={selectProject}
+      />
+      <p className={styles.visuallyHidden} aria-live="polite" aria-atomic="true">
+        {`Project ${position} of ${projects.length}: ${project.name}`}
+      </p>
+      <ActiveProjectStage
+        projects={projects}
+        project={project}
+        reducedMotion={reducedMotion}
+        gestureHintVisible={gestureHintVisible}
+        onNavigateProject={navigateProject}
+        annotationController={annotationController}
+      />
+    </div>
   );
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, IBM_Plex_Mono } from "next/font/google";
 
+import { HOME_DESCRIPTION, HOME_TITLE } from "@/lib/metadata/page-copy";
 import { getSiteUrl } from "@/lib/metadata/site";
 import { homeSocialImagePath, socialJpeg } from "@/lib/metadata/social-image";
 import { getMotionBootstrapScript } from "@/lib/motion-preference";
@@ -22,11 +23,10 @@ const plexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   metadataBase: getSiteUrl(),
   title: {
-    default: "Abdalrhman M. Alkady | Software Engineer",
-    template: "%s — Abdalrhman M. Alkady",
+    default: HOME_TITLE,
+    template: "%s | Abdalrhman M. Alkady",
   },
-  description:
-    "Software Engineer building production web systems across SaaS, commerce, payments, integrations, and connected products.",
+  description: HOME_DESCRIPTION,
   applicationName: "Abdalrhman M. Alkady",
   authors: [{ name: "Abdalrhman Mohamed Alkady" }],
   creator: "Abdalrhman Mohamed Alkady",
@@ -44,20 +44,16 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    title: "Abdalrhman M. Alkady | Software Engineer",
-    description:
-      "Software Engineer — production systems, APIs, integrations, commerce, and connected products with verified delivery evidence.",
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
     siteName: "Abdalrhman M. Alkady",
-    images: [
-      socialJpeg(homeSocialImagePath(), "Abdalrhman M. Alkady — Software Engineer"),
-    ],
+    images: [socialJpeg(homeSocialImagePath(), HOME_TITLE)],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Abdalrhman M. Alkady | Software Engineer",
-    description:
-      "Software Engineer — production systems, APIs, integrations, commerce, and connected products.",
-    images: [socialJpeg(homeSocialImagePath(), "Abdalrhman M. Alkady — Software Engineer")],
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+    images: [socialJpeg(homeSocialImagePath(), HOME_TITLE)],
   },
 };
 

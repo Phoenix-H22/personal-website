@@ -28,6 +28,13 @@ const GESTURE_FLICK_DISTANCE = 32;
 const GESTURE_FLICK_VELOCITY = 0.45;
 const GESTURE_DIRECTION_DOMINANCE = 1.2;
 
+/** One panel serves every project tab; its label follows the selected tab. */
+export const OBSERVATORY_PANEL_ID = "systems-observatory-panel";
+
+export function getObservatoryTabId(projectSlug: string): string {
+  return `systems-observatory-tab-${projectSlug}`;
+}
+
 export function getNavigationTargetIndex(
   key: string,
   currentIndex: number,
@@ -44,15 +51,6 @@ export function formatObservatoryPosition(index: number, itemCount: number): str
   const position = String(index + 1).padStart(2, "0");
   const total = String(itemCount).padStart(2, "0");
   return `${position} / ${total}`;
-}
-
-export function getObservatoryRailAlignment(
-  index: number,
-  itemCount: number,
-): ObservatoryRailAlignment {
-  if (index === 0) return "start";
-  if (index === itemCount - 1) return "end";
-  return "center";
 }
 
 export function getObservatoryRailScrollTarget(

@@ -17,9 +17,9 @@ export type EducationEntry = {
   endDate: string;
   location: string;
   summary: string;
+  highlights: string[];
   /** Overall university result. Never the graduation project grade. */
   grade: string | null;
-  graduationProject: { title: string; grade: string } | null;
   link: string | null;
   featured: boolean;
   sortOrder: number;
@@ -33,29 +33,8 @@ export const GRADUATION_PROJECT = {
   grade: "A+",
 } as const;
 
-/** Newest first. This is the order the Education section shows. */
+/** Oldest first. This is the order of the two-step route in the Education section. */
 export const education: EducationEntry[] = [
-  {
-    id: "university-of-sadat-city",
-    institution: "University of Sadat City",
-    institutionShortName: "USC",
-    logo: {
-      src: portfolioAssets.education.universityOfSadatCity,
-      alt: "University of Sadat City",
-    },
-    degree: "Bachelor of Computers and Artificial Intelligence",
-    fieldOfStudy: "Faculty of Computers and Artificial Intelligence",
-    startDate: "2021-09",
-    endDate: "2025-08",
-    location: "Sadat City, Egypt",
-    summary:
-      "Studied computer science and artificial intelligence, and finished with the Virtual Clinic / Dr. Robot graduation project.",
-    grade: UNIVERSITY_RESULT,
-    graduationProject: GRADUATION_PROJECT,
-    link: null,
-    featured: true,
-    sortOrder: 1,
-  },
   {
     id: "obour-stem-school",
     institution: "Obour STEM School",
@@ -71,8 +50,35 @@ export const education: EducationEntry[] = [
     location: "Obour, Egypt",
     summary:
       "Built an early foundation in scientific problem-solving, engineering competitions, teamwork, and practical software development.",
+    highlights: [
+      "Scientific problem-solving and engineering competitions",
+      "Teamwork and practical software development",
+    ],
     grade: null,
-    graduationProject: null,
+    link: null,
+    featured: true,
+    sortOrder: 1,
+  },
+  {
+    id: "university-of-sadat-city",
+    institution: "University of Sadat City",
+    institutionShortName: "USC",
+    logo: {
+      src: portfolioAssets.education.universityOfSadatCity,
+      alt: "University of Sadat City",
+    },
+    degree: "Bachelor of Computers and Artificial Intelligence",
+    fieldOfStudy: "Faculty of Computers and Artificial Intelligence",
+    startDate: "2021-09",
+    endDate: "2025-08",
+    location: "Sadat City, Egypt",
+    summary:
+      "Studied computer science and artificial intelligence, and finished with the Virtual Clinic / Dr. Robot graduation project.",
+    highlights: [
+      UNIVERSITY_RESULT,
+      `Graduation project graded ${GRADUATION_PROJECT.grade}: ${GRADUATION_PROJECT.title}`,
+    ],
+    grade: UNIVERSITY_RESULT,
     link: null,
     featured: true,
     sortOrder: 2,

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
+import { CopyButton } from "@/components/ui/copy-button";
 import {
   formatPhoneDisplay,
   RECRUITER_PROFILE,
@@ -12,17 +13,14 @@ import styles from "@/styles/portfolio/contact-signal-hub.module.scss";
 import { ContactIcon, type ContactIconName } from "./contact-icons";
 
 interface ContactEndpoint {
-  readonly key: string;
-  readonly channel: string;
   readonly icon: ContactIconName;
   readonly name: string;
   /** Destination handle / number shown under the name. */
   readonly handle: string;
   readonly href: string;
   /** External web profiles open in a new tab; tel:/mailto: stay in place. */
-  readonly external: boolean;
-  /** Full accessible name for the icon-forward link. */
-  readonly label: string;
+  readonly external?: boolean;
+  readonly download?: boolean;
 }
 
 const PHONE_DISPLAY = formatPhoneDisplay(RECRUITER_PROFILE.phone);
@@ -34,66 +32,58 @@ const WHATSAPP_DISPLAY = formatPhoneDisplay(RECRUITER_PROFILE.whatsapp);
  */
 const ENDPOINTS: readonly ContactEndpoint[] = [
   {
-    key: "upwork",
-    channel: "01",
-    icon: "upwork",
-    name: "Upwork",
-    handle: "Top Rated · Verified",
-    href: RECRUITER_PROFILE.upwork,
-    external: true,
-    label: "Upwork profile, Top Rated and verified (opens in a new tab)",
+    icon: "email",
+    name: "Email",
+    handle: RECRUITER_PROFILE.email,
+    href: `mailto:${RECRUITER_PROFILE.email}`,
   },
   {
-    key: "linkedin",
-    channel: "02",
-    icon: "linkedin",
-    name: "LinkedIn",
-    handle: "in/alkady22",
-    href: RECRUITER_PROFILE.linkedin,
-    external: true,
-    label: "LinkedIn profile (opens in a new tab)",
+    icon: "resume",
+    name: "Resume",
+    handle: "Download PDF",
+    href: RECRUITER_PROFILE.resume,
+    download: true,
   },
   {
-    key: "github",
-    channel: "03",
-    icon: "github",
-    name: "GitHub",
-    handle: "Phoenix-H22",
-    href: RECRUITER_PROFILE.github,
-    external: true,
-    label: "GitHub profile (opens in a new tab)",
-  },
-  {
-    key: "whatsapp",
-    channel: "04",
     icon: "whatsapp",
     name: "WhatsApp",
     handle: WHATSAPP_DISPLAY,
     href: `https://wa.me/${WHATSAPP_WA_ME_DIGITS}`,
     external: true,
-    label: `Message on WhatsApp at ${WHATSAPP_DISPLAY} (opens in a new tab)`,
   },
   {
-    key: "phone",
-    channel: "05",
+    icon: "linkedin",
+    name: "LinkedIn",
+    handle: "in/alkady22",
+    href: RECRUITER_PROFILE.linkedin,
+    external: true,
+  },
+  {
+    icon: "github",
+    name: "GitHub",
+    handle: "Phoenix-H22",
+    href: RECRUITER_PROFILE.github,
+    external: true,
+  },
+  {
+    icon: "upwork",
+    name: "Upwork",
+    handle: "Top Rated",
+    href: RECRUITER_PROFILE.upwork,
+    external: true,
+  },
+  {
     icon: "phone",
-    name: "Direct line",
+    name: "Phone",
     handle: PHONE_DISPLAY,
     href: `tel:${RECRUITER_PROFILE.phone}`,
-    external: false,
-    label: `Call the direct line at ${PHONE_DISPLAY}`,
-  },
-  {
-    key: "email",
-    channel: "06",
-    icon: "email",
-    name: "Email",
-    handle: RECRUITER_PROFILE.email,
-    href: `mailto:${RECRUITER_PROFILE.email}`,
-    external: false,
-    label: `Email ${RECRUITER_PROFILE.email}`,
   },
 ];
+
+function endpointGlyph({ external, download }: ContactEndpoint): string {
+  if (download) return "↓";
+  return external ? "↗" : "→";
+}
 
 export function ContactSignalHub() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -115,8 +105,8 @@ export function ContactSignalHub() {
       return;
     }
 
-    // Arm the pre-reveal hidden state only now that JS is confirmed present, so
-    // no-JS / SSR always renders fully visible content.
+    // Arm the pre-reveal offset only now that JS is confirmed present. It moves
+    // the content, never hides it, so nothing depends on the reveal firing.
     el.dataset.armed = "true";
 
     // A single (non-per-frame) measurement: if the hub is already on screen —
@@ -150,7 +140,7 @@ export function ContactSignalHub() {
     >
       <div className={styles.inner}>
         <div className={styles.editorial}>
-          <p className={styles.eyebrow}>CONTACT / OPEN CHANNEL</p>
+          <p className={styles.eyebrow}>CONTACT / GET IN TOUCH</p>
           <h2 id="contact-title" className={styles.headline}>
             Let&apos;s build something{" "}
             <span className={styles.headlineAccent}>
@@ -158,8 +148,8 @@ export function ContactSignalHub() {
             </span>
           </h2>
           <p className={styles.lede}>
-            Open to Software Engineer roles focused on production systems,
-            APIs, integrations, and reliable web products.
+            Open to Software Engineer roles and selected projects: production
+            systems, APIs, integrations, and reliable web products.
           </p>
         </div>
 
@@ -167,7 +157,7 @@ export function ContactSignalHub() {
           <div className={styles.core}>
             <p className={styles.coreTitle}>
               <span className={styles.coreMark}>ALKADY</span>
-              <span className={styles.coreSlash}> / </span>CONNECTION ROUTER
+              <span className={styles.coreSlash}> / </span>WAYS TO REACH ME
             </p>
             <dl className={styles.coreReadout}>
               <div>
@@ -187,7 +177,7 @@ export function ContactSignalHub() {
               </div>
               <div>
                 <dt>Relocation</dt>
-                <dd>KSA · UAE</dd>
+                <dd>Saudi Arabia, UAE</dd>
               </div>
             </dl>
           </div>
@@ -195,15 +185,19 @@ export function ContactSignalHub() {
           <ul className={styles.endpoints} aria-label="Contact channels">
             {ENDPOINTS.map((endpoint, index) => (
               <li
-                key={endpoint.key}
+                key={endpoint.icon}
                 className={styles.endpointItem}
+                data-primary={endpoint.icon === "email" || undefined}
                 style={{ "--endpoint-index": index } as React.CSSProperties}
               >
                 <a
                   className={styles.endpoint}
-                  data-endpoint={endpoint.key}
+                  data-endpoint={endpoint.icon}
                   href={endpoint.href}
-                  aria-label={endpoint.label}
+                  aria-label={`${endpoint.name}, ${endpoint.handle}${
+                    endpoint.external ? " (opens in a new tab)" : ""
+                  }`}
+                  download={endpoint.download}
                   {...(endpoint.external
                     ? { target: "_blank", rel: "noreferrer noopener" }
                     : {})}
@@ -219,12 +213,21 @@ export function ContactSignalHub() {
                     <span className={styles.endpointHandle}>{endpoint.handle}</span>
                   </span>
                   <span className={styles.endpointMeta} aria-hidden="true">
-                    <span className={styles.channelTag}>{endpoint.channel}</span>
+                    <span className={styles.channelTag}>
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
                     <span className={styles.endpointGlyph}>
-                      {endpoint.external ? "↗" : "→"}
+                      {endpointGlyph(endpoint)}
                     </span>
                   </span>
                 </a>
+                {endpoint.icon === "email" ? (
+                  <CopyButton
+                    value={endpoint.handle}
+                    label="Copy address"
+                    className={styles.copy}
+                  />
+                ) : null}
               </li>
             ))}
           </ul>

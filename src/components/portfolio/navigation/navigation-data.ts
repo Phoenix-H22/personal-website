@@ -102,7 +102,7 @@ export const DOCK_SECTION_IDS = ["experience", "education", "systems"] as const;
 
 /** Primary call to action. Sourced from the profile token for consistency. */
 export const CONTACT_ACTION = {
-  label: "Contact Us",
+  label: "Contact me",
   href: `mailto:${RECRUITER_PROFILE.email}`,
   icon: "contact" as NavIconName,
 } as const;
@@ -117,6 +117,14 @@ export const IDENTITY = {
   homeHref: "/",
   ariaLabel: `${RECRUITER_PROFILE.name}, home`,
 } as const;
+
+/** `system` is the 404 and error pages, which hold none of the home sections. */
+export type NavigationPage = "home" | "system";
+
+/** Section anchors work in place on the home page and lead back to it elsewhere. */
+export function hrefOn(page: NavigationPage, href: string): string {
+  return page === "home" ? href : `/${href}`;
+}
 
 const SECTION_BY_ID = new Map<PortfolioSectionId, PortfolioSection>(
   PORTFOLIO_SECTIONS.map((section) => [section.id, section]),

@@ -986,3 +986,21 @@ export function resolveDossier(system: OrbitSystem): ResolvedDossier {
     ...story,
   };
 }
+
+/**
+ * Architecture pictures that agree with the text above. The files of the other
+ * projects name a wrong version, database, role or scope, so those case studies
+ * show the steps only until the picture is exported again.
+ */
+const CORRECT_ARCHITECTURE_PICTURES: ReadonlySet<CanonicalProjectSlug> = new Set([
+  "chocolate-smart-vending",
+  "tawfir",
+  "pdf-extractor",
+  "pinoyaid",
+]);
+
+export function architecturePicture(slug: CanonicalProjectSlug): string | null {
+  return CORRECT_ARCHITECTURE_PICTURES.has(slug)
+    ? `/portfolio/projects/${slug}/architecture.webp`
+    : null;
+}

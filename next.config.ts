@@ -20,7 +20,7 @@ const INTERNAL_PAGE_REDIRECTS =
 /** The uncut video states project counts and a description that are now wrong. */
 const RETIRED_VIDEO_REDIRECT = {
   source: "/promo/promo4k.mp4",
-  destination: "/promo/intro-1080.mp4",
+  destination: "/promo/promo-1080.mp4",
   permanent: false,
 };
 

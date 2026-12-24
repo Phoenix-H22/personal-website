@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 
 import { useMotionPreference } from "@/lib/motion-preference-context";
 import {
@@ -79,6 +79,20 @@ function useDocumentVisibility() {
     };
   }, []);
   return { hidden, resumeSignal };
+}
+
+function useOnScreen(ref: RefObject<HTMLElement | null>): boolean {
+  const [onScreen, setOnScreen] = useState(true);
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const observer = new IntersectionObserver((entries) => {
+      setOnScreen(entries[entries.length - 1].isIntersecting);
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [ref]);
+  return onScreen;
 }
 
 function useLensSelectionPause() {
@@ -206,13 +220,17 @@ export function LivingToolchain() {
   const enhancementReady = useEnhancementReady();
   const visibility = useDocumentVisibility();
   const lensPause = useLensSelectionPause();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const onScreen = useOnScreen(rootRef);
   const reducedMotion = effective === "reduced";
   // Visibility resumes through a fresh scheduler generation; lens selection
-  // resumes through its bounded deadline timer. No other interaction pauses it.
+  // resumes through its bounded deadline timer. It also rests while scrolled out
+  // of view. No other interaction pauses it.
   const running =
     enhancementReady &&
     !reducedMotion &&
     !visibility.hidden &&
+    onScreen &&
     !lensPause;
   const frame = useToolchainScheduler(running, visibility.resumeSignal);
   const phrase = LIVING_TOOLCHAIN_PHRASES[frame.phraseIndex];
@@ -228,12 +246,14 @@ export function LivingToolchain() {
 
   return (
     <div
+      ref={rootRef}
       className={`${styles.livingToolchain} ${phaseClass} ${!running ? styles.toolchainPaused : ""}`}
       data-living-toolchain
     >
       <span className={styles.toolchainPrefix}>I BUILD ACROSS</span>
       <span className={styles.toolchainVisual} aria-hidden="true">
-        <span>{visiblePhrase}</span>
+        {/* The zero-width space keeps the line height while no letters show. */}
+        <span>{visiblePhrase || "\u200b"}</span>
         <i className={styles.toolchainCaret} />
       </span>
       <span className={styles.toolchainAccessible}>

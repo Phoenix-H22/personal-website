@@ -11,18 +11,24 @@ import {
   alignObservatoryRailNode,
   formatObservatoryPosition,
   getNavigationTargetIndex,
+  getObservatoryTabId,
+  OBSERVATORY_PANEL_ID,
 } from "@/components/portfolio/systems-observatory/systems-observatory-navigation";
-import type {
-  ObservatoryLensView,
-  ObservatoryProjectView,
-} from "@/components/portfolio/systems-observatory/systems-observatory.config";
+import type { ObservatoryProjectView } from "@/components/portfolio/systems-observatory/systems-observatory.config";
 import styles from "@/styles/portfolio/systems-observatory.module.scss";
 
 interface SystemNavigatorProps {
-  lens: ObservatoryLensView;
+  projects: ObservatoryProjectView[];
   activeProject: ObservatoryProjectView;
   reducedMotion: boolean;
   onSelectProject: (project: ObservatoryProjectView) => void;
+}
+
+const VERTICAL_ARROWS = new Set(["ArrowUp", "ArrowDown"]);
+
+/** Alt+Left and friends belong to the browser. */
+function hasModifier(event: ReactKeyboardEvent): boolean {
+  return event.altKey || event.ctrlKey || event.metaKey;
 }
 
 function sequenceNumber(index: number): string {
@@ -30,14 +36,14 @@ function sequenceNumber(index: number): string {
 }
 
 function DesktopProjectRail({
-  lens,
+  projects,
   activeProject,
   reducedMotion,
   onSelectProject,
 }: SystemNavigatorProps) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const projectRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const activeIndex = lens.projects.findIndex(({ slug }) => slug === activeProject.slug);
+  const activeIndex = projects.findIndex(({ slug }) => slug === activeProject.slug);
 
   useEffect(() => {
     const viewport = viewportRef.current;
@@ -52,17 +58,19 @@ function DesktopProjectRail({
       );
     });
     return () => cancelAnimationFrame(frame);
-  }, [activeIndex, lens.id, reducedMotion]);
+  }, [activeIndex, reducedMotion]);
 
   const moveProjectFocus = (
     event: ReactKeyboardEvent<HTMLButtonElement>,
     index: number,
   ) => {
-    const nextIndex = getNavigationTargetIndex(event.key, index, lens.projects.length);
+    // The rail is horizontal, so up and down keep scrolling the page.
+    if (hasModifier(event) || VERTICAL_ARROWS.has(event.key)) return;
+    const nextIndex = getNavigationTargetIndex(event.key, index, projects.length);
     if (nextIndex === null) return;
     event.preventDefault();
-    onSelectProject(lens.projects[nextIndex]);
-    projectRefs.current[nextIndex]?.focus();
+    onSelectProject(projects[nextIndex]);
+    projectRefs.current[nextIndex]?.focus({ preventScroll: true });
   };
 
   return (
@@ -72,11 +80,10 @@ function DesktopProjectRail({
           ref={viewportRef}
           className={styles.navigatorViewport}
           data-system-navigator-viewport
-          tabIndex={0}
         >
-          <div className={styles.navigatorTrack}>
+          <div className={styles.navigatorTrack} role="tablist" aria-label="Projects">
             <span className={styles.navigatorConnector} aria-hidden="true" />
-            {lens.projects.map((project, index) => {
+            {projects.map((project, index) => {
               const active = project.slug === activeProject.slug;
               return (
                 <button
@@ -84,10 +91,13 @@ function DesktopProjectRail({
                   ref={(node) => {
                     projectRefs.current[index] = node;
                   }}
+                  id={getObservatoryTabId(project.slug)}
                   type="button"
+                  role="tab"
                   className={styles.navigatorNode}
-                  aria-pressed={active}
-                  aria-label={`Show project ${sequenceNumber(index)}: ${project.title}`}
+                  aria-selected={active}
+                  aria-controls={OBSERVATORY_PANEL_ID}
+                  tabIndex={active ? 0 : -1}
                   data-observatory-project={project.slug}
                   data-active={active ? "true" : "false"}
                   onClick={() => onSelectProject(project)}
@@ -95,11 +105,11 @@ function DesktopProjectRail({
                 >
                   <span className={styles.nodeIndex}>{sequenceNumber(index)}</span>
                   <span className={styles.nodeCopy}>
-                    <span className={styles.nodeTitle}>{project.title}</span>
+                    <span className={styles.nodeTitle}>{project.name}</span>
                     <span className={styles.nodeType}>{project.systemType}</span>
                   </span>
                   <span className={styles.nodeAction} aria-hidden="true">
-                    OPEN SYSTEM
+                    SHOW PROJECT
                   </span>
                   <span className={styles.nodeProgress} aria-hidden="true">
                     <span />
@@ -115,7 +125,7 @@ function DesktopProjectRail({
 }
 
 function MobileSystemIndex({
-  lens,
+  projects,
   activeProject,
   indexId,
   hidden,
@@ -137,10 +147,11 @@ function MobileSystemIndex({
     event: ReactKeyboardEvent<HTMLButtonElement>,
     index: number,
   ) => {
-    const nextIndex = getNavigationTargetIndex(event.key, index, lens.projects.length);
+    if (hasModifier(event)) return;
+    const nextIndex = getNavigationTargetIndex(event.key, index, projects.length);
     if (nextIndex === null) return;
     event.preventDefault();
-    onSelectProject(lens.projects[nextIndex]);
+    onSelectProject(projects[nextIndex]);
     projectRefs.current[nextIndex]?.focus();
   };
 
@@ -154,7 +165,7 @@ function MobileSystemIndex({
         if (event.key === "Escape") onClose();
       }}
     >
-      {lens.projects.map((project, index) => {
+      {projects.map((project, index) => {
         const active = project.slug === activeProject.slug;
         return (
           <button
@@ -165,7 +176,7 @@ function MobileSystemIndex({
             type="button"
             className={styles.mobileIndexItem}
             aria-current={active ? "true" : undefined}
-            aria-label={`Select project ${sequenceNumber(index)}: ${project.title}`}
+            aria-label={`Select project ${sequenceNumber(index)}: ${project.name}`}
             data-mobile-project={project.slug}
             data-active={active ? "true" : "false"}
             onClick={() => selectFromIndex(project)}
@@ -173,7 +184,7 @@ function MobileSystemIndex({
           >
             <span className={styles.mobileIndexNumber}>{sequenceNumber(index)}</span>
             <span className={styles.mobileIndexCopy}>
-              <strong>{project.title}</strong>
+              <strong>{project.name}</strong>
               <span>{project.systemType}</span>
             </span>
             <span className={styles.mobileIndexState} aria-hidden="true" />
@@ -185,16 +196,16 @@ function MobileSystemIndex({
 }
 
 function ProjectCommandBar({
-  lens,
+  projects,
   activeProject,
   onSelectProject,
 }: Omit<SystemNavigatorProps, "reducedMotion">) {
   const [indexOpen, setIndexOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
-  const activeIndex = lens.projects.findIndex(({ slug }) => slug === activeProject.slug);
-  const previousIndex = (activeIndex - 1 + lens.projects.length) % lens.projects.length;
-  const nextIndex = (activeIndex + 1) % lens.projects.length;
-  const indexId = `systems-project-index-${lens.id}`;
+  const activeIndex = projects.findIndex(({ slug }) => slug === activeProject.slug);
+  const previousIndex = (activeIndex - 1 + projects.length) % projects.length;
+  const nextIndex = (activeIndex + 1) % projects.length;
+  const indexId = "systems-project-index";
 
   const closeIndex = () => {
     setIndexOpen(false);
@@ -207,21 +218,21 @@ function ProjectCommandBar({
         <button
           type="button"
           className={styles.commandStep}
-          aria-label={`Show previous project: ${lens.projects[previousIndex].title}`}
-          onClick={() => onSelectProject(lens.projects[previousIndex])}
+          aria-label={`Show previous project: ${projects[previousIndex].name}`}
+          onClick={() => onSelectProject(projects[previousIndex])}
         >
           <span aria-hidden="true">&#8592;</span>
           <span>Previous</span>
         </button>
-        <div className={styles.commandCurrent} aria-live="polite" data-command-current>
-          <span>{formatObservatoryPosition(activeIndex, lens.projects.length)}</span>
-          <strong>{activeProject.title}</strong>
+        <div className={styles.commandCurrent} data-command-current>
+          <span>{formatObservatoryPosition(activeIndex, projects.length)}</span>
+          <strong>{activeProject.name}</strong>
         </div>
         <button
           type="button"
           className={styles.commandStep}
-          aria-label={`Show next project: ${lens.projects[nextIndex].title}`}
-          onClick={() => onSelectProject(lens.projects[nextIndex])}
+          aria-label={`Show next project: ${projects[nextIndex].name}`}
+          onClick={() => onSelectProject(projects[nextIndex])}
         >
           <span aria-hidden="true">&#8594;</span>
           <span>Next</span>
@@ -235,11 +246,11 @@ function ProjectCommandBar({
         aria-controls={indexId}
         onClick={() => setIndexOpen((open) => !open)}
       >
-        {indexOpen ? "CLOSE SYSTEM INDEX" : "VIEW SYSTEM INDEX"}
+        {indexOpen ? "CLOSE PROJECT LIST" : "VIEW PROJECT LIST"}
         <span aria-hidden="true">{indexOpen ? "−" : "+"}</span>
       </button>
       <MobileSystemIndex
-        lens={lens}
+        projects={projects}
         activeProject={activeProject}
         indexId={indexId}
         hidden={!indexOpen}
@@ -251,37 +262,37 @@ function ProjectCommandBar({
 }
 
 export function SystemNavigator(props: SystemNavigatorProps) {
-  const { lens, activeProject, onSelectProject } = props;
-  const activeIndex = lens.projects.findIndex(({ slug }) => slug === activeProject.slug);
-  const previousIndex = (activeIndex - 1 + lens.projects.length) % lens.projects.length;
-  const nextIndex = (activeIndex + 1) % lens.projects.length;
+  const { projects, activeProject, onSelectProject } = props;
+  const activeIndex = projects.findIndex(({ slug }) => slug === activeProject.slug);
+  const previousIndex = (activeIndex - 1 + projects.length) % projects.length;
+  const nextIndex = (activeIndex + 1) % projects.length;
 
   return (
     <nav
       className={styles.navigator}
-      aria-label={`${lens.label} project navigation`}
+      aria-label="Project navigation"
       data-system-navigator
-      data-project-count={lens.projects.length}
+      data-project-count={projects.length}
       data-observatory-entrance
     >
       <div className={styles.navigatorHeader}>
-        <span className={styles.navigatorPosition} aria-live="polite">
-          {formatObservatoryPosition(activeIndex, lens.projects.length)}
+        <span className={styles.navigatorPosition}>
+          {formatObservatoryPosition(activeIndex, projects.length)}
         </span>
         <div className={styles.navigatorActions}>
           <button
             type="button"
             className={styles.navigatorStep}
-            aria-label={`Show previous project: ${lens.projects[previousIndex].title}`}
-            onClick={() => onSelectProject(lens.projects[previousIndex])}
+            aria-label={`Show previous project: ${projects[previousIndex].name}`}
+            onClick={() => onSelectProject(projects[previousIndex])}
           >
             <span aria-hidden="true">&#8592;</span> PREVIOUS
           </button>
           <button
             type="button"
             className={styles.navigatorStep}
-            aria-label={`Show next project: ${lens.projects[nextIndex].title}`}
-            onClick={() => onSelectProject(lens.projects[nextIndex])}
+            aria-label={`Show next project: ${projects[nextIndex].name}`}
+            onClick={() => onSelectProject(projects[nextIndex])}
           >
             NEXT <span aria-hidden="true">&#8594;</span>
           </button>
@@ -289,8 +300,7 @@ export function SystemNavigator(props: SystemNavigatorProps) {
       </div>
       <DesktopProjectRail {...props} />
       <ProjectCommandBar
-        key={lens.id}
-        lens={lens}
+        projects={projects}
         activeProject={activeProject}
         onSelectProject={onSelectProject}
       />

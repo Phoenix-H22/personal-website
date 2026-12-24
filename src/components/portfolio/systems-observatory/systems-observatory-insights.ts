@@ -1,8 +1,4 @@
 import type { CanonicalProjectSlug } from "@/lib/portfolio/projects/canonical-projects";
-import type {
-  FeaturedProjectDto,
-  PublicOwnershipType,
-} from "@/lib/portfolio/projects/types";
 
 export type TechnologyInsightCategory =
   | "backend"
@@ -14,7 +10,6 @@ export type TechnologyInsightCategory =
 
 export interface TechnologyInsight {
   sentence: string;
-  label?: string;
   category?: TechnologyInsightCategory;
 }
 
@@ -24,131 +19,94 @@ export const SYSTEMS_OBSERVATORY_TECHNOLOGY_INSIGHTS: Partial<
   "smart-lockers-platform": {
     "Laravel 11": {
       sentence:
-        "The orchestration layer where tenant rules, command lifecycles, API contracts, and device state meet.",
+        "Runs the API: tenant rules, command lifecycles and the state of every locker door.",
       category: "backend",
     },
-    "PHP 8.2": {
-      sentence:
-        "The runtime beneath the reusable API boundary and queued command-processing workflow.",
-      category: "backend",
+    MQTT: {
+      sentence: "Carries door commands to the lockers and their status back.",
+      category: "messaging",
     },
     Python: {
-      sentence:
-        "Machine-side integration supports the boundary between cloud workflows and locker hardware.",
+      sentence: "The agent on the Raspberry Pi that opens the doors.",
       category: "device",
     },
   },
   "warqah-store": {
     "Laravel 12": {
-      sentence:
-        "Keeps orders, stock, payment, and fulfillment state consistent while commercial activity moves.",
+      sentence: "Keeps orders, stock, payments and shipping in step.",
       category: "backend",
     },
-    "Laravel Sanctum": {
-      sentence:
-        "Protects authenticated application access around production commerce operations.",
+    Sanctum: {
+      sentence: "Handles sign-in to the store's API.",
       category: "infrastructure",
     },
     Redis: {
-      sentence:
-        "Backs queue-processing flows that keep high-activity sales operations moving reliably.",
+      sentence: "Runs the queues that keep busy sales days moving.",
       category: "database",
     },
   },
   "your-obour-guide": {
     "Laravel 10": {
-      sentence:
-        "Connects the city-data pipeline, administration platform, media workflow, and public product surfaces.",
+      sentence: "One API and admin panel behind the app and the website.",
       category: "backend",
     },
     Flutter: {
-      sentence:
-        "Carries the city-discovery experience into the mobile product and its store-release path.",
+      sentence: "The app on the App Store, Google Play and AppGallery.",
       category: "interface",
     },
     "Next.js": {
-      sentence:
-        "Presents the public web surface of the same founder-built place-discovery ecosystem.",
+      sentence: "The public website.",
       category: "interface",
     },
   },
   "autopay-eg": {
-    "Laravel 11": {
-      sentence:
-        "Coordinates transfer detection, invoice matching, confirmation, webhooks, and merchant notification.",
+    "Laravel 13": {
+      sentence: "Matches each transfer to its invoice, once, then tells the merchant's store.",
       category: "backend",
     },
     "Vue 3": {
-      sentence:
-        "Makes merchant payment state and confirmation activity legible inside the product interface.",
+      sentence: "The web app where merchants see invoices and payments.",
       category: "interface",
     },
-    "Inertia.js": {
-      sentence:
-        "Joins the merchant interface to the payment-automation application without splitting product state.",
+    Inertia: {
+      sentence: "Connects the Vue screens to Laravel without a separate API.",
       category: "interface",
     },
   },
   nabd: {
-    "Laravel 10": {
-      sentence:
-        "Owns tenant-scoped business orchestration across channels, workers, retries, and callbacks.",
+    "Laravel 12": {
+      sentence: "Turns store events into messages and keeps each merchant's data apart.",
       category: "backend",
     },
     "Node.js": {
-      sentence:
-        "Runs independent channel execution services behind the messaging platform boundary.",
+      sentence: "Runs the WhatsApp service, separate from the main platform.",
       category: "messaging",
     },
-    "Express.js": {
-      sentence:
-        "Exposes the focused service boundary used by external messaging execution workflows.",
+    Express: {
+      sentence: "The web layer of the WhatsApp service.",
       category: "messaging",
     },
   },
   "wasfaty-smart-vending": {
-    "Laravel 9": {
-      sentence:
-        "Coordinates prescription validation, eligibility, stock, dispensing authorization, and callbacks.",
-      category: "backend",
-    },
-    "PHP 8": {
-      sentence:
-        "Runs the healthcare orchestration layer that stays separate from machine execution.",
+    "Laravel 11": {
+      sentence: "Follows each dispense from the prescription to the claim.",
       category: "backend",
     },
     Filament: {
-      sentence:
-        "Supports the operational administration surface around prescription-to-dispensing workflows.",
+      sentence: "The admin panel for the team that ran the machines.",
       category: "interface",
     },
   },
   "alzahaby-loyalty-app": {
-    "Laravel 13": {
-      sentence:
-        "Validates QR interactions, protects points-ledger changes, and coordinates reward redemption.",
-      category: "backend",
-    },
-    "PHP 8.3": {
-      sentence:
-        "Runs the server-side validation boundary behind loyalty and rewards activity.",
-      category: "backend",
-    },
     Flutter: {
-      sentence:
-        "Delivers the customer loyalty experience across the verified iOS and Android releases.",
+      sentence: "One codebase for the App Store and Google Play apps.",
       category: "interface",
     },
+    mobile_scanner: {
+      sentence: "Reads product codes, links and plain labels with the phone camera.",
+      category: "device",
+    },
   },
-};
-
-const OWNERSHIP_SCOPE_LABELS: Record<PublicOwnershipType, string> = {
-  "founder-built": "Independent product",
-  "built-entirely": "Built the system",
-  "backend-devops-owner": "Backend & DevOps",
-  "technical-owner": "Backend work",
-  "lead-developer": "Primary developer",
-  "major-contributor": "Contributor",
 };
 
 export function getTechnologyInsight(
@@ -159,13 +117,4 @@ export function getTechnologyInsight(
     projectSlug as CanonicalProjectSlug
   ];
   return projectInsights?.[technology] ?? null;
-}
-
-export function getOwnershipScope(
-  project: Pick<
-    FeaturedProjectDto,
-    "role" | "ownershipType" | "strongestCapability"
-  >,
-): string {
-  return `Ownership scope: ${OWNERSHIP_SCOPE_LABELS[project.ownershipType]}. Role: ${project.role}. Strongest responsibility: ${project.strongestCapability}.`;
 }

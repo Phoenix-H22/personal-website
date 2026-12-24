@@ -7,8 +7,10 @@ import styles from "@/styles/portfolio/portfolio-navigation.module.scss";
 import {
   CONTACT_ACTION,
   DECK_LINK_IDS,
+  hrefOn,
   IDENTITY,
   sectionById,
+  type NavigationPage,
   type PortfolioSectionId,
 } from "./navigation-data";
 import { NavIcon } from "./navigation-icons";
@@ -16,10 +18,9 @@ import { NavIcon } from "./navigation-icons";
 interface PortfolioControlDeckProps {
   activeId: PortfolioSectionId | null;
   hasLeftHero: boolean;
+  page?: NavigationPage;
   onNavigate?: (id: PortfolioSectionId) => void;
 }
-
-const DECK_LINKS = DECK_LINK_IDS.map((id) => sectionById(id));
 
 // Optional role kicker — rendered only when present in the identity data.
 const IDENTITY_SUBTITLE = (IDENTITY as { subtitle?: string }).subtitle;
@@ -32,12 +33,17 @@ const IDENTITY_SUBTITLE = (IDENTITY as { subtitle?: string }).subtitle;
 export function PortfolioControlDeck({
   activeId,
   hasLeftHero,
+  page = "home",
   onNavigate,
 }: PortfolioControlDeckProps) {
-  const activeLinkIndex = DECK_LINKS.findIndex((link) => link.id === activeId);
+  const links = DECK_LINK_IDS.map((id) => {
+    const section = sectionById(id);
+    return { ...section, href: hrefOn(page, section.href) };
+  });
+  const activeLinkIndex = links.findIndex((link) => link.id === activeId);
 
   const trackStyle = {
-    "--deck-count": DECK_LINKS.length,
+    "--deck-count": links.length,
     "--deck-active": activeLinkIndex < 0 ? 0 : activeLinkIndex,
   } as CSSProperties;
 
@@ -50,17 +56,18 @@ export function PortfolioControlDeck({
     >
       <a
         className={styles.brand}
-        href={sectionById("home").href}
+        href={page === "home" ? sectionById("home").href : IDENTITY.homeHref}
         aria-label={IDENTITY.ariaLabel}
         aria-current={activeId === "home" ? "page" : undefined}
         onClick={(event) => {
+          if (page !== "home") return;
           // In-page home: hash scroll only — never navigate to `/` (that remounts the SPA).
           event.preventDefault();
           const target = document.getElementById("main-content");
           if (target) {
-            target.scrollIntoView({ behavior: "smooth", block: "start" });
+            target.scrollIntoView({ block: "start" });
           } else {
-            window.scrollTo({ top: 0, behavior: "smooth" });
+            window.scrollTo({ top: 0 });
           }
           if (window.location.hash) {
             window.history.replaceState(null, "", window.location.pathname);
@@ -86,7 +93,7 @@ export function PortfolioControlDeck({
           style={trackStyle}
           data-has-active={activeLinkIndex >= 0 || undefined}
         >
-          {DECK_LINKS.map((link) => (
+          {links.map((link) => (
             <a
               key={link.id}
               className={styles.deckLink}
@@ -108,7 +115,7 @@ export function PortfolioControlDeck({
 
       <a
         className={styles.contact}
-        href={sectionById("contact").href}
+        href={hrefOn(page, sectionById("contact").href)}
         aria-current={activeId === "contact" ? "location" : undefined}
         data-active={activeId === "contact" || undefined}
         onClick={() => onNavigate?.("contact")}

@@ -1,78 +1,86 @@
 "use client";
 
-import { ORBIT_SYSTEMS } from "@/lib/portfolio/projects/orbit-systems";
+import { useMemo, useRef } from "react";
+
+import {
+  ORBIT_COUNTS,
+  ORBIT_DOMAINS,
+  ORBIT_SYSTEMS,
+  ORBIT_TIER_RADII,
+  getOrbitSystemBySlug,
+  type OrbitSystem,
+} from "@/lib/portfolio/projects/orbit-systems";
 import {
   ORBIT_NODE_GEOMETRY,
   ORBIT_RIM_ANCHORS,
   ORBIT_SECTOR_LINES,
+  scanOrder,
   spokeInnerPoint,
 } from "@/lib/portfolio/projects/orbit-geometry";
+import { useOnScreen } from "@/lib/use-on-screen";
 import { LazyMedia } from "@/components/portfolio/media/lazy-media";
 import { OrbitNode } from "@/components/portfolio/projects-orbit/orbit-node";
 import { cssVars } from "@/components/portfolio/projects-orbit/orbit-utils";
+import {
+  SEEK_MS,
+  useOrbitScan,
+} from "@/components/portfolio/projects-orbit/use-orbit-scan";
 import styles from "@/styles/portfolio/projects-orbit.module.scss";
 
 const ACCENT = "#31e6d0";
 const SPOKE_BASE = "#8babcc";
-const RING_RADII = [
-  { r: 22, opacity: 0.14 },
-  { r: 31.5, opacity: 0.11 },
-  { r: 40, opacity: 0.09 },
-];
+const RING_OPACITIES = [0.14, 0.11, 0.09];
 
-export interface OrbitCore {
-  focused: boolean;
-  eyebrow: string;
-  value: string;
-  caption: string;
-  coverImg: string | null;
-}
+const DOMAIN_LABELS = new Map(ORBIT_DOMAINS.map(({ key, short }) => [key, short]));
 
 interface OrbitMapProps {
-  visibleSlugs: Set<string>;
-  focusSlug: string | null;
-  activeDomainKeys: Set<string>;
-  scanning: boolean;
-  angle: number;
-  seekSeconds: number;
-  acquiredSlug: string | null;
-  core: OrbitCore;
+  /** Projects that pass the filters. */
+  systems: readonly OrbitSystem[];
+  /** The project the visitor points at, on the map or in the wall. */
+  hoverSlug: string | null;
+  /** A dossier covers the map. */
+  covered: boolean;
   onOpen: (slug: string) => void;
   onHover: (slug: string | null) => void;
 }
 
-export function OrbitMap({
-  visibleSlugs,
-  focusSlug,
-  activeDomainKeys,
-  scanning,
-  angle,
-  seekSeconds,
-  acquiredSlug,
-  core,
-  onOpen,
-  onHover,
-}: OrbitMapProps) {
+/**
+ * The same projects as the wall, placed by field and status, so it is hidden
+ * from assistive technology. Pointing at a project shows it in the centre while
+ * the sweep keeps turning. The sweep state stays in here: it never reaches the
+ * wall. It stops only when nobody can see it.
+ */
+export function OrbitMap({ systems, hoverSlug, covered, onOpen, onHover }: OrbitMapProps) {
+  const mapRef = useRef<HTMLDivElement>(null);
+  const paused = !useOnScreen(mapRef) || covered;
+
+  const targets = useMemo(() => scanOrder(systems.map(({ slug }) => slug)), [systems]);
+  const { angle, acquired } = useOrbitScan(targets, paused);
+
+  const visibleSlugs = new Set<string>(systems.map(({ slug }) => slug));
+  const focusSlug =
+    hoverSlug ?? (acquired && visibleSlugs.has(acquired) ? acquired : null);
+  const focus = focusSlug ? getOrbitSystemBySlug(focusSlug) : undefined;
+
   return (
-    <div className={styles.mapWrap}>
-      <div className={styles.map} data-scanning={scanning}>
+    <div className={styles.mapWrap} aria-hidden="true">
+      <div ref={mapRef} className={styles.map} data-paused={paused}>
         <div
           className={styles.sweep}
-          aria-hidden="true"
-          style={cssVars({ "--angle": angle, "--seek": seekSeconds })}
+          style={cssVars({ "--angle": angle, "--seek": SEEK_MS / 1000 })}
         />
-        <div className={styles.sonar} aria-hidden="true" />
-        <div className={`${styles.sonar} ${styles.sonarB}`} aria-hidden="true" />
+        <div className={styles.sonar} />
+        <div className={`${styles.sonar} ${styles.sonarB}`} />
 
-        <svg className={styles.rings} viewBox="0 0 100 100" aria-hidden="true">
-          {RING_RADII.map((ring) => (
+        <svg className={styles.rings} viewBox="0 0 100 100">
+          {ORBIT_TIER_RADII.map((radius, tier) => (
             <circle
-              key={ring.r}
+              key={radius}
               cx="50"
               cy="50"
-              r={ring.r}
+              r={radius}
               fill="none"
-              stroke={`rgba(139,171,204,${ring.opacity})`}
+              stroke={`rgba(139,171,204,${RING_OPACITIES[tier]})`}
               strokeWidth="0.2"
             />
           ))}
@@ -135,63 +143,58 @@ export function OrbitMap({
             key={anchor.key}
             className={styles.rim}
             style={cssVars({ "--rx": anchor.x, "--ry": anchor.y })}
-            data-active={activeDomainKeys.has(anchor.key)}
+            data-align={anchor.align}
+            data-active={focus?.domains[0] === anchor.key}
           >
             {anchor.short}
           </span>
         ))}
 
-        <div className={styles.core} data-focused={core.focused}>
-          <div className={styles.coreImg} aria-hidden="true">
-            {core.coverImg ? (
-              <LazyMedia
-                src={core.coverImg}
-                alt=""
-                fill
-                sizes="14rem"
-                loading="lazy"
-              />
+        <div className={styles.core} data-focused={focus !== undefined}>
+          <div className={styles.coreImg}>
+            {focus ? (
+              <LazyMedia src={focus.thumb.src} alt="" fill sizes="14rem" loading="lazy" />
             ) : null}
           </div>
           <div className={styles.coreText}>
-            <p className={styles.coreEyebrow}>{core.eyebrow}</p>
-            <p className={styles.coreValue}>{core.value}</p>
-            <p className={styles.coreCaption}>{core.caption}</p>
+            <p className={styles.coreEyebrow}>{focus ? focus.status : "Built"}</p>
+            <p className={styles.coreValue}>
+              {focus ? focus.name : `${ORBIT_COUNTS.total} systems`}
+            </p>
+            <p className={styles.coreCaption}>
+              {focus
+                ? DOMAIN_LABELS.get(focus.domains[0])
+                : `${ORBIT_COUNTS.live} live today`}
+            </p>
           </div>
         </div>
 
-        {ORBIT_SYSTEMS.map((system, index) => (
+        {ORBIT_SYSTEMS.map((system) => (
           <OrbitNode
             key={system.slug}
             system={system}
-            index={index}
-            x={ORBIT_NODE_GEOMETRY[system.slug].x}
-            y={ORBIT_NODE_GEOMETRY[system.slug].y}
+            geometry={ORBIT_NODE_GEOMETRY[system.slug]}
             online={visibleSlugs.has(system.slug)}
             active={focusSlug === system.slug}
-            acquired={scanning && acquiredSlug === system.slug}
+            acquired={acquired === system.slug}
             onOpen={onOpen}
             onHover={onHover}
           />
         ))}
       </div>
 
-      <div className={styles.legend} aria-hidden="true">
+      <div className={styles.legend}>
         <span className={styles.legendItem}>
           <span className={styles.glyphDiamond} />
-          Inner ring · founder-built
+          Inner ring: my own products
         </span>
         <span className={styles.legendItem}>
           <span className={styles.glyphLive} />
-          Mid ring · live, built by me
+          Middle ring: other live projects
         </span>
         <span className={styles.legendItem}>
           <span className={styles.glyphDone} />
-          Outer ring · completed / handed over
-        </span>
-        <span className={styles.legendItem}>
-          <span className={styles.glyphRoute} />
-          Signal route to the shared backbone
+          Outer ring: completed
         </span>
       </div>
     </div>

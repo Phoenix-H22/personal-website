@@ -1,19 +1,49 @@
-// The 404 and error pages.
+// The 404 and error pages. Same surface, label, headline and button style as
+// the Contact section and the hero actions.
 
-@use "../ui/mixins" as ui;
+$mono: var(--font-mono), ui-monospace, monospace;
 
 .page {
-  @include ui.container;
-  padding-block: 7.5rem var(--space-8);
+  min-height: 100svh;
+  background:
+    radial-gradient(120% 90% at 12% 118%, rgb(49 230 208 / 8%), transparent 58%),
+    var(--color-canvas-void, #03060b);
+  color: var(--color-text-primary, #f3f7fb);
+}
 
-  @include ui.tablet-up {
-    padding-top: 10rem;
+.content {
+  display: grid;
+  gap: 1.15rem;
+  align-content: center;
+  justify-items: start;
+  width: min(100%, 90rem);
+  min-height: 100svh;
+  margin-inline: auto;
+  // Clears the floating deck above and, on phones, the dock below.
+  padding: 6rem var(--page-gutter-v3, clamp(1.25rem, 4vw, 4.5rem)) 7rem;
+
+  &:focus-visible {
+    outline: none;
   }
 }
 
-.title {
-  @include ui.type("page");
+.eyebrow {
   margin: 0;
+  color: var(--color-signal-cyan, #31e6d0);
+  font-family: $mono;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+}
+
+.title {
+  max-width: 18ch;
+  margin: 0;
+  font-size: clamp(min(2.1rem, 10vw), 4.4vw, 4rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 
   // Receives focus from code when the error appears, not from the keyboard.
   &:focus-visible {
@@ -22,20 +52,54 @@
 }
 
 .text {
-  @include ui.type("lead");
-  max-width: var(--measure);
-  margin: var(--space-3) 0 0;
-  color: var(--color-text-secondary);
+  max-width: 46ch;
+  margin: 0;
+  color: var(--color-text-secondary, #a8b6c8);
+  font-size: clamp(1rem, 1.15vw, 1.12rem);
+  line-height: 1.62;
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3) var(--space-4);
-  margin-top: var(--space-6);
+  gap: 0.7rem;
+  margin-top: 0.75rem;
 
-  @include ui.phone {
-    flex-direction: column;
-    align-items: stretch;
+  > a,
+  > button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    padding: 0.6rem 1.3rem;
+    border: 1px solid rgb(49 230 208 / 42%);
+    border-radius: 0.55rem;
+    background: rgb(49 230 208 / 7%);
+    color: #e7f2f1;
+    font-family: $mono;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      border-color 200ms ease,
+      background 200ms ease;
+
+    &:hover {
+      border-color: rgb(49 230 208 / 72%);
+      background: rgb(49 230 208 / 13%);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-signal-cyan, #31e6d0);
+      outline-offset: 3px;
+    }
+  }
+
+  > .primary,
+  > .primary:hover {
+    border-color: var(--color-signal-cyan, #31e6d0);
+    background: var(--color-signal-cyan, #31e6d0);
+    color: #02100f;
   }
 }

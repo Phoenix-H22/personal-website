@@ -2,8 +2,7 @@ export const RECRUITER_PROFILE = {
   name: "Abdalrhman M. Alkady",
   targetRoles: ["Software Engineer", "Full-Stack Software Engineer"],
   location: "Egypt",
-  availability: "Open to remote work",
-  relocation: "Open to relocation opportunities in Saudi Arabia and the UAE",
+  mobility: "Open to remote work, or relocation to Saudi Arabia or the UAE",
   email: "alkady2019@gmail.com",
   /** E.164 direct line. Also used, digits-only, for the WhatsApp deep link. */
   phone: "+201069683986",

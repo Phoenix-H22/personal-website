@@ -1,178 +1,145 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
+import { PROJECTS_INDEX_TITLE, projectPageTitle } from "@/lib/metadata/page-copy";
 import {
   ORBIT_DOMAINS,
   ORBIT_SYSTEMS,
-  ORBIT_TELEMETRY,
+  getOrbitSystemBySlug,
   isFounderBuilt,
   type OrbitDomainKey,
   type OrbitSystem,
 } from "@/lib/portfolio/projects/orbit-systems";
-import { scanOrder } from "@/lib/portfolio/projects/orbit-geometry";
 import {
   PROJECTS_INDEX_PATH,
+  forgetListOrigin,
+  isProjectsPathname,
   projectPath,
   projectSlugFromPathname,
+  resolveProjectsView,
   syncProjectsLocation,
 } from "@/lib/portfolio/projects/project-routes";
-import {
-  useOrbitScan,
-  type OrbitScanState,
-} from "@/components/portfolio/projects-orbit/use-orbit-scan";
 
 export type DomainFilter = "all" | OrbitDomainKey;
-export type OwnerFilter = "all" | "founder" | "client";
+export type OwnerFilter = "all" | "own" | "others";
 
-const TELEMETRY_DURATION_MS = 1200;
-const SWEEP_SECONDS = 18;
-const DWELL_MS = 1900;
-const SEEK_MS = Math.max(320, Math.round((SWEEP_SECONDS * 1000) / ORBIT_SYSTEMS.length));
+const OWNER_LABELS: Record<OwnerFilter, string> = {
+  all: "All work",
+  own: "My own products",
+  others: "Client and company work",
+};
 
 export interface FilterChip<TValue extends string> {
   value: TValue;
   label: string;
+  /** Projects left if this chip is pressed, with the other filter as it is. */
   count: number;
   active: boolean;
 }
 
-export interface TelemetryReadout {
-  label: string;
-  display: string;
+function countMatches(domain: DomainFilter, owner: OwnerFilter): number {
+  return filterSystems(domain, owner).length;
 }
 
-export interface ProjectsOrbitState {
-  systems: OrbitSystem[];
-  total: number;
-  isEmpty: boolean;
-  domain: DomainFilter;
-  owner: OwnerFilter;
-  domainChips: FilterChip<DomainFilter>[];
-  ownerChips: FilterChip<OwnerFilter>[];
-  telemetry: TelemetryReadout[];
-  hoverSlug: string | null;
-  openSystem: OrbitSystem | null;
-  focusSystem: OrbitSystem | null;
-  focusSlug: string | null;
-  auto: boolean;
-  scanning: boolean;
-  acquiring: boolean;
-  scan: OrbitScanState;
-  seekMs: number;
-  setDomain: (value: DomainFilter) => void;
-  setOwner: (value: OwnerFilter) => void;
-  setHover: (slug: string | null) => void;
-  toggleAuto: () => void;
-  openDossier: (slug: string) => void;
-  closeDossier: () => void;
-  showNext: () => void;
+export function filterSystems(
+  domain: DomainFilter,
+  owner: OwnerFilter,
+): readonly OrbitSystem[] {
+  return ORBIT_SYSTEMS.filter(
+    (system) =>
+      (domain === "all" || system.domains.includes(domain)) &&
+      (owner === "all" || isFounderBuilt(system) === (owner === "own")),
+  );
 }
 
-function matchesOwner(system: OrbitSystem, owner: OwnerFilter): boolean {
-  if (owner === "founder") return isFounderBuilt(system);
-  if (owner === "client") return !isFounderBuilt(system);
-  return true;
+export function domainChips(
+  domain: DomainFilter,
+  owner: OwnerFilter,
+): FilterChip<DomainFilter>[] {
+  const options: { value: DomainFilter; label: string }[] = [
+    { value: "all", label: "All" },
+    ...ORBIT_DOMAINS.map(({ key, short }) => ({ value: key, label: short })),
+  ];
+  return options.map(({ value, label }) => ({
+    value,
+    label,
+    count: countMatches(value, owner),
+    active: value === domain,
+  }));
 }
 
-function matchesDomain(system: OrbitSystem, domain: DomainFilter): boolean {
-  return domain === "all" || system.domains.includes(domain);
+export function ownerChips(
+  domain: DomainFilter,
+  owner: OwnerFilter,
+): FilterChip<OwnerFilter>[] {
+  return (["all", "own", "others"] as const).map((value) => ({
+    value,
+    label: OWNER_LABELS[value],
+    count: countMatches(domain, value),
+    active: value === owner,
+  }));
 }
 
-function formatTelemetry(progress: number): TelemetryReadout[] {
-  return ORBIT_TELEMETRY.map((stat) => {
-    const value = Math.round(stat.target * progress);
-    const rendered = stat.grouped ? value.toLocaleString("en-US") : String(value);
-    return {
-      label: stat.label,
-      display: `${stat.prefix ?? ""}${rendered}${stat.suffix ?? ""}`,
-    };
-  });
+/** The project after this one in the filtered wall, or in the whole list. */
+export function nextInList(
+  slug: string,
+  systems: readonly OrbitSystem[],
+): OrbitSystem {
+  const inWall = systems.some((system) => system.slug === slug);
+  const list = inWall && systems.length > 1 ? systems : ORBIT_SYSTEMS;
+  const index = list.findIndex((system) => system.slug === slug);
+  return list[(index + 1) % list.length];
 }
 
-/** Eases an intro value 0 -> 1 once on mount, for the telemetry count-up. */
-function useIntroProgress(): number {
-  const [progress, setProgress] = useState(0);
-
-  useEffect(() => {
-    let frame = 0;
-    let start: number | null = null;
-    const tick = (now: number) => {
-      start ??= now;
-      const linear = Math.min(1, (now - start) / TELEMETRY_DURATION_MS);
-      setProgress(1 - Math.pow(1 - linear, 3));
-      if (linear < 1) frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, []);
-
-  return progress;
+/** Tab title and canonical link of whatever is showing. */
+function describeDocument(system: OrbitSystem | null) {
+  document.title = system ? projectPageTitle(system) : PROJECTS_INDEX_TITLE;
+  // Phone browsers share the canonical address, not the one in the bar.
+  const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  if (!canonical) return;
+  const path = system ? projectPath(system.slug) : PROJECTS_INDEX_PATH;
+  canonical.href = new URL(path, canonical.href).toString();
 }
 
-export function useProjectsOrbit(): ProjectsOrbitState {
+function openedFromList(): boolean {
+  const { location, history } = window;
+  return resolveProjectsView(location.pathname, history.state).mode === "dialog";
+}
+
+/** Filters, hover and the open dossier. The address bar records the dossier. */
+export function useProjectsOrbit() {
   const pathname = usePathname();
   const [domain, setDomainState] = useState<DomainFilter>("all");
   const [owner, setOwnerState] = useState<OwnerFilter>("all");
   const [hoverSlug, setHoverSlug] = useState<string | null>(null);
-  const [auto, setAuto] = useState(true);
   const [openSlug, setOpenSlug] = useState<string | null>(() =>
     projectSlugFromPathname(pathname),
   );
+  const closingRef = useRef(false);
+
+  useEffect(forgetListOrigin, []);
 
   useEffect(() => {
     const syncFromLocation = () => {
-      setOpenSlug(projectSlugFromPathname(window.location.pathname));
+      closingRef.current = false;
+      const path = window.location.pathname;
+      if (isProjectsPathname(path)) setOpenSlug(projectSlugFromPathname(path));
     };
     syncFromLocation();
     window.addEventListener("popstate", syncFromLocation);
     return () => window.removeEventListener("popstate", syncFromLocation);
-  }, []);
+  }, [pathname]);
 
-  const progress = useIntroProgress();
+  const openSystem = openSlug ? (getOrbitSystemBySlug(openSlug) ?? null) : null;
 
-  const systems = useMemo(
-    () =>
-      ORBIT_SYSTEMS.filter(
-        (system) => matchesDomain(system, domain) && matchesOwner(system, owner),
-      ),
-    [domain, owner],
-  );
+  useEffect(() => {
+    describeDocument(openSystem);
+  }, [openSystem]);
 
-  const visibleSlugs = useMemo<string[]>(
-    () => systems.map((system) => system.slug),
-    [systems],
-  );
-  const order = useMemo(() => scanOrder(visibleSlugs), [visibleSlugs]);
-  const orderKey = `${domain}|${owner}`;
-
-  const openSystem = useMemo(
-    () => ORBIT_SYSTEMS.find((system) => system.slug === openSlug) ?? null,
-    [openSlug],
-  );
-
-  // Motion is intentionally always-on for the sonar (owner request); the sweep
-  // pauses only on direct interaction, never on the OS reduced-motion setting.
-  const scanning = auto;
-  const scanPaused = !auto || hoverSlug !== null || openSlug !== null;
-
-  const scan = useOrbitScan({
-    order,
-    orderKey,
-    paused: scanPaused,
-    seekMs: SEEK_MS,
-    dwellMs: DWELL_MS,
-  });
-
-  const acquiredVisible =
-    scan.acquired !== null && visibleSlugs.includes(scan.acquired) ? scan.acquired : null;
-  const focusSlug = hoverSlug ?? openSlug ?? acquiredVisible;
-  const focusSystem = useMemo(
-    () => ORBIT_SYSTEMS.find((system) => system.slug === focusSlug) ?? null,
-    [focusSlug],
-  );
-  const acquiring = scanning && hoverSlug === null && openSlug === null && !scan.locked;
+  const systems = useMemo(() => filterSystems(domain, owner), [domain, owner]);
+  const nextSystem = openSystem ? nextInList(openSystem.slug, systems) : null;
 
   const setDomain = useCallback((value: DomainFilter) => {
     setDomainState(value);
@@ -184,87 +151,47 @@ export function useProjectsOrbit(): ProjectsOrbitState {
     setHoverSlug(null);
   }, []);
 
-  const toggleAuto = useCallback(() => setAuto((value) => !value), []);
+  const showAll = useCallback(() => {
+    setDomain("all");
+    setOwner("all");
+  }, [setDomain, setOwner]);
 
   const openDossier = useCallback((slug: string) => {
+    setHoverSlug(null);
     setOpenSlug(slug);
-    syncProjectsLocation(projectPath(slug));
+    syncProjectsLocation(projectPath(slug), "push", true);
   }, []);
 
   const closeDossier = useCallback(() => {
+    if (openedFromList()) {
+      // A second Escape before the browser has gone back must not leave the site.
+      if (closingRef.current) return;
+      closingRef.current = true;
+      window.history.back();
+      return;
+    }
     setOpenSlug(null);
-    syncProjectsLocation(PROJECTS_INDEX_PATH);
+    syncProjectsLocation(PROJECTS_INDEX_PATH, "replace");
   }, []);
 
-  const showNext = useCallback(() => {
-    const current = openSlug ?? projectSlugFromPathname(window.location.pathname);
-    if (!current) return;
-    const index = ORBIT_SYSTEMS.findIndex((system) => system.slug === current);
-    const next = ORBIT_SYSTEMS[(index + 1) % ORBIT_SYSTEMS.length].slug;
-    setOpenSlug(next);
-    syncProjectsLocation(projectPath(next), "replace");
-  }, [openSlug]);
-
-  const countBy = useCallback(
-    (predicate: (system: OrbitSystem) => boolean) => ORBIT_SYSTEMS.filter(predicate).length,
-    [],
-  );
-
-  const domainChips = useMemo<FilterChip<DomainFilter>[]>(() => {
-    const chips: FilterChip<DomainFilter>[] = [
-      { value: "all", label: "All", count: ORBIT_SYSTEMS.length, active: domain === "all" },
-    ];
-    for (const item of ORBIT_DOMAINS) {
-      chips.push({
-        value: item.key,
-        label: item.short,
-        count: countBy((system) => system.domains.includes(item.key)),
-        active: domain === item.key,
-      });
-    }
-    return chips;
-  }, [domain, countBy]);
-
-  const ownerChips = useMemo<FilterChip<OwnerFilter>[]>(() => {
-    const founder = countBy(isFounderBuilt);
-    return [
-      { value: "all", label: "Any owner", count: ORBIT_SYSTEMS.length, active: owner === "all" },
-      { value: "founder", label: "Founder-built", count: founder, active: owner === "founder" },
-      {
-        value: "client",
-        label: "Client & owned",
-        count: ORBIT_SYSTEMS.length - founder,
-        active: owner === "client",
-      },
-    ];
-  }, [owner, countBy]);
-
-  const telemetry = useMemo(() => formatTelemetry(progress), [progress]);
+  const showProject = useCallback((slug: string) => {
+    setOpenSlug(slug);
+    syncProjectsLocation(projectPath(slug), "replace", openedFromList());
+  }, []);
 
   return {
     systems,
-    total: systems.length,
-    isEmpty: systems.length === 0,
-    domain,
-    owner,
-    domainChips,
-    ownerChips,
-    telemetry,
+    domainChips: domainChips(domain, owner),
+    ownerChips: ownerChips(domain, owner),
     hoverSlug,
     openSystem,
-    focusSystem,
-    focusSlug,
-    auto,
-    scanning,
-    acquiring,
-    scan,
-    seekMs: SEEK_MS,
+    nextSystem,
     setDomain,
     setOwner,
+    showAll,
     setHover: setHoverSlug,
-    toggleAuto,
     openDossier,
     closeDossier,
-    showNext,
+    showProject,
   };
 }
