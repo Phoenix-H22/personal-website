@@ -60,8 +60,8 @@ export function HeroPromoVideo() {
           type="button"
           className={styles.trigger}
           onClick={() => setOpen(true)}
-          aria-label="Play a short video summary of my work"
         >
+          <span className="sr-only">Play a short video summary of my work</span>
           <Image
             className={styles.preview}
             src="/promo/poster.webp"

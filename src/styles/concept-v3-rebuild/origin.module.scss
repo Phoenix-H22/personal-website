@@ -10,6 +10,7 @@
 
 .originContent {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2.5rem;
 }
 
@@ -25,12 +26,14 @@
 .route {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
 }
 
 .routeTrack {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2rem;
   padding-left: 1.5rem;
 }
@@ -78,6 +81,7 @@
 .milestone {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
 }
 
@@ -255,7 +259,7 @@
 }
 
 .milestoneDegreeSep {
-  margin-inline: 0.35rem;
+  margin-inline: 0.1rem;
   opacity: 0.5;
 }
 

@@ -194,9 +194,6 @@ export function ContactSignalHub() {
                   className={styles.endpoint}
                   data-endpoint={endpoint.icon}
                   href={endpoint.href}
-                  aria-label={`${endpoint.name}, ${endpoint.handle}${
-                    endpoint.external ? " (opens in a new tab)" : ""
-                  }`}
                   download={endpoint.download}
                   {...(endpoint.external
                     ? { target: "_blank", rel: "noreferrer noopener" }
@@ -209,8 +206,11 @@ export function ContactSignalHub() {
                     </span>
                   </span>
                   <span className={styles.endpointBody}>
-                    <span className={styles.endpointName}>{endpoint.name}</span>
+                    <span className={styles.endpointName}>{endpoint.name}</span>{" "}
                     <span className={styles.endpointHandle}>{endpoint.handle}</span>
+                    {endpoint.external ? (
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    ) : null}
                   </span>
                   <span className={styles.endpointMeta} aria-hidden="true">
                     <span className={styles.channelTag}>

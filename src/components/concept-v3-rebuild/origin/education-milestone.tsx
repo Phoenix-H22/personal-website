@@ -54,9 +54,10 @@ export function EducationMilestone({ entry, variant }: EducationMilestoneProps) 
             {entry.degree}
             {entry.fieldOfStudy ? (
               <>
+                {" "}
                 <span className={styles.milestoneDegreeSep} aria-hidden="true">
                   ·
-                </span>
+                </span>{" "}
                 {entry.fieldOfStudy}
               </>
             ) : null}

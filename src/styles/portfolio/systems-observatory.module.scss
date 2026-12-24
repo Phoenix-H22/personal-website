@@ -1587,6 +1587,14 @@
   }
 }
 
+/* A phone held sideways: the whole picture fits under the menu. */
+@media (max-width: 58rem) and (max-height: 32rem) and (orientation: landscape) {
+  .mediaColumn {
+    width: min(calc(100% - 0.75rem), calc((100dvh - 7.5rem) * 16 / 9));
+    margin-inline: auto;
+  }
+}
+
 @media (max-width: 58rem) and (hover: hover) and (pointer: fine) {
   .dragHint {
     display: inline;
