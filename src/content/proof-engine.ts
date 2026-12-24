@@ -17,7 +17,7 @@ export const proofEngineHero: ProofEngineHeroContent = {
   },
   secondaryAction: {
     label: "Download résumé",
-    href: "/Abdalrhman_M_Alkady_Resume.pdf",
+    href: "/Abdalrhman_M_Alkady_Resume.pdf?v=20261222",
     ariaLabel: "Download résumé PDF",
     isExternal: true,
   },
