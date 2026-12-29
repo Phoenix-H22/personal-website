@@ -1009,14 +1009,6 @@
     linear-gradient(125deg, rgb(255 255 255 / 6%), transparent 24%);
 }
 
-.coverCaption {
-  /* Clears the offset frame when it sits below the picture. */
-  margin: calc(0.65rem + max(0rem, var(--depth-y) * -1)) 0 0;
-  color: #8ea6b4;
-  font-size: 0.875rem;
-  line-height: 1.45;
-}
-
 .cover {
   display: block;
   width: 100%;

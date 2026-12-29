@@ -119,9 +119,6 @@ function ProjectMedia({
           </span>
         ) : null}
       </div>
-      {project.cover.caption ? (
-        <p className={styles.coverCaption}>{project.cover.caption}</p>
-      ) : null}
     </div>
   );
 }
