@@ -33,32 +33,8 @@ export const GRADUATION_PROJECT = {
   grade: "A+",
 } as const;
 
-/** Oldest first. This is the order of the two-step route in the Education section. */
+/** Newest first. This is the order of the two-step route in the Education section. */
 export const education: EducationEntry[] = [
-  {
-    id: "obour-stem-school",
-    institution: "Obour STEM School",
-    institutionShortName: "Obour STEM",
-    logo: {
-      src: portfolioAssets.education.obourStem,
-      alt: "Obour STEM School",
-    },
-    degree: null,
-    fieldOfStudy: null,
-    startDate: "2018-09",
-    endDate: "2021-06",
-    location: "Obour, Egypt",
-    summary:
-      "Built an early foundation in scientific problem-solving, engineering competitions, teamwork, and practical software development.",
-    highlights: [
-      "Scientific problem-solving and engineering competitions",
-      "Teamwork and practical software development",
-    ],
-    grade: null,
-    link: null,
-    featured: true,
-    sortOrder: 1,
-  },
   {
     id: "university-of-sadat-city",
     institution: "University of Sadat City",
@@ -79,6 +55,30 @@ export const education: EducationEntry[] = [
       `Graduation project graded ${GRADUATION_PROJECT.grade}: ${GRADUATION_PROJECT.title}`,
     ],
     grade: UNIVERSITY_RESULT,
+    link: null,
+    featured: true,
+    sortOrder: 1,
+  },
+  {
+    id: "obour-stem-school",
+    institution: "Obour STEM School",
+    institutionShortName: "Obour STEM",
+    logo: {
+      src: portfolioAssets.education.obourStem,
+      alt: "Obour STEM School",
+    },
+    degree: null,
+    fieldOfStudy: null,
+    startDate: "2018-09",
+    endDate: "2021-06",
+    location: "Obour, Egypt",
+    summary:
+      "Built an early foundation in scientific problem-solving, engineering competitions, teamwork, and practical software development.",
+    highlights: [
+      "Scientific problem-solving and engineering competitions",
+      "Teamwork and practical software development",
+    ],
+    grade: null,
     link: null,
     featured: true,
     sortOrder: 2,

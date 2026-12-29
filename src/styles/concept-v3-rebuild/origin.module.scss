@@ -46,10 +46,10 @@
   width: 2px;
   background: linear-gradient(
     180deg,
-    var(--chapter-violet) 0%,
-    rgb(157 114 255 / 40%) 30%,
-    rgb(49 230 208 / 40%) 70%,
-    var(--chapter-cyan) 100%
+    var(--chapter-cyan) 0%,
+    rgb(49 230 208 / 40%) 30%,
+    rgb(157 114 255 / 40%) 70%,
+    var(--chapter-violet) 100%
   );
   border-radius: 1px;
 }
@@ -67,14 +67,14 @@
 
 .routeLine::before {
   top: -4px;
-  background: var(--chapter-violet);
-  box-shadow: 0 0 8px rgb(157 114 255 / 50%);
+  background: var(--chapter-cyan);
+  box-shadow: 0 0 8px rgb(49 230 208 / 50%);
 }
 
 .routeLine::after {
   bottom: -4px;
-  background: var(--chapter-cyan);
-  box-shadow: 0 0 8px rgb(49 230 208 / 50%);
+  background: var(--chapter-violet);
+  box-shadow: 0 0 8px rgb(157 114 255 / 50%);
 }
 
 /* ——— Education Milestone ——— */

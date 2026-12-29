@@ -72,9 +72,9 @@ describe("Career section", () => {
 describe("Education section", () => {
   const html = render(h(OriginChapter, { education: getEducation() }));
 
-  it("runs from school to university", () => {
-    expect(html.indexOf("Obour STEM School")).toBeLessThan(
-      html.indexOf("University of Sadat City"),
+  it("puts the university before the school", () => {
+    expect(html.indexOf("University of Sadat City")).toBeLessThan(
+      html.indexOf("Obour STEM School"),
     );
   });
 
