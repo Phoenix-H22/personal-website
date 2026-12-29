@@ -805,6 +805,13 @@ $bp-desktop-min: 73.75rem; // 1180px -> side rail eligible
   }
 }
 
+// While a phone flies through the city of /2026, which needs the whole screen.
+@media (orientation: portrait) and (max-width: 47.99rem) {
+  :global(html[data-flying]) .dock {
+    display: none;
+  }
+}
+
 @keyframes dock-enter {
   from {
     opacity: 0;

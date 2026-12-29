@@ -8,7 +8,9 @@ import { MotionToggle } from "@/components/year-2026/motion-toggle";
 import { useMotionPreference } from "@/lib/motion-preference-context";
 import type { City, Pick } from "@/lib/year-2026/city/city";
 import { answersRightAt, appInView, contributionsAt, machineInView, tablesStanding } from "@/lib/year-2026/city/live";
+import { rememberYearSeen } from "@/lib/year-2026/invite";
 import { RESTS, STOPS, VISITS, progressAt, type StopId } from "@/lib/year-2026/city/track";
+import { createQualityWatch } from "@/lib/year-2026/quality";
 import { clamp01 } from "@/lib/year-2026/random";
 import styles from "@/styles/portfolio/year-2026.module.scss";
 
@@ -46,6 +48,8 @@ interface Flight {
   then?: Flight;
 }
 
+/** How quickly the camera catches up with the scroll position. */
+const GLIDE = 5.5;
 /** Screens per second while a stop plays its own part. */
 const VISIT_SPEED = 0.27;
 
@@ -83,11 +87,14 @@ export function CityStage({ children }: { children: ReactNode }) {
   const touringRef = useRef(false);
   const flightRef = useRef<Flight | null>(null);
   const startsRef = useRef<number[]>([]);
+  // Stops are longer for a finger, so whatever moves by itself has to scroll faster there.
+  const paceRef = useRef(1);
   const routerRef = useRef(router);
 
   const [status, setStatus] = useState<Status>("loading");
   const [touring, setTouring] = useState(false);
   const [stop, setStop] = useState(0);
+  const [flying, setFlying] = useState(true);
   // A new number builds the city again: for a turned phone or a lost graphics card.
   const [build, setBuild] = useState(0);
   const cityRef = useRef<City | null>(null);
@@ -96,6 +103,13 @@ export function CityStage({ children }: { children: ReactNode }) {
     stillRef.current = still;
     routerRef.current = router;
   }, [still, router]);
+
+  // On a phone the site's bottom bar would take a tenth of the city (see the stylesheet).
+  useEffect(() => {
+    const page = document.documentElement;
+    page.toggleAttribute("data-flying", flying && status !== "failed");
+    return () => page.removeAttribute("data-flying");
+  }, [flying, status]);
 
   const setTour = useCallback((on: boolean) => {
     if (touringRef.current === on) return;
@@ -117,7 +131,7 @@ export function CityStage({ children }: { children: ReactNode }) {
         window.scrollTo({ top: place(0.5), behavior: "instant" });
         return;
       }
-      const screens = Math.abs(to - window.scrollY) / window.innerHeight;
+      const screens = Math.abs(to - window.scrollY) / window.innerHeight / paceRef.current;
       flightRef.current = {
         stop: target,
         from: window.scrollY,
@@ -126,7 +140,7 @@ export function CityStage({ children }: { children: ReactNode }) {
         seconds: Math.min(4.5, 1.1 + screens * 0.3),
         then:
           end > to
-            ? { stop: target, from: to, to: end, elapsed: -0.5, seconds: (end - to) / window.innerHeight / VISIT_SPEED }
+            ? { stop: target, from: to, to: end, elapsed: -0.5, seconds: (end - to) / window.innerHeight / paceRef.current / VISIT_SPEED }
             : undefined,
       };
     },
@@ -158,11 +172,11 @@ export function CityStage({ children }: { children: ReactNode }) {
     let last = 0;
     let time = 0;
     let shown = -1;
-    let slowness = 0;
     let settled = 0;
     let end = 1;
     let builtUpright: boolean | null = null;
     let hovered: Pick | null = null;
+    let watchQuality: ReturnType<typeof createQualityWatch> | null = null;
     let pointerMoved = false;
     let tipTimer = 0;
     const pointer = { x: 0, y: 0 };
@@ -194,12 +208,13 @@ export function CityStage({ children }: { children: ReactNode }) {
         return;
       }
       const sections = [...root.querySelectorAll<HTMLElement>("[data-stop]")];
+      paceRef.current = Number(getComputedStyle(root).getPropertyValue("--pace")) || 1;
       startsRef.current = sections.map(
         (section) => section.getBoundingClientRect().top + window.scrollY,
       );
       const lastSection = sections[sections.length - 1];
       end = startsRef.current[sections.length - 1] + lastSection.offsetHeight - window.innerHeight;
-      const ratio = window.innerWidth < SMALL_SCREEN ? 1.6 : 1.5;
+      const ratio = window.innerWidth < SMALL_SCREEN ? 2 : 1.5;
       city?.resize(
         canvas.clientWidth,
         canvas.clientHeight,
@@ -263,7 +278,7 @@ export function CityStage({ children }: { children: ReactNode }) {
         window.scrollTo({ top: flight.from + (flight.to - flight.from) * way, behavior: "instant" });
         if (t === 1) flightRef.current = flight.then ?? null;
       } else if (touringRef.current) {
-        window.scrollBy({ top: window.innerHeight * TOUR_SPEED * seconds, behavior: "instant" });
+        window.scrollBy({ top: window.innerHeight * TOUR_SPEED * paceRef.current * seconds, behavior: "instant" });
         if (window.scrollY >= end - 1) setTour(false);
       }
     };
@@ -278,6 +293,7 @@ export function CityStage({ children }: { children: ReactNode }) {
 
       moveByItself(seconds);
       const goal = progressAt(window.scrollY, startsRef.current, end);
+      setFlying(window.scrollY < end + window.innerHeight * 0.3);
       setStop(Math.min(STOPS.length - 1, Math.floor(goal + 0.12)));
 
       if (stillRef.current) {
@@ -291,8 +307,8 @@ export function CityStage({ children }: { children: ReactNode }) {
       // Below the city nothing of it is visible, so nothing needs drawing.
       if (window.scrollY > end + window.innerHeight * 1.1) return;
 
-      // The camera glides after the scroll position, so a mouse wheel never jerks it.
-      shown = shown < 0 ? goal : shown + (goal - shown) * (1 - Math.exp(-seconds * 5.5));
+      // The camera glides after the scroll position, so neither a wheel nor a swipe jerks it.
+      shown = shown < 0 ? goal : shown + (goal - shown) * (1 - Math.exp((-seconds * GLIDE) / paceRef.current));
       const follow = 1 - Math.exp(-seconds * 2.5);
       pointer.x += (pointerTarget.x - pointer.x) * follow;
       pointer.y += (pointerTarget.y - pointer.y) * follow;
@@ -304,13 +320,8 @@ export function CityStage({ children }: { children: ReactNode }) {
         pointerMoved = false;
         showTip();
       }
-      // The first frames upload textures and say nothing about the device.
-      if (settled < 40) return;
-      slowness = slowness * 0.95 + elapsed * 0.05;
-      if (slowness > SLOW_FRAME_MS && city.simplify()) {
-        settled = 0;
-        slowness = 0;
-      }
+      const level = watchQuality?.(elapsed) ?? null;
+      if (level !== null) city.setQuality(level);
     };
 
     const onPointer = (event: PointerEvent) => {
@@ -379,7 +390,7 @@ export function CityStage({ children }: { children: ReactNode }) {
 
     const start = async () => {
       try {
-        const { createCity } = await import("@/lib/year-2026/city/city");
+        const { createCity, QUALITY_LEVELS } = await import("@/lib/year-2026/city/city");
         if (cancelled) return;
         const upright = canvas.clientHeight > canvas.clientWidth;
         const built = await createCity({
@@ -397,6 +408,7 @@ export function CityStage({ children }: { children: ReactNode }) {
         city = built;
         cityRef.current = built;
         builtUpright = upright;
+        watchQuality = createQualityWatch(QUALITY_LEVELS, SLOW_FRAME_MS);
         measure();
         last = performance.now();
         setStatus("ready");
@@ -408,6 +420,8 @@ export function CityStage({ children }: { children: ReactNode }) {
     };
 
     const resizer = new ResizeObserver(measure);
+    // The bars of a phone's browser move the words without changing the size of the city.
+    window.addEventListener("resize", measure);
     resizer.observe(root);
     resizer.observe(canvas);
     window.addEventListener("pointermove", onPointer, { passive: true });
@@ -425,6 +439,7 @@ export function CityStage({ children }: { children: ReactNode }) {
       cancelAnimationFrame(frame);
       window.clearTimeout(tipTimer);
       resizer.disconnect();
+      window.removeEventListener("resize", measure);
       window.removeEventListener("pointermove", onPointer);
       window.removeEventListener("wheel", takeOver);
       window.removeEventListener("touchmove", takeOver);
@@ -437,6 +452,8 @@ export function CityStage({ children }: { children: ReactNode }) {
       city?.dispose();
     };
   }, [flyBy, setTour, build]);
+
+  useEffect(rememberYearSeen, []);
 
   // Nothing competes with the city for the line any more, so the ending can load.
   useEffect(() => {

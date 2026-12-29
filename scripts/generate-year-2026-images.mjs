@@ -112,6 +112,12 @@ async function shareCard(capture) {
   );
   await fs.writeFile(path.join(OUT, "share.jpg"), data);
   console.log("public/2026/share.jpg", `${Math.round(data.length / 1024)} KB`);
+  // The part above the words, for the card on the home page.
+  await sharp(data)
+    .extract({ left: 90, top: 0, width: 1080, height: 432 })
+    .resize(760, 304)
+    .webp({ quality: 70, smartSubsample: true })
+    .toFile(path.join(OUT, "city-card.webp"));
 }
 
 await fs.mkdir(OUT, { recursive: true });

@@ -3,6 +3,7 @@ import { OriginChapter } from "@/components/concept-v3-rebuild/origin/origin-cha
 import { LayoutModeProvider } from "@/components/concept-v3-rebuild/shared/layout-mode-provider";
 import { ContactSignalHub } from "@/components/portfolio/contact/contact-signal-hub";
 import { AdaptiveEngineerHero } from "@/components/portfolio/hero/adaptive-engineer-hero";
+import { YearInvite } from "@/components/portfolio/hero/year-invite";
 import { PortfolioNavigation } from "@/components/portfolio/navigation/portfolio-navigation";
 import { RecruiterCompletionSections } from "@/components/portfolio/recruiter/recruiter-completion-sections";
 import { SystemsObservatorySection } from "@/components/portfolio/systems-observatory/systems-observatory-section";
@@ -47,6 +48,7 @@ export function PortfolioV2Page() {
             <RecruiterCompletionSections />
             <ContactSignalHub />
           </main>
+          <YearInvite />
           <JsonLd
             data={{
               "@context": "https://schema.org",

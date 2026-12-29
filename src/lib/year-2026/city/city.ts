@@ -116,8 +116,8 @@ export interface City {
   celebrate: (x: number, y: number) => boolean;
   /** Works the machine in front of the visitor, for those without a pointer. */
   tryMachine: () => void;
-  /** Gives up one level of quality. Returns false when none is left. */
-  simplify: () => boolean;
+  /** Draws in one of `QUALITY_LEVELS` qualities. 0 is the best. */
+  setQuality: (level: number) => void;
   dispose: () => void;
 }
 
@@ -250,12 +250,36 @@ async function settled(renderer: WebGLRenderer) {
   gl.deleteSync(fence);
 }
 
+/**
+ * What a slow device gives up, one step after the other. The wet road goes first: it
+ * draws the whole city a second time, and nobody reads anything in it.
+ * `mirror` is its size, `every` how many pictures it stays the same, and `detail`
+ * the sharpness of the picture itself.
+ */
+const LEVELS = {
+  full: [
+    { mirror: 0.45, every: 1, detail: 1 },
+    { mirror: 0.22, every: 2, detail: 1 },
+    { mirror: 0.22, every: 2, detail: 0.78 },
+    { mirror: 0.22, every: 3, detail: 0.62 },
+  ],
+  light: [
+    { mirror: 0.26, every: 2, detail: 1 },
+    { mirror: 0.18, every: 3, detail: 1 },
+    { mirror: 0.18, every: 3, detail: 0.84 },
+    { mirror: 0.18, every: 4, detail: 0.7 },
+  ],
+} as const;
+export const QUALITY_LEVELS = LEVELS.full.length;
+
 /** Pictures, reflections, six landmarks, the programs, and one look at every place. */
 const STEPS = 16;
 
 export async function createCity(options: CityOptions): Promise<City> {
   const { canvas, width, height, light, fontFamily, onProgress } = options;
   let steps = 0;
+  // A new window size must not bring back what a slow device has given up.
+  let quality: (typeof LEVELS)[keyof typeof LEVELS][number] = LEVELS[light ? "light" : "full"][0];
   const step = () => onProgress?.(Math.min(1, (steps += 1) / STEPS));
   const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
   // Asking the graphics card for errors makes the page wait for it.
@@ -386,6 +410,11 @@ export async function createCity(options: CityOptions): Promise<City> {
   ground.rotation.x = -Math.PI / 2;
   ground.position.set(0, 0, -900);
   Object.assign((ground.material as ShaderMaterial).uniforms, shared);
+  const reflect = ground.onBeforeRender;
+  let pictures = 0;
+  ground.onBeforeRender = (...args) => {
+    if (pictures % quality.every === 0) reflect.apply(ground, args);
+  };
   scene.add(ground);
 
   const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: light ? 2 : 4 });
@@ -397,11 +426,9 @@ export async function createCity(options: CityOptions): Promise<City> {
   const finish = new ShaderPass(FINISH_SHADER);
   composer.addPass(finish);
 
-  const size = { width, height, ratio: 1, mirror: light ? 0.3 : 0.45 };
+  const size = { width, height, ratio: 1 };
   let rooms: Rooms = { menu: 0.08, controls: 0.78, words: STOPS.map(() => 0.6) };
-  // What a slow device has given up. A new window size must not bring it back.
-  let detail = 1;
-  let quality = 0;
+  let nextRooms = rooms;
   let now = 0;
   let shownAt = 0;
   const raycaster = new Raycaster();
@@ -465,12 +492,12 @@ export async function createCity(options: CityOptions): Promise<City> {
   };
 
   const applySize = () => {
-    const ratio = size.ratio * detail;
+    const ratio = size.ratio * quality.detail;
     renderer.setPixelRatio(ratio);
     renderer.setSize(size.width, size.height, false);
     composer.setPixelRatio(ratio);
     composer.setSize(size.width, size.height);
-    const scale = ratio * size.mirror;
+    const scale = ratio * quality.mirror;
     ground
       .getRenderTarget()
       .setSize(Math.max(64, size.width * scale), Math.max(64, size.height * scale));
@@ -488,6 +515,14 @@ export async function createCity(options: CityOptions): Promise<City> {
   };
 
   const draw = ({ progress, time, power, pointer }: CityFrame) => {
+    // The bars of a phone's browser come and go, so the picture moves over instead of jumping.
+    const passed = time - now;
+    const settle = passed > 0 && passed < 0.5 ? 1 - Math.exp(-passed * 6) : 1;
+    rooms = {
+      menu: mix(rooms.menu, nextRooms.menu, settle),
+      controls: mix(rooms.controls, nextRooms.controls, settle),
+      words: rooms.words.map((place, index) => mix(place, nextRooms.words[index], settle)),
+    };
     const view = viewAt(progress, size.height > size.width);
     const toDawn = progress - STOPS.indexOf("dawn");
     const flying = 1 - smooth(-0.1, 0.5, toDawn) * 0.5;
@@ -546,6 +581,7 @@ export async function createCity(options: CityOptions): Promise<City> {
       }
     });
     quarter.visible = progress > 3.4 && progress < 6.3;
+    pictures += 1;
     composer.render();
   };
 
@@ -597,8 +633,9 @@ export async function createCity(options: CityOptions): Promise<City> {
   hidden.forEach((object) => (object.visible = false));
 
   return {
-    resize: (nextWidth, nextHeight, ratio, nextRooms) => {
-      rooms = nextRooms;
+    resize: (nextWidth, nextHeight, ratio, measured) => {
+      nextRooms = measured;
+      if (size.width === nextWidth && size.height === nextHeight && size.ratio === ratio) return;
       Object.assign(size, { width: nextWidth, height: nextHeight, ratio });
       applySize();
     },
@@ -606,13 +643,9 @@ export async function createCity(options: CityOptions): Promise<City> {
     pick,
     celebrate,
     tryMachine: () => landmarks.machines?.tryIt?.(shownAt - STOPS.indexOf("machines"), now),
-    simplify: () => {
-      quality += 1;
-      if (quality === 1) size.mirror = 0.22;
-      else if (quality <= 3 && size.ratio * detail > 0.8) detail *= 0.78;
-      else return false;
+    setQuality: (level) => {
+      quality = LEVELS[light ? "light" : "full"][level];
       applySize();
-      return true;
     },
     dispose: () => {
       scene.traverse((object) => {

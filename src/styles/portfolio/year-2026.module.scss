@@ -124,9 +124,19 @@
 }
 
 .tour {
+  // How much longer every stop is than with a mouse wheel.
+  --pace: 1;
+
   position: relative;
   // The shade behind the words is as wide as the window, scrollbar included.
   overflow-x: clip;
+}
+
+// One swipe of a finger goes much further than a turn of the wheel.
+@media (pointer: coarse) {
+  .tour[data-still="false"] {
+    --pace: 1.6;
+  }
 }
 
 .canvas,
@@ -164,31 +174,31 @@
 
 .stop {
   position: relative;
-  min-height: 220vh;
+  min-height: calc(220vh * var(--pace));
   pointer-events: none;
 
   &[data-stop="arrival"] {
     margin-top: -100vh;
     margin-top: -100lvh;
-    min-height: 200vh;
+    min-height: calc(200vh * var(--pace));
   }
 
   &[data-stop="apps"],
   &[data-stop="github"],
   &[data-stop="machines"] {
-    min-height: 380vh;
+    min-height: calc(380vh * var(--pace));
   }
 
   &[data-stop="tables"] {
-    min-height: 300vh;
+    min-height: calc(300vh * var(--pace));
   }
 
   &[data-stop="street"] {
-    min-height: 360vh;
+    min-height: calc(360vh * var(--pace));
   }
 
   &[data-stop="dawn"] {
-    min-height: 230vh;
+    min-height: calc(230vh * var(--pace));
   }
 }
 
@@ -289,7 +299,7 @@
     .tour[data-still="false"] .stop[data-stop="street"] .words {
       animation-range:
         contain 0% contain 20vh,
-        contain 150vh contain 178vh;
+        contain calc(150vh * var(--pace)) contain calc(178vh * var(--pace));
     }
   }
 
@@ -1221,7 +1231,7 @@
 // Here the two agents come one after the other, and the words stay for both.
 @media (orientation: portrait) {
   .stop[data-stop="agents"] {
-    min-height: 320vh;
+    min-height: calc(320vh * var(--pace));
   }
 }
 
@@ -1246,6 +1256,25 @@
 
     a {
       font-size: 1rem;
+    }
+  }
+}
+
+// The site's bottom bar waits for the end of the flight (see `data-flying` in the
+// navigation's stylesheet), so the city and the words get its place.
+@media (orientation: portrait) and (max-width: 47.99rem) {
+  .tour:not([data-status="failed"]) {
+    --behind-words: linear-gradient(to top, rgb(2 5 11 / 94%) 20%, rgb(2 5 11 / 76%) 33%, rgb(2 5 11 / 0%) 46%);
+
+    .words {
+      // Down to the controls, whether the bars of the browser are there or not.
+      height: 100dvh;
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 8.25rem);
+    }
+
+    .status,
+    .route {
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 1.1rem);
     }
   }
 }

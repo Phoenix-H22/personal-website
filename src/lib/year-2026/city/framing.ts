@@ -30,6 +30,8 @@ interface Subject {
   /** Where it stands in the picture of an upright screen before any scaling. */
   top: number;
   bottom: number;
+  /** How much larger than drawn it may become where there is room. */
+  largest?: number;
   /** The words of this stop stand below it. Without a stop only the controls do. */
   stop?: number;
 }
@@ -37,14 +39,14 @@ interface Subject {
 /** Measured on a screen of 360 by 780. */
 const SUBJECTS: readonly Subject[] = [
   { from: 0, to: 0.26, top: 0.14, bottom: 0.635, stop: 0 },
-  { from: 1.08, to: 1.72, top: 0.1, bottom: 0.6, stop: 1 },
+  { from: 1.08, to: 1.72, top: 0.1, bottom: 0.6, stop: 1, largest: 1.12 },
   { from: 2.12, to: 2.6, top: 0.19, bottom: 0.54, stop: 2 },
   { from: 3.08, to: 3.66, top: 0.145, bottom: 0.54, stop: 3 },
   { from: 4.05, to: 4.26, top: 0.215, bottom: 0.535, stop: 4 },
   { from: 4.46, to: 4.72, top: 0.155, bottom: 0.6, stop: 4 },
   { from: 5.12, to: 5.62, top: 0.1, bottom: 0.56, stop: 5 },
   { from: 6.1, to: 6.56, top: 0.14, bottom: 0.55, stop: 6 },
-  { from: 6.76, to: 6.9, top: 0.065, bottom: 0.56 },
+  { from: 6.76, to: 6.9, top: 0.05, bottom: 0.56 },
   { from: 7.14, to: 7.5, top: 0.1, bottom: 0.56, stop: 7 },
   { from: 7.7, to: 7.78, top: 0.095, bottom: 0.6, stop: 7 },
   { from: 8.3, to: 9, top: 0.09, bottom: 0.54, stop: 8 },
@@ -54,11 +56,11 @@ const AIR = 0.018;
 /** The shape of the screen the upright flight was drawn for. */
 const DRAWN_FOR = 0.46;
 
-function fit({ top, bottom, stop }: Subject, rooms: Rooms, aspect: number): Framing {
+function fit({ top, bottom, stop, largest: own }: Subject, rooms: Rooms, aspect: number): Framing {
   const from = rooms.menu + AIR;
   const to = (stop === undefined ? rooms.controls : rooms.words[stop]) - AIR;
   // A wider screen, such as a tablet, has room for a larger picture.
-  const largest = Math.min(1.3, Math.max(1, aspect / DRAWN_FOR));
+  const largest = Math.min(1.3, Math.max(1, aspect / DRAWN_FOR) * (own ?? 1));
   const scale = Math.min(largest, Math.max(0.45, (to - from) / (bottom - top)));
   const spare = Math.max(0, to - from - (bottom - top) * scale);
   // Where there is room to choose, it keeps the place it was drawn at.
