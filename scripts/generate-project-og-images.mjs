@@ -6,7 +6,8 @@
  * disagree with the page. The older `opengraph.jpg` files are left untouched:
  * they answer for links that were already shared.
  *
- *   node scripts/generate-project-og-images.mjs
+ *   node scripts/generate-project-og-images.mjs          all of them
+ *   node scripts/generate-project-og-images.mjs <slug>   one project
  */
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -122,6 +123,10 @@ async function main() {
   const { ORBIT_COUNTS, ORBIT_SYSTEMS } = await jiti.import(
     path.join(ROOT, "src/lib/portfolio/projects/orbit-systems.ts"),
   );
+  const { projectSocialImagePath } = await jiti.import(
+    path.join(ROOT, "src/lib/metadata/social-image.ts"),
+  );
+  const only = process.argv[2];
   const drawn = new Set(PICTURE_SLUGS);
   const missing = ORBIT_SYSTEMS.filter(({ slug }) => !drawn.has(slug));
   if (missing.length || drawn.size !== ORBIT_SYSTEMS.length) {
@@ -131,20 +136,21 @@ async function main() {
   await loadFont();
   const counts = `${ORBIT_COUNTS.total} systems built, ${ORBIT_COUNTS.live} live today`;
 
-  await writeCard(path.join(ROOT, "public", "share-home.jpg"), {
+  if (!only) await writeCard(path.join(ROOT, "public", "share-home.jpg"), {
     title: OWNER,
     text: ROLE,
     footer: counts,
     panel: await renderPicture("smart-lockers-platform", "share", PANEL),
   });
-  await writeCard(path.join(PUBLIC_PROJECTS, "share-index.jpg"), {
+  if (!only) await writeCard(path.join(PUBLIC_PROJECTS, "share-index.jpg"), {
     title: "Projects",
     text: counts,
     footer: `${OWNER}, ${ROLE}`,
     panel: await indexPanel(ORBIT_SYSTEMS.slice(0, 2).map(({ slug }) => slug)),
   });
   for (const { slug, name, summary } of ORBIT_SYSTEMS) {
-    await writeCard(path.join(PUBLIC_PROJECTS, slug, "share.jpg"), {
+    if (only && slug !== only) continue;
+    await writeCard(path.join(ROOT, "public", projectSocialImagePath(slug)), {
       title: name,
       text: summary,
       footer: `${OWNER}, ${ROLE}`,

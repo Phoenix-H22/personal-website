@@ -702,7 +702,7 @@ const MEDIA = [
   },
   {
     slug: "alzahaby-loyalty-app",
-    alt: "The Alzahaby loyalty app on a phone beside a member card with a code to scan",
+    alt: "The Elzahaby loyalty app on a phone beside a member card with a code to scan",
     caption: ILLUSTRATION,
   },
   {
@@ -757,9 +757,9 @@ const MEDIA = [
  * labels or review notes.
  */
 const RETIRED = /^(?:cover|cover-card|architecture|screenshot-0[1-3])\.webp$/;
-const SHARE_FILES = /^(?:share|opengraph)\.jpg$/;
+const SHARE_FILES = /^(?:share|share-2|opengraph)\.jpg$/;
 /** Drawn by `build-architecture-pictures.mjs` and listed in `orbit-dossiers.ts`. */
-const SYSTEM_MAP = /^system-map\.webp$/;
+const SYSTEM_MAP = /^system-map(?:-2)?\.webp$/;
 
 function sha256(file) {
   return crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");

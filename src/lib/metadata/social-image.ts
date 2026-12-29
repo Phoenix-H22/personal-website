@@ -5,8 +5,11 @@
 export const OG_IMAGE_SIZE = { width: 1200, height: 630 } as const;
 export const OG_IMAGE_TYPE = "image/jpeg";
 
+/** Cards drawn again after they were published. */
+const REDRAWN: Readonly<Record<string, string>> = { "alzahaby-loyalty-app": "share-2.jpg" };
+
 export function projectSocialImagePath(slug: string): string {
-  return `/portfolio/projects/${slug}/share.jpg`;
+  return `/portfolio/projects/${slug}/${REDRAWN[slug] ?? "share.jpg"}`;
 }
 
 export function projectsIndexSocialImagePath(): string {

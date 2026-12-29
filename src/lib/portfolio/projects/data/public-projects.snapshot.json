@@ -373,7 +373,7 @@
     {
       "id": "alzahaby-loyalty-app",
       "slug": "alzahaby-loyalty-app",
-      "title": "Alzahaby Loyalty App",
+      "title": "Elzahaby Loyalty App",
       "shortTagline": "A loyalty app for cable customers: scan a code, collect points, redeem gifts.",
       "publicSummary": "A loyalty app for cable customers: scan a code, collect points, redeem gifts. I built the app. The client's backend decides the points.",
       "role": "Flutter Software Engineer",

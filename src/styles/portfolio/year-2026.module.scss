@@ -706,68 +706,22 @@
   outline-offset: 3px;
 }
 
-.list {
-  position: relative;
-  z-index: 4;
-  padding: clamp(4rem, 9vw, 8rem) clamp(1.25rem, 4vw, 4.5rem);
-  background: #02050b;
-  scroll-margin-top: 0;
+// Out of sight while the city shows the same things.
+.drawn {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 
-  &:focus {
-    outline: none;
-  }
-
-  h2 {
-    text-wrap: balance;
-    margin: 0 0 2.5rem;
-    font-size: clamp(2rem, 3.6vw, 3.25rem);
-    font-weight: 650;
-    line-height: 1.05;
-    letter-spacing: -0.03em;
-  }
-
-  dl {
-    margin: 0;
-    columns: 34rem 2;
-    column-gap: clamp(2rem, 5vw, 5rem);
-  }
-
-  dl > div {
-    display: grid;
-    grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
-    align-items: baseline;
-    break-inside: avoid;
-    gap: 0.35rem 2rem;
-    padding-block: 1.1rem;
-    border-top: 1px solid rgb(139 171 204 / 20%);
-  }
-
-  dt {
-    color: #a9bacd;
-  }
-
-  // A comma stays with its word.
-  .item {
-    white-space: nowrap;
-  }
-
-  dd {
-    margin: 0;
-    font-size: 1.125rem;
-    line-height: 1.5;
-    text-wrap: balance;
-
-    a {
-      color: #f3f7fb;
-      text-decoration: underline;
-      text-decoration-color: #2de2cd;
-      text-underline-offset: 0.3em;
-
-      &:hover {
-        color: #8df3e7;
-      }
-    }
-  }
+.tour[data-status="failed"] .drawn {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  white-space: normal;
 }
 
 // ---- The ending: sunrise over the city, with one building still going up ----------
@@ -780,6 +734,7 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  outline: none;
   min-height: max(100vh, 40rem);
   min-height: max(100svh, 40rem);
   background: #02050b;
@@ -805,6 +760,12 @@
 .dawn {
   position: absolute;
   inset: 0 0 var(--foot);
+  // A tiny copy of the picture, so there is a sunrise before the real one arrives.
+  background: url("data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAABwBACdASogABIAPt1gqE4opaOiMBgIARAbiWMAuwA0a47ELMnOVCdJY4PvwAD+uaV5m6MhKXsnymVafH3aLyj/gOB617pP0J02IUkDeUTXDmzIto1rIq3ns6EvwfobT6UMUvxBh2JGJPMUJawtV6ElBsCLa9+Qg8lIryYAAAA=") 80% 100% / cover;
+
+  @media (orientation: portrait) {
+    background-image: url("data:image/webp;base64,UklGRogAAABXRUJQVlA4IHwAAADQBACdASoSACAAPt1WpU0opCOiMBgMARAbiWMAtQjuhKmsxg5eie19kP8jEe6CAAD+9CQQNN8Wp6xgLKHVdwJIWOH/1/qaoMh5cHapz79l6pGDZAxRnrZTVncG3yRdnipeQ1aGPaTVg2Q1ve37ts2URZCA9FrLELUagAAA");
+  }
 
   img {
     position: absolute;
@@ -950,21 +911,6 @@
   // Clear of the logo in the corner.
   .offer {
     padding-top: 7rem;
-  }
-
-  .list {
-    padding-top: 7rem;
-
-    dl > div {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    // Tall enough for a thumb.
-    dd a {
-      display: inline-block;
-      min-height: 2.75rem;
-      line-height: 2.75rem;
-    }
   }
 }
 
@@ -1140,10 +1086,6 @@
     gap: 0.15rem;
   }
 
-  .list .item {
-    white-space: normal;
-  }
-
   .actions {
     gap: 0.5rem;
 
@@ -1200,6 +1142,26 @@
   }
 }
 
+// On a wide screen the last links stand on the water, so the picture needs no more
+// than the screen and the heading never ends up under the menu.
+@media (orientation: landscape) and (min-width: 1000px) {
+  .ending {
+    min-height: max(100svh, 40rem, min(49.5vw, 100svh + 3rem));
+  }
+
+  .dawn {
+    inset: 0;
+
+    &::after {
+      background: linear-gradient(to bottom, #02050b, rgb(2 5 11 / 46%) 18%, rgb(2 5 11 / 0%) 44%), radial-gradient(64rem 34rem at 0% 12%, rgb(2 5 11 / 62%) 20%, rgb(2 5 11 / 0%)), linear-gradient(to top, #0b0a16 2%, rgb(11 10 22 / 78%) 8%, rgb(11 10 22 / 0%) 16%);
+    }
+  }
+
+  .foot {
+    background: none;
+  }
+}
+
 @media print {
   .page {
     background: #ffffff;
@@ -1230,13 +1192,18 @@
     text-shadow: none;
   }
 
+  .drawn {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    white-space: normal;
+  }
+
   .words p,
   .words a,
-  .list,
   .ending,
-  .offer a,
-  .list dt,
-  .list dd a {
+  .offer a {
     background: none;
     color: #111111;
   }

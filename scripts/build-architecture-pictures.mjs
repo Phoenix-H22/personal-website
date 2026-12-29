@@ -153,7 +153,7 @@ const PICTURES = {
     ],
   },
   "alzahaby-loyalty-app": {
-    title: "Alzahaby Loyalty App",
+    title: "Elzahaby Loyalty App",
     line: "How a scan turns into points",
     tech: "Flutter, Provider, Dio, mobile_scanner, Secure storage",
     credit: "I built the app. The backend belongs to the client.",
@@ -424,11 +424,14 @@ ${text(MARGIN, 856, credit, { size: 21, fill: "#a9bbcc" })}
 </svg>`;
 }
 
+/** Drawn again after it was published: see `orbit-dossiers.ts`. */
+const FILE_NAMES = { "alzahaby-loyalty-app": "system-map-2.webp" };
+
 await Promise.all(
   Object.entries(PICTURES).map(([slug, picture]) =>
     sharp(Buffer.from(draw(picture)), { density: 72 * SCALE })
       .webp({ quality: 92, smartSubsample: true })
-      .toFile(path.join(ROOT, "public/portfolio/projects", slug, "system-map.webp")),
+      .toFile(path.join(ROOT, "public/portfolio/projects", slug, FILE_NAMES[slug] ?? "system-map.webp")),
   ),
 );
 console.log(`Drew ${Object.keys(PICTURES).length} pictures.`);

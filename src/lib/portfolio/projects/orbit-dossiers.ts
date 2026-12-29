@@ -1077,8 +1077,11 @@ const ARCHITECTURE_PICTURES: ReadonlySet<CanonicalProjectSlug> = new Set([
   "pinoyaid",
 ]);
 
+/** Browsers keep a picture for a month, so one that was drawn again has a new name. */
+const REDRAWN_PICTURES: Readonly<Record<string, string>> = { "alzahaby-loyalty-app": "system-map-2.webp" };
+
 export function architecturePicture(slug: CanonicalProjectSlug): string | null {
   return ARCHITECTURE_PICTURES.has(slug)
-    ? `/portfolio/projects/${slug}/system-map.webp`
+    ? `/portfolio/projects/${slug}/${REDRAWN_PICTURES[slug] ?? "system-map.webp"}`
     : null;
 }

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { OrbitNav } from "@/components/portfolio/projects-orbit/orbit-nav";
 import { Button } from "@/components/ui/button";
@@ -9,14 +9,17 @@ import { MotionToggle } from "@/components/year-2026/motion-toggle";
 import {
   APPS,
   CHANNELS,
+  CLIENT_PLATFORMS,
   CONTRIBUTIONS,
   EVALS,
   MACHINE_LINKS,
+  PAYMENT_GATEWAYS,
   REPOSITORIES,
   SAAS_LINKS,
+  STACK,
+  STORE_APPS,
   TABLES,
   TABLES_DROPPED,
-  YEAR_LIST,
   type YearItem,
 } from "@/content/year-2026";
 import { MotionPreferenceProvider } from "@/lib/motion-preference-context";
@@ -33,6 +36,11 @@ function Stop({ id, title, children }: { id: StopId; title: string; children: Re
       </div>
     </section>
   );
+}
+
+/** What only the city shows, for screen readers and for a browser without 3D. */
+function Drawn({ children }: { children: ReactNode }) {
+  return <p className={styles.drawn}>{children}</p>;
 }
 
 /** `group` names the links that light up one by one while the camera passes. */
@@ -52,8 +60,8 @@ export function Year2026Page() {
   const { whyBefore, whyAfter } = EVALS;
   return (
     <MotionPreferenceProvider>
-      <a className={styles.skipLink} href="#year-list">
-        Skip to the list
+      <a className={styles.skipLink} href="#contact">
+        Skip the tour
       </a>
       <OrbitNav activeId={null} />
       <main id="main-content" tabIndex={-1} className={styles.page}>
@@ -64,9 +72,6 @@ export function Year2026Page() {
               <p>
                 I&apos;m Abdalrhman Alkady, a software engineer. Scroll to fly through what I shipped this year.
               </p>
-              <p className={styles.links}>
-                <a href="#year-list">Read it as a list</a>
-              </p>
             </div>
           </section>
           <Stop id="apps" title="Four mobile apps">
@@ -76,6 +81,7 @@ export function Year2026Page() {
           </Stop>
           <Stop id="inbox" title={`${CHANNELS.length} channels, one inbox`}>
             <p>Every message and comment lands in the sales system (CRM) I work on.</p>
+            <Drawn>{CHANNELS.join(", ")}.</Drawn>
           </Stop>
           <Stop id="agents" title="Two AI agents at work">
             <p>
@@ -108,6 +114,10 @@ export function Year2026Page() {
             <ul className={styles.links}>
               <ProjectLinks items={SAAS_LINKS} />
             </ul>
+            <Drawn>
+              Store apps: {STORE_APPS.join(", ")}. Client platforms: {CLIENT_PLATFORMS.join(", ")}. Built with:{" "}
+              {STACK.join(", ")}. Payments: {PAYMENT_GATEWAYS.join(", ")}.
+            </Drawn>
           </Stop>
           <Stop id="github" title="My year on GitHub">
             <p>Each floor is a week and each window is a day. Pick a window to see its day.</p>
@@ -128,29 +138,7 @@ export function Year2026Page() {
           </Stop>
         </CityStage>
 
-        <section className={styles.list} id="year-list" tabIndex={-1} aria-labelledby="year-list-title">
-          <h2 id="year-list-title">The whole year, written down</h2>
-          <dl>
-            {YEAR_LIST.map(({ title, items }) => (
-              <div key={title}>
-                <dt>{title}</dt>
-                <dd>
-                  {items.map(({ name, slug }, index) => (
-                    <Fragment key={name}>
-                      {index > 0 && " "}
-                      <span className={styles.item}>
-                        {slug ? <Link href={`/projects/${slug}`}>{name}</Link> : name}
-                        {index < items.length - 1 && ","}
-                      </span>
-                    </Fragment>
-                  ))}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-
-        <section className={styles.ending} aria-labelledby="year-ending">
+        <section className={styles.ending} id="contact" tabIndex={-1} aria-labelledby="year-ending">
           <div className={styles.offer}>
             <h2 id="year-ending">Hiring, or building something like this?</h2>
             <div className={styles.actions}>

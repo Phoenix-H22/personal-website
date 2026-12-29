@@ -3,9 +3,10 @@ import type { NextConfig } from "next";
 /** Never change one of these files in place: browsers keep it for a year. */
 const SHARE_IMAGES = [
   "/share-home.jpg",
-  "/2026/share.jpg",
+  "/2026/:path+",
   "/portfolio/projects/share-index.jpg",
   "/portfolio/projects/:slug/share.jpg",
+  "/portfolio/projects/:slug/share-2.jpg",
   // Former names, still used by links that were shared before the redesign.
   "/opengraph.jpg",
   "/portfolio/projects/opengraph.jpg",

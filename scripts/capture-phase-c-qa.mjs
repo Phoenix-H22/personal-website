@@ -357,7 +357,7 @@ async function captureProjectEvidenceStates(browser, report) {
     path: path.join(OUTPUT, "projects", "signature-middle-autopay.png"),
   });
   await section
-    .getByRole("button", { name: /Show project 07: Alzahaby Loyalty App/ })
+    .getByRole("button", { name: /Show project 07: Elzahaby Loyalty App/ })
     .click();
   await page.waitForTimeout(520);
   await stage.screenshot({
@@ -376,7 +376,7 @@ async function captureProjectEvidenceStates(browser, report) {
   await section.getByRole("button", { name: /Show project 04: Autopay EG/ }).click();
   await page.waitForTimeout(80);
   await section
-    .getByRole("button", { name: /Show project 07: Alzahaby Loyalty App/ })
+    .getByRole("button", { name: /Show project 07: Elzahaby Loyalty App/ })
     .click();
   await page.waitForTimeout(520);
   report.checks.rapidSwitch = await page.evaluate(() => ({

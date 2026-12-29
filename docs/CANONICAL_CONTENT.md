@@ -158,7 +158,7 @@ Added 24 December 2026. Each one has no source, contradicts its source, or is pr
 - "13 production systems" or "15 production systems". Say "16 systems built, 9 live today"
 - Your Obour Guide: 397 and 143 tests, "7K+ locations", Redis
 - Autopay EG: MySQL (it runs on PostgreSQL), Horizon, "2 wallet methods"
-- Alzahaby: any backend work, including Laravel, Sanctum, server validation and the points ledger
+- Elzahaby: any backend work, including Laravel, Sanctum, server validation and the points ledger
 - Wasfaty: OAuth2, HMAC, MQTT, Horizon, "live transactions", a year, or any volume
 - Chocolate Smart Vending: "Shipped July 2026"
 - Riders: 2 marketplace listings (one public listing was found, on WordPress.org)
@@ -185,7 +185,7 @@ Hero proof: maximum 2–3 strong points (currently Mohssilh merchants, monthly o
 | Cashly | Live | Own product | Web app, API, admin panel, phone apps |
 | NABD | Live | Own product | Platform and integrations, with others |
 | Atlas Med | Live | Client project | App, API, website |
-| Alzahaby Loyalty App | Live | Client project | **The app only.** The backend is the client's |
+| Elzahaby Loyalty App | Live | Client project | **The app only.** The backend is the client's |
 | Chocolate Smart Vending | Live | Built at Theqah.sa | Backend |
 | Smart Analyst | Completed (his work ended April 2026) | Built at Mohssilh | The assistant, with the front-end team on the chat |
 | Wasfaty Smart Vending | Completed (ran in Hajj season) | Built at Theqah.sa | Backend. Past tense everywhere |

@@ -438,6 +438,14 @@ export function CityStage({ children }: { children: ReactNode }) {
     };
   }, [flyBy, setTour, build]);
 
+  // Nothing competes with the city for the line any more, so the ending can load.
+  useEffect(() => {
+    if (status === "loading") return;
+    document.querySelectorAll<HTMLImageElement>("img[data-after-city]").forEach((image) => {
+      image.loading = "eager";
+    });
+  }, [status]);
+
   // One button only shows once the city is there, and moves the words above it.
   useEffect(() => {
     if (status === "ready") measureRef.current?.();
@@ -474,11 +482,7 @@ export function CityStage({ children }: { children: ReactNode }) {
       <div ref={dockRef} className={styles.dock}>
         <p className={styles.status} role="status" data-loading={status === "loading"}>
           {status === "loading" && "Building the city"}
-          {status === "failed" && (
-            <>
-              This browser could not draw the city. <a href="#year-list">Read the full list</a>
-            </>
-          )}
+          {status === "failed" && "This browser could not draw the city, so here is the year in words."}
         </p>
         {status === "ready" && (
           <nav className={styles.route} aria-label="Stops in the city">

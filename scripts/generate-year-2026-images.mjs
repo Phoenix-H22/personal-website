@@ -8,7 +8,7 @@
  * a browser: the city is drawn by the graphics card, so Node cannot make it.
  *
  * The screens are cropped from the app repositories next to this one, so they
- * can only be rebuilt on the author's machine. Alzahaby shows the logo from its
+ * can only be rebuilt on the author's machine. Elzahaby shows the logo from its
  * opening screen, because no screenshot of it has been exported yet.
  */
 import fs from "node:fs/promises";

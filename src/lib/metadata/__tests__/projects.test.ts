@@ -60,7 +60,7 @@ describe("page metadata", () => {
     const metadata = buildProjectPageMetadata({ slug: "alzahaby-loyalty-app" });
 
     expect(metadata.title).toEqual({
-      absolute: "Alzahaby Loyalty App, case study by Abdalrhman M. Alkady",
+      absolute: "Elzahaby Loyalty App, case study by Abdalrhman M. Alkady",
     });
     expect(metadata.description).toBe(
       "A loyalty app for cable customers: scan a code, collect points, redeem gifts. I built the app. The client's backend decides the points.",

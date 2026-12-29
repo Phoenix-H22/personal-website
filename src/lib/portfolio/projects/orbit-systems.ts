@@ -322,7 +322,7 @@ export const ORBIT_SYSTEMS: readonly OrbitSystem[] = [
   },
   {
     slug: "alzahaby-loyalty-app",
-    name: "Alzahaby Loyalty App",
+    name: "Elzahaby Loyalty App",
     systemType: "Loyalty app",
     summary:
       "A loyalty app for cable customers: scan a code, collect points, redeem gifts.",
@@ -346,7 +346,7 @@ export const ORBIT_SYSTEMS: readonly OrbitSystem[] = [
     ],
     ...pictures("alzahaby-loyalty-app", {
       kind: "illustration",
-      alt: "The Alzahaby loyalty app on a phone beside a member card with a code to scan",
+      alt: "The Elzahaby loyalty app on a phone beside a member card with a code to scan",
       caption: "Illustration.",
     }),
   },

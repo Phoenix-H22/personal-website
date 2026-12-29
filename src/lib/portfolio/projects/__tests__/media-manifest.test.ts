@@ -19,9 +19,9 @@ const unsafePublicPath =
 /** Kept online for links already shared, but shown nowhere on the site. */
 const retiredPicture = /^(?:cover|cover-card|architecture|screenshot-0[1-3])\.webp$/;
 /** Share cards. Metadata uses these, not the manifest. */
-const shareCard = /^(?:share|share-index|opengraph)\.jpg$/;
+const shareCard = /^(?:share|share-2|share-index|opengraph)\.jpg$/;
 /** Architecture drawings. The project dossiers list these. */
-const systemMap = /^system-map\.webp$/;
+const systemMap = /^system-map(?:-2)?\.webp$/;
 
 function listFiles(directory: string): string[] {
   return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {

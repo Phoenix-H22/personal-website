@@ -70,7 +70,7 @@ describe("social crawler cards", () => {
       const html = getSocialPreviewHtml(`/projects/${slug}`, SITE);
 
       expect(html).toContain(`og:url" content="https://alkady.dev/projects/${slug}"`);
-      expect(html).toContain(`https://alkady.dev/portfolio/projects/${slug}/share.jpg`);
+      expect(html).toContain(`https://alkady.dev${projectSocialImagePath(slug)}`);
       expect(html).toContain(projectPageTitle(system));
       expect(html).toContain(projectImageAlt(system));
       expect(html?.length).toBeLessThan(MAX_CARD_LENGTH);

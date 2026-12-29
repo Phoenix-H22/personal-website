@@ -10,7 +10,7 @@ export const CANONICAL_PROJECT_TITLES = [
   "Cashly",
   "NABD",
   "Atlas Med",
-  "Alzahaby Loyalty App",
+  "Elzahaby Loyalty App",
   "Chocolate Smart Vending",
   "Smart Analyst",
   "Wasfaty Smart Vending",
