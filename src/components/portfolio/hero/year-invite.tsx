@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { YEAR_2026_PATH } from "@/lib/metadata/year-2026";
-import { hasSeenYear, rememberYearSeen } from "@/lib/year-2026/invite";
+import { isInviteHidden, rememberInviteClosed, rememberYearVisited } from "@/lib/year-2026/invite";
 import styles from "@/styles/portfolio/year-invite.module.scss";
 
 /** Long enough to read the name first. */
@@ -13,7 +13,7 @@ const WAIT_MS = 1500;
 
 /**
  * A card in the corner that leads to /2026. It never blocks the page: it takes no
- * focus, leaves with the hero, and stays away once closed or followed.
+ * focus and leaves with the hero. Once followed it stays away for the visit, once closed for a week.
  */
 export function YearInvite() {
   const [wanted, setWanted] = useState(false);
@@ -21,7 +21,7 @@ export function YearInvite() {
   const [onHero, setOnHero] = useState(true);
 
   useEffect(() => {
-    if (hasSeenYear()) return;
+    if (isInviteHidden()) return;
     const timer = window.setTimeout(() => setWanted(true), WAIT_MS);
     return () => window.clearTimeout(timer);
   }, []);
@@ -39,7 +39,7 @@ export function YearInvite() {
   if (!wanted) return null;
 
   const close = () => {
-    rememberYearSeen();
+    rememberInviteClosed();
     setWanted(false);
   };
 
@@ -61,7 +61,7 @@ export function YearInvite() {
       </div>
       <div className={styles.text}>
         <p className={styles.title}>I turned my 2026 into a 3D city</p>
-        <Link className={styles.go} href={YEAR_2026_PATH} onClick={rememberYearSeen}>
+        <Link className={styles.go} href={YEAR_2026_PATH} onClick={rememberYearVisited}>
           Fly through it
           <ArrowRight size={18} aria-hidden="true" />
         </Link>

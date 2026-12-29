@@ -8,7 +8,7 @@ import { MotionToggle } from "@/components/year-2026/motion-toggle";
 import { useMotionPreference } from "@/lib/motion-preference-context";
 import type { City, Pick } from "@/lib/year-2026/city/city";
 import { answersRightAt, appInView, contributionsAt, machineInView, tablesStanding } from "@/lib/year-2026/city/live";
-import { rememberYearSeen } from "@/lib/year-2026/invite";
+import { rememberYearVisited } from "@/lib/year-2026/invite";
 import { RESTS, STOPS, VISITS, progressAt, type StopId } from "@/lib/year-2026/city/track";
 import { createQualityWatch } from "@/lib/year-2026/quality";
 import { clamp01 } from "@/lib/year-2026/random";
@@ -453,7 +453,7 @@ export function CityStage({ children }: { children: ReactNode }) {
     };
   }, [flyBy, setTour, build]);
 
-  useEffect(rememberYearSeen, []);
+  useEffect(rememberYearVisited, []);
 
   // Nothing competes with the city for the line any more, so the ending can load.
   useEffect(() => {
