@@ -494,6 +494,71 @@
   content: "";
 }
 
+// The narrowest phones: the title and the link share one line without the rule.
+@media (max-width: 21.5rem) {
+  .hero .eyebrow::before {
+    display: none;
+  }
+}
+
+// The way to /2026. It sits inside the line, so nothing below it moves.
+.yearLink {
+  position: relative;
+  display: inline-flex;
+  gap: 0.45rem;
+  align-items: center;
+  height: 2rem;
+  margin-block: -0.5rem;
+  padding-inline: 0.7rem 0.8rem;
+  border: 1px solid rgb(45 226 205 / 45%);
+  border-radius: 0.5rem;
+  background: rgb(45 226 205 / 9%);
+  color: #8df3e7;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    color 160ms ease;
+
+  // A finger needs more height than the line has.
+  &::after {
+    position: absolute;
+    inset: -0.45rem 0;
+    content: "";
+  }
+
+  svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+
+  &:hover {
+    border-color: #2de2cd;
+    background: rgb(45 226 205 / 18%);
+    color: #ffffff;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #2de2cd;
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 23.5rem) {
+    padding-inline: 0.6rem;
+
+    svg {
+      display: none;
+    }
+  }
+}
+
 .name {
   margin: clamp(1.125rem, 1.5vw, 1.5rem) 0 0;
   color: #f6f9fb;

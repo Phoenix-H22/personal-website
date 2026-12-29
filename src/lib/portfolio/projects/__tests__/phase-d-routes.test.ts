@@ -112,7 +112,7 @@ describe("Phase D public work routes", () => {
 
   it("exposes the listing and every project slug to crawlers", () => {
     const paths = sitemap().map(({ url }) => new URL(url).pathname);
-    expect(paths).toEqual(["/", "/projects", ...allProjectPaths()]);
+    expect(paths).toEqual(["/", "/projects", "/2026", ...allProjectPaths()]);
     expect(robots().rules).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
@@ -127,6 +127,6 @@ describe("Phase D public work routes", () => {
       ]),
     );
     const proxy = fs.readFileSync(path.join(process.cwd(), "src", "proxy.ts"), "utf8");
-    expect(proxy).toContain('matcher: ["/", "/v2", "/projects", "/projects/:path*"]');
+    expect(proxy).toContain('matcher: ["/", "/v2", "/2026", "/projects", "/projects/:path*"]');
   });
 });

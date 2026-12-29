@@ -17,6 +17,10 @@ export function homeSocialImagePath(): string {
   return "/share-home.jpg";
 }
 
+export function year2026SocialImagePath(): string {
+  return "/2026/share.jpg";
+}
+
 export function socialJpeg(url: string, alt: string) {
   return {
     url,

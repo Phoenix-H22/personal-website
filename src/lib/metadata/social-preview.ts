@@ -4,6 +4,8 @@ import {
   HOME_TITLE,
   PROJECTS_INDEX_DESCRIPTION,
   PROJECTS_INDEX_TITLE,
+  YEAR_2026_DESCRIPTION,
+  YEAR_2026_TITLE,
   projectImageAlt,
   projectPageDescription,
   projectPageTitle,
@@ -13,7 +15,9 @@ import {
   homeSocialImagePath,
   projectSocialImagePath,
   projectsIndexSocialImagePath,
+  year2026SocialImagePath,
 } from "@/lib/metadata/social-image";
+import { YEAR_2026_PATH } from "@/lib/metadata/year-2026";
 import { ORBIT_SYSTEMS } from "@/lib/portfolio/projects/orbit-systems";
 import {
   PROJECTS_INDEX_PATH,
@@ -51,6 +55,17 @@ export function buildSocialPreviewCatalog(
         url: absolute(PROJECTS_INDEX_PATH),
         image: absolute(projectsIndexSocialImagePath()),
         imageAlt: PROJECTS_INDEX_TITLE,
+        type: "website",
+      }),
+    ],
+    [
+      YEAR_2026_PATH,
+      renderSocialCardHtml({
+        title: YEAR_2026_TITLE,
+        description: YEAR_2026_DESCRIPTION,
+        url: absolute(YEAR_2026_PATH),
+        image: absolute(year2026SocialImagePath()),
+        imageAlt: YEAR_2026_TITLE,
         type: "website",
       }),
     ],

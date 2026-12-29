@@ -26,7 +26,7 @@ import navStyles from "@/styles/portfolio/portfolio-navigation.module.scss";
  */
 
 const HOME = "/";
-const ACTIVE_ID = "systems";
+type SectionId = (typeof DECK_LINK_IDS)[number] | (typeof DOCK_SECTION_IDS)[number];
 
 const DECK_LINKS = DECK_LINK_IDS.map((id) => sectionById(id));
 const DOCK_LINKS = DOCK_SECTION_IDS.map((id) => sectionById(id));
@@ -40,8 +40,9 @@ function homeLink(href: string): string {
   return `${HOME}${href}`;
 }
 
-export function OrbitNav() {
-  const activeIndex = DECK_LINKS.findIndex((link) => link.id === ACTIVE_ID);
+/** `activeId` is null on pages that are not part of any section. */
+export function OrbitNav({ activeId = "systems" }: { activeId?: SectionId | null }) {
+  const activeIndex = DECK_LINKS.findIndex((link) => link.id === activeId);
   const trackStyle = {
     "--deck-count": DECK_LINKS.length,
     "--deck-active": activeIndex < 0 ? 0 : activeIndex,
@@ -49,7 +50,7 @@ export function OrbitNav() {
 
   return (
     <header className={navStyles.root} data-portfolio-navigation>
-      <div className={navStyles.deck} data-control-deck data-active-section={ACTIVE_ID}>
+      <div className={navStyles.deck} data-control-deck data-active-section={activeId ?? undefined}>
         <Link className={navStyles.brand} href={HOME} aria-label={IDENTITY.ariaLabel}>
           <span className={navStyles.brandDot} aria-hidden="true" />
           <span className={navStyles.brandIdentity}>
@@ -64,9 +65,9 @@ export function OrbitNav() {
         </Link>
 
         <nav className={navStyles.deckNav} aria-label="Primary">
-          <div className={navStyles.deckNavTrack} style={trackStyle} data-has-active>
+          <div className={navStyles.deckNavTrack} style={trackStyle} data-has-active={activeIndex >= 0 || undefined}>
             {DECK_LINKS.map((link) => {
-              const active = link.id === ACTIVE_ID;
+              const active = link.id === activeId;
               return (
                 <Link
                   key={link.id}
@@ -96,7 +97,7 @@ export function OrbitNav() {
       <nav className={navStyles.dock} aria-label="Primary" data-mobile-dock>
         <ul className={navStyles.dockList}>
           {DOCK_LINKS.map((section) => {
-            const active = section.id === ACTIVE_ID;
+            const active = section.id === activeId;
             return (
               <li key={section.id} className={navStyles.dockItem}>
                 <Link

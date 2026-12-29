@@ -1,8 +1,10 @@
+import Link from "next/link";
 import { Fragment } from "react";
 
 import { HeroPromoVideo } from "@/components/portfolio/hero/hero-promo-video";
 import { LivingToolchain } from "@/components/portfolio/hero/living-toolchain";
 import { RecruiterBriefSection } from "@/components/portfolio/recruiter/recruiter-brief-section";
+import { YEAR_2026_PATH } from "@/lib/metadata/year-2026";
 import { ADAPTIVE_HERO_CONTENT } from "@/lib/portfolio/adaptive-hero";
 import { RECRUITER_PROFILE } from "@/lib/portfolio/recruiter-profile";
 import styles from "@/styles/portfolio/adaptive-engineer-hero.module.scss";
@@ -21,6 +23,12 @@ export function AdaptiveEngineerHero() {
           <div className={styles.narrative} data-hero-narrative>
             <p className={styles.eyebrow}>
               <strong>{ADAPTIVE_HERO_CONTENT.identity}</strong>
+              <Link className={styles.yearLink} href={YEAR_2026_PATH}>
+                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                  <path d="M1 15V8h4v7M6 15V2h4v13M11 15V6h4v9" />
+                </svg>
+                My 2026 in 3D
+              </Link>
             </p>
             <h1 id="adaptive-hero-name" className={styles.name}>
               {ADAPTIVE_HERO_CONTENT.name}

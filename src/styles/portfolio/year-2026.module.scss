@@ -1,0 +1,1295 @@
+// Too narrow for eight names: the line stays, and arrows with one name take over.
+@mixin compact-route {
+  .route {
+    flex-wrap: wrap;
+    gap: 0.6rem 0.5rem;
+
+    ol {
+      flex: 1 0 calc(100% - 1rem);
+      margin-inline: 0.5rem;
+    }
+
+    .wideOnly {
+      display: none;
+    }
+
+    // Only the icon fits here.
+    .motion {
+      order: 3;
+      margin-left: 0;
+      padding: 0;
+
+      span {
+        display: none;
+      }
+
+      svg {
+        display: block;
+      }
+    }
+
+    a {
+      min-width: 0;
+      width: 100%;
+      height: 1.5rem;
+      padding: 0;
+      // The arrows below do the work: these points are too close together to tap.
+      pointer-events: none;
+
+      // So they look like marks on a ruler, not like buttons.
+      &::before,
+      &[aria-current]::before {
+        top: 0.4375rem;
+        width: 2px;
+        height: 0.625rem;
+        border: 0;
+        border-radius: 1px;
+        background: #8ba0b6;
+      }
+
+      &[data-passed="true"]::before {
+        background: #2de2cd;
+      }
+
+      &[aria-current]::before {
+        top: 0.25rem;
+        height: 1rem;
+        background: #ffffff;
+        transform: translateX(-50%);
+      }
+
+      span {
+        position: absolute;
+        overflow: hidden;
+        width: 1px;
+        height: 1px;
+        clip-path: inset(50%);
+      }
+    }
+  }
+
+  .play {
+    order: 1;
+  }
+
+  .steps {
+    display: flex;
+    flex: 1;
+    order: 2;
+    min-width: 0;
+    align-items: center;
+    gap: 0.5rem;
+
+    span {
+      flex: 1;
+      color: #f3f7fb;
+      font-size: min(0.9375rem, 4.3vw);
+      font-weight: 600;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    button {
+      padding: 0;
+
+      // Nothing comes after the last stop, and the row needs the room.
+      &:last-child:disabled {
+        display: none;
+      }
+    }
+  }
+}
+
+.page {
+  position: relative;
+  background: #02050b;
+  color: #f3f7fb;
+}
+
+.skipLink {
+  position: fixed;
+  z-index: 100;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: #2de2cd;
+  color: #03110f;
+  font-weight: 600;
+  transform: translateY(-200%);
+
+  &:focus-visible {
+    transform: none;
+  }
+}
+
+.tour {
+  position: relative;
+  // The shade behind the words is as wide as the window, scrollbar included.
+  overflow-x: clip;
+}
+
+.canvas,
+.shade {
+  position: sticky;
+  top: 0;
+  display: block;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+}
+
+.canvas {
+  background: radial-gradient(120% 70% at 50% 100%, #0a2530, #02050b 70%);
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+
+.tour[data-status="ready"] .canvas {
+  opacity: 1;
+}
+
+// Two shades: one behind the words, one behind the controls.
+.tour {
+  --behind-words: radial-gradient(70% 85% at 0% 100%, rgb(2 5 11 / 92%) 26%, rgb(2 5 11 / 0%) 80%);
+  --behind-controls: linear-gradient(to top, rgb(2 5 11 / 94%), rgb(2 5 11 / 82%) 4.5rem, rgb(2 5 11 / 0%) 10rem);
+}
+
+.shade {
+  margin-top: -100vh;
+  margin-top: -100lvh;
+  background: var(--behind-words), var(--behind-controls);
+  pointer-events: none;
+}
+
+.stop {
+  position: relative;
+  min-height: 220vh;
+  pointer-events: none;
+
+  &[data-stop="arrival"] {
+    margin-top: -100vh;
+    margin-top: -100lvh;
+    min-height: 200vh;
+  }
+
+  &[data-stop="apps"],
+  &[data-stop="github"],
+  &[data-stop="machines"] {
+    min-height: 380vh;
+  }
+
+  &[data-stop="tables"] {
+    min-height: 300vh;
+  }
+
+  &[data-stop="street"] {
+    min-height: 360vh;
+  }
+
+  &[data-stop="dawn"] {
+    min-height: 230vh;
+  }
+}
+
+.words {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  height: 100vh;
+  height: 100svh;
+  max-width: 44rem;
+  padding: 7rem clamp(1.25rem, 4vw, 4.5rem) clamp(7rem, 16vh, 9rem);
+  text-shadow: 0 1px 18px rgb(2 5 11 / 70%);
+
+  h1,
+  h2 {
+    margin: 0;
+    font-size: clamp(2rem, min(5.2vw, 10.5vh), 5rem);
+    font-weight: 650;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  p {
+    max-width: 30rem;
+    margin: 1rem 0 0;
+    color: #d5e0ec;
+    font-size: clamp(1.1rem, 1.4vw, 1.35rem);
+    line-height: 1.45;
+    text-wrap: balance;
+  }
+
+  a,
+  button {
+    pointer-events: auto;
+  }
+
+  // Whoever tabs to a link can always read it.
+  &:focus-within {
+    animation: none !important;
+  }
+}
+
+// Words fade in with the scroll where the browser can do it. They wait until they
+// stand still, or they would come up through the controls.
+@supports (animation-timeline: view()) {
+  // The shade comes and goes with the words, so between them the city is clear.
+  .tour[data-still="false"] {
+    .shade {
+      background: var(--behind-controls);
+    }
+
+    .words {
+      isolation: isolate;
+
+      &::before {
+        position: absolute;
+        z-index: -1;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        // Reaches past the foot of the screen, for the moment the words begin to leave.
+        height: 120%;
+        background: var(--behind-words) 0 0 / 100% 83.4% no-repeat, linear-gradient(rgb(2 5 11 / 92%), rgb(2 5 11 / 92%)) 0 100% / 100% 16.7% no-repeat;
+        content: "";
+        pointer-events: none;
+      }
+    }
+  }
+
+  .tour[data-still="false"] .stop .words {
+    animation:
+      words-in linear backwards,
+      words-out linear forwards;
+    animation-timeline: --stop, --stop;
+    animation-range:
+      contain 0% contain 20vh,
+      exit 0% exit 14%;
+  }
+
+  .tour[data-still="false"] .stop[data-stop="arrival"] .words {
+    animation: words-out linear forwards;
+    animation-timeline: --stop;
+    animation-range: exit 0% exit 14%;
+  }
+
+  .tour[data-still="false"] .stop[data-stop="dawn"] .words {
+    animation: words-in linear backwards;
+    animation-timeline: --stop;
+    animation-range: contain 0% contain 20vh;
+  }
+
+  // Beside the road the last shops would pass right behind the words, so they go first.
+  @media (orientation: landscape) {
+    .tour[data-still="false"] .stop[data-stop="street"] .words {
+      animation-range:
+        contain 0% contain 20vh,
+        contain 150vh contain 178vh;
+    }
+  }
+
+  .tour[data-still="false"] .stop {
+    view-timeline: --stop block;
+  }
+
+  @keyframes words-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes words-out {
+    99% {
+      visibility: visible;
+    }
+
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: #f3f7fb;
+    font-size: 1.1rem;
+    text-decoration: underline;
+    text-decoration-color: #2de2cd;
+    text-underline-offset: 0.35em;
+
+    &:hover {
+      color: #8df3e7;
+    }
+
+    // The app or machine the camera is passing right now.
+    &[data-near="true"] {
+      color: #5ff2e0;
+      font-weight: 600;
+    }
+  }
+}
+
+.try {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: 3rem;
+  margin-top: 1.25rem;
+  padding-inline: 1.4rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: #2de2cd;
+  color: #03110f;
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: 650;
+  text-shadow: none;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    transform 160ms ease;
+
+  &:hover {
+    background: #6cf0e1;
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+// Without the city there is nothing to try. With motion off the doors already stand open.
+.tour:not([data-status="ready"]) .try,
+.tour[data-still="true"] .try {
+  display: none;
+}
+
+@mixin words-only {
+  .stop,
+  .stop[data-stop] {
+    min-height: 0;
+  }
+
+  .words {
+    position: relative;
+    height: auto;
+    padding-block: 5rem 1rem;
+  }
+}
+
+.tour[data-status="failed"] {
+  @include words-only;
+
+  display: flex;
+  flex-direction: column;
+
+  .canvas,
+  .shade {
+    display: none;
+  }
+
+  .stop[data-stop] {
+    margin-top: 0;
+  }
+
+  .stop .words {
+    animation: none;
+
+    &::before {
+      content: none;
+    }
+  }
+
+  // What happened comes first, in the flow, so it never lies over a button.
+  .dock {
+    position: static;
+    order: -1;
+    height: auto;
+    padding: 7rem clamp(1.25rem, 4vw, 4.5rem) 0;
+  }
+
+  .status {
+    position: static;
+    max-width: none;
+    padding: 0;
+    text-align: left;
+  }
+}
+
+@media (scripting: none) {
+  .tour {
+    @include words-only;
+  }
+
+  .status {
+    display: none;
+  }
+}
+
+.actions {
+  // Sizes and states the shared button reads. No global stylesheet sets them yet.
+  --control-height: 3rem;
+  --space-2: 0.5rem;
+  --radius-control: 0.5rem;
+  --type-ui: 1rem;
+  --motion-state: 160ms;
+  --color-on-accent: #03110f;
+  --color-accent-hover: #6cf0e1;
+  --color-accent-press: #22c4b0;
+  --color-border-control: #5b6f85;
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  text-shadow: none;
+
+  a {
+    font-weight: 600;
+  }
+}
+
+.live {
+  font-variant-numeric: tabular-nums;
+
+  [data-live] {
+    color: #5ff2e0;
+    font-size: 1.9em;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+}
+
+// ---- The route: stops, tour and motion -------------------------------------------
+
+.dock {
+  position: sticky;
+  z-index: 3;
+  bottom: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.status {
+  position: absolute;
+  right: clamp(1.25rem, 3vw, 3rem);
+  bottom: clamp(1.25rem, 3vh, 2rem);
+  max-width: 22rem;
+  margin: 0;
+  color: #d5e0ec;
+  font-size: 1.125rem;
+  text-align: right;
+
+  // A line that fills while the city goes up.
+  &[data-loading="true"]::after {
+    display: block;
+    width: 12rem;
+    height: 3px;
+    margin: 0.6rem 0 0 auto;
+    background: linear-gradient(#2de2cd, #2de2cd) 0 0 / calc(var(--built, 0) * 100%) 100% no-repeat rgb(195 208 222 / 30%);
+    content: "";
+  }
+
+  a {
+    color: #5ff2e0;
+    pointer-events: auto;
+  }
+}
+
+.route {
+  position: absolute;
+  right: 0;
+  bottom: clamp(1rem, 2.6vh, 1.75rem);
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: clamp(1.25rem, 2.5vw, 2.5rem);
+  padding-inline: clamp(1.25rem, 4vw, 4.5rem);
+
+  button {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-width: 2.75rem;
+    height: 2.75rem;
+    padding-inline: 1.1rem;
+    border: 1px solid rgb(139 171 204 / 50%);
+    border-radius: 0.5rem;
+    background: rgb(3 8 16 / 82%);
+    color: #f3f7fb;
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: border-color 160ms ease;
+
+    &:hover:not(:disabled) {
+      border-color: #2de2cd;
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+  }
+
+  .play {
+    border-color: transparent;
+    background: #f3f7fb;
+    color: #03110f;
+    font-weight: 600;
+
+    &:hover {
+      background: #ffffff;
+    }
+
+    // At the end the letter matters more than another round.
+    &[data-quiet="true"] {
+      border-color: rgb(139 171 204 / 50%);
+      background: rgb(3 8 16 / 82%);
+      color: #f3f7fb;
+    }
+  }
+
+  // The line of the tour. It fills as the camera moves, between the stops too.
+  ol {
+    --along: 0;
+
+    position: relative;
+    display: flex;
+    flex: 1;
+    justify-content: space-between;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &::before,
+    &::after {
+      position: absolute;
+      top: 0.6875rem;
+      right: 0;
+      left: 0;
+      height: 2px;
+      background: rgb(195 208 222 / 38%);
+      content: "";
+    }
+
+    &::after {
+      background: #2de2cd;
+      box-shadow: 0 1px 8px rgb(45 226 205 / 55%);
+      transform: scaleX(var(--along));
+      transform-origin: left;
+    }
+  }
+
+  // The last name hangs over the end of the line.
+  .motion {
+    margin-left: 1rem;
+
+    svg {
+      display: none;
+
+    }
+  }
+
+  // Each stop is a point on the line, with its name centred below.
+  li {
+    display: flex;
+    justify-content: center;
+    width: 0;
+  }
+
+  a {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex: none;
+    align-items: flex-end;
+    justify-content: center;
+    min-width: 2.75rem;
+    height: 2.75rem;
+    padding-inline: 0.5rem;
+    color: #d5e0ec;
+    font-size: 0.9375rem;
+    line-height: 1.2;
+    text-decoration: none;
+    text-shadow: 0 1px 6px rgb(2 5 11 / 95%);
+    white-space: nowrap;
+    pointer-events: auto;
+
+    &::before {
+      position: absolute;
+      top: 0.3125rem;
+      left: 50%;
+      width: 0.875rem;
+      height: 0.875rem;
+      border: 2px solid #c3d0de;
+      border-radius: 50%;
+      background: #050b15;
+      transform: translateX(-50%);
+      content: "";
+      transition:
+        background-color 160ms ease,
+        border-color 160ms ease,
+        transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    &[data-passed="true"]::before,
+    &:hover::before {
+      border-color: #2de2cd;
+    }
+
+    &:hover {
+      color: #ffffff;
+    }
+
+    &[aria-current] {
+      color: #ffffff;
+      font-weight: 600;
+
+      &::before {
+        border-color: #2de2cd;
+        background: #2de2cd;
+        transform: translateX(-50%) scale(1.25);
+      }
+    }
+  }
+}
+
+.steps {
+  display: none;
+}
+
+.tip {
+  position: fixed;
+  z-index: 5;
+  top: 0;
+  left: 0;
+  padding: 0.45rem 0.75rem;
+  border-radius: 0.4rem;
+  background: #f3f7fb;
+  color: #03110f;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+
+  &[data-shown="true"] {
+    opacity: 1;
+  }
+}
+
+.page :focus-visible {
+  outline: 2px solid #2de2cd;
+  outline-offset: 3px;
+}
+
+.list {
+  position: relative;
+  z-index: 4;
+  padding: clamp(4rem, 9vw, 8rem) clamp(1.25rem, 4vw, 4.5rem);
+  background: #02050b;
+  scroll-margin-top: 0;
+
+  &:focus {
+    outline: none;
+  }
+
+  h2 {
+    text-wrap: balance;
+    margin: 0 0 2.5rem;
+    font-size: clamp(2rem, 3.6vw, 3.25rem);
+    font-weight: 650;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  dl {
+    margin: 0;
+    columns: 34rem 2;
+    column-gap: clamp(2rem, 5vw, 5rem);
+  }
+
+  dl > div {
+    display: grid;
+    grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+    align-items: baseline;
+    break-inside: avoid;
+    gap: 0.35rem 2rem;
+    padding-block: 1.1rem;
+    border-top: 1px solid rgb(139 171 204 / 20%);
+  }
+
+  dt {
+    color: #a9bacd;
+  }
+
+  // A comma stays with its word.
+  .item {
+    white-space: nowrap;
+  }
+
+  dd {
+    margin: 0;
+    font-size: 1.125rem;
+    line-height: 1.5;
+    text-wrap: balance;
+
+    a {
+      color: #f3f7fb;
+      text-decoration: underline;
+      text-decoration-color: #2de2cd;
+      text-underline-offset: 0.3em;
+
+      &:hover {
+        color: #8df3e7;
+      }
+    }
+  }
+}
+
+// ---- The ending: sunrise over the city, with one building still going up ----------
+
+.ending {
+  --foot: 4.75rem;
+
+  position: relative;
+  z-index: 4;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: max(100vh, 40rem);
+  min-height: max(100svh, 40rem);
+  background: #02050b;
+}
+
+.offer {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  padding: clamp(4rem, 8vw, 8rem) clamp(1.25rem, 4vw, 4.5rem) 0;
+
+  h2 {
+    max-width: 14em;
+    margin: 0;
+    font-size: clamp(2rem, 4.6vw, 4.5rem);
+    font-weight: 650;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+}
+
+.dawn {
+  position: absolute;
+  inset: 0 0 var(--foot);
+
+  img {
+    position: absolute;
+    display: block;
+    width: 100%;
+    height: 100%;
+    // The new building stays in view, whatever the screen cuts off.
+    object-fit: cover;
+    object-position: 80% 100%;
+  }
+
+  // The last of the night, for the words to stand in.
+  &::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, #02050b, rgb(2 5 11 / 46%) 18%, rgb(2 5 11 / 0%) 44%), radial-gradient(64rem 34rem at 0% 12%, rgb(2 5 11 / 62%) 20%, rgb(2 5 11 / 0%)), linear-gradient(to top, #0b0a16, rgb(11 10 22 / 0%) 9%);
+    content: "";
+  }
+}
+
+// It goes up for whoever is about to write.
+.built {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(100% 0 0);
+  transition: clip-path 1400ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ending:has(a[href^="mailto"]:is(:hover, :focus-visible)) .built {
+  clip-path: inset(0);
+}
+
+// Nothing hovers on a touch screen, so there it goes up with the scroll.
+@media (hover: none) {
+  @supports (animation-timeline: view()) {
+    .ending {
+      view-timeline: --ending block;
+    }
+
+    .built {
+      animation: goes-up linear both;
+      animation-timeline: --ending;
+      animation-range: entry 55% entry 100%;
+    }
+  }
+}
+
+:global(html[data-effective-motion="reduced"]) .built {
+  animation: none;
+  transition: none;
+}
+
+@keyframes goes-up {
+  from {
+    clip-path: inset(100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+.foot {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1.5rem;
+  min-height: var(--foot);
+  padding: 0.75rem clamp(1.25rem, 4vw, 4.5rem);
+  background: #0b0a16;
+
+  a,
+  button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #c3d0de;
+    font: inherit;
+    font-size: 1rem;
+    text-decoration: underline;
+    text-decoration-color: rgb(195 208 222 / 40%);
+    text-underline-offset: 0.35em;
+    cursor: pointer;
+
+    &:hover {
+      color: #ffffff;
+      text-decoration-color: #2de2cd;
+    }
+  }
+}
+
+@media (orientation: portrait), (max-width: 999.98px) {
+  // On a line of its own from the start, or the text would jump while it counts.
+  .wraps {
+    display: block;
+  }
+
+  .tour {
+    --behind-words: linear-gradient(to top, rgb(2 5 11 / 92%) 12%, rgb(2 5 11 / 60%) 30%, rgb(2 5 11 / 0%) 50%);
+    --behind-controls: linear-gradient(to top, rgb(2 5 11 / 92%) 5rem, rgb(2 5 11 / 0%) 15rem);
+  }
+
+  .words {
+    max-width: 40rem;
+    // Leaves room for the site's bottom bar and the two controls above it.
+    padding-bottom: 12.25rem;
+  }
+
+  .status,
+  .route {
+    bottom: 6.25rem;
+  }
+
+  .status {
+    right: 0;
+    left: 0;
+    max-width: none;
+    padding-inline: clamp(1.25rem, 4vw, 4.5rem);
+    text-align: left;
+
+    &[data-loading="true"]::after {
+      margin-left: 0;
+    }
+  }
+
+  @include compact-route;
+
+  .try {
+    height: 2.75rem;
+    margin-top: 0.9rem;
+  }
+
+  .ending {
+    min-height: max(100vh, 47rem);
+    min-height: max(100svh, 47rem);
+  }
+
+  // Clear of the logo in the corner.
+  .offer {
+    padding-top: 7rem;
+  }
+
+  .list {
+    padding-top: 7rem;
+
+    dl > div {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    // Tall enough for a thumb.
+    dd a {
+      display: inline-block;
+      min-height: 2.75rem;
+      line-height: 2.75rem;
+    }
+  }
+}
+
+// Nine names would touch each other here, or be too small to read.
+@media (min-width: 1000px) and (max-width: 1199.98px) and (orientation: landscape) {
+  @include compact-route;
+
+  .words {
+    padding-bottom: 9rem;
+  }
+}
+
+// A phone on its side.
+@media (max-height: 36rem) and (orientation: landscape) {
+  @include compact-route;
+
+  // One row of controls is all the height there is.
+  .route ol {
+    display: none;
+  }
+
+  // All on the left, so nothing stands in front of the city.
+  .route {
+    gap: 0.5rem;
+  }
+
+  .steps {
+    flex: none;
+    width: 13rem;
+    margin-left: 0.5rem;
+  }
+
+  .more {
+    display: none;
+  }
+
+  .links {
+    column-gap: 1rem;
+    margin-top: 0.25rem;
+
+    a {
+      font-size: 0.9375rem;
+    }
+  }
+
+  // The words stand beside the city here, not below it.
+  .tour {
+    --behind-words: linear-gradient(to right, rgb(2 5 11 / 92%) 18%, rgb(2 5 11 / 74%) 36%, rgb(2 5 11 / 0%) 58%);
+    --behind-controls: linear-gradient(to top, rgb(2 5 11 / 80%), rgb(2 5 11 / 0%) 6rem);
+  }
+
+  .words {
+    max-width: 28rem;
+    padding-block: 4.5rem 4.75rem;
+
+    h1,
+    h2 {
+      font-size: 1.625rem;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    p {
+      max-width: 19rem;
+      margin-top: 0.4rem;
+      font-size: 1rem;
+      line-height: 1.35;
+    }
+  }
+
+  .try {
+    margin-top: 0.6rem;
+  }
+
+  .actions {
+    margin-top: 0.75rem;
+  }
+}
+
+@media (orientation: portrait) {
+  .tour {
+    --behind-words: linear-gradient(to top, rgb(2 5 11 / 94%) 24%, rgb(2 5 11 / 78%) 38%, rgb(2 5 11 / 0%) 53%);
+  }
+}
+
+@media (orientation: portrait) and (max-height: 44rem) {
+  // The number below says the rest.
+  .more {
+    display: none;
+  }
+
+  // The screen on the tower counts the same answers.
+  .stop[data-stop="agents"] .live,
+  // The button says it, and the machine needs the room.
+  .stop[data-stop="machines"] .words p {
+    display: none;
+  }
+
+  .tour {
+    --behind-words: linear-gradient(to top, rgb(2 5 11 / 95%) 38%, rgb(2 5 11 / 82%) 50%, rgb(2 5 11 / 0%) 66%);
+  }
+
+  .words {
+    padding-bottom: 12rem;
+
+    h1,
+    h2 {
+      font-size: 1.75rem;
+    }
+
+    p {
+      margin-top: 0.6rem;
+      font-size: 1rem;
+      line-height: 1.4;
+    }
+  }
+
+  .links {
+    column-gap: 1.1rem;
+    margin-top: 0.35rem;
+
+    a {
+      font-size: 1rem;
+    }
+  }
+}
+
+// A tablet has the height to keep the city clear down to the words.
+@media (orientation: portrait) and (min-width: 48rem) {
+  .tour {
+    --behind-words: linear-gradient(to top, rgb(2 5 11 / 94%) 16%, rgb(2 5 11 / 74%) 27%, rgb(2 5 11 / 0%) 39%);
+  }
+}
+
+// From here up the site has no bottom bar, so nothing has to make room for it.
+@media (min-width: 48rem) and (max-width: 999.98px), (min-width: 48rem) and (orientation: portrait) {
+  .words {
+    padding-bottom: 8.5rem;
+  }
+
+  .status,
+  .route {
+    bottom: 2rem;
+  }
+}
+
+// The opening line runs under the four towers instead of over them.
+@media (orientation: landscape) and (min-width: 64rem) and (min-height: 36.01rem) {
+  .stop[data-stop="arrival"] .words {
+    max-width: none;
+
+    h1 {
+      white-space: nowrap;
+    }
+
+    p {
+      max-width: none;
+    }
+  }
+}
+
+// The narrowest phones: every control still on one line.
+@media (max-width: 22.5rem) {
+  .route .play {
+    padding-inline: 0.75rem;
+
+    svg {
+      display: none;
+    }
+  }
+
+  .steps {
+    gap: 0.15rem;
+  }
+
+  .list .item {
+    white-space: normal;
+  }
+
+  .actions {
+    gap: 0.5rem;
+
+    a {
+      padding-inline: 0.8rem;
+      font-size: 0.9375rem;
+    }
+  }
+}
+
+// Between the two layouts: a short wide phone where the site still has its bottom bar.
+// The controls move up beside the logo, and the words get the height.
+@media (max-width: 47.99rem) and (max-height: 36rem) and (orientation: landscape) {
+  .status {
+    bottom: 5.5rem;
+  }
+
+  .route {
+    top: calc(0.75rem - 100vh);
+    top: calc(0.75rem - 100svh);
+    bottom: auto;
+    justify-content: flex-end;
+  }
+
+  .steps {
+    width: 11.5rem;
+    margin-left: 0;
+  }
+
+  .tour {
+    --behind-controls: linear-gradient(to top, rgb(2 5 11 / 80%), rgb(2 5 11 / 0%) 6rem), linear-gradient(rgb(2 5 11 / 70%), rgb(2 5 11 / 0%) 5rem);
+  }
+
+  .words {
+    max-width: 22rem;
+    padding-block: 4rem 5.25rem;
+
+    h1,
+    h2 {
+      font-size: 1.5rem;
+    }
+  }
+
+  // The button says it, and there is no height to say it twice.
+  .stop[data-stop="machines"] .words p {
+    display: none;
+  }
+}
+
+// As tall as the picture, so the crane over the new building is never cut off.
+@media (orientation: landscape) {
+  .ending {
+    min-height: max(100svh, 40rem, 54vw + var(--foot));
+  }
+}
+
+@media print {
+  .page {
+    background: #ffffff;
+    color: #111111;
+  }
+
+  .canvas,
+  .shade,
+  .dock,
+  .tip,
+  .try,
+  .dawn,
+  .foot {
+    display: none;
+  }
+
+  .stop,
+  .stop[data-stop],
+  .ending {
+    min-height: 0;
+    margin: 0;
+  }
+
+  .words {
+    position: static;
+    height: auto;
+    padding-block: 1rem;
+    text-shadow: none;
+  }
+
+  .words p,
+  .words a,
+  .list,
+  .ending,
+  .offer a,
+  .list dt,
+  .list dd a {
+    background: none;
+    color: #111111;
+  }
+}
+
+// Four names in two columns, so the last one never stands alone.
+@media (orientation: portrait) and (max-width: 47.99rem) {
+  .stop[data-stop="apps"] .links {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: start;
+  }
+}
+
+// Here the two agents come one after the other, and the words stay for both.
+@media (orientation: portrait) {
+  .stop[data-stop="agents"] {
+    min-height: 320vh;
+  }
+}
+
+// Every heading on one line, so the city keeps the upper half of a phone.
+@media (orientation: portrait) and (max-width: 47.99rem) {
+  .words {
+    h1,
+    h2 {
+      font-size: min(2.1rem, 8.1vw);
+    }
+
+    p {
+      margin-top: 0.6rem;
+      font-size: 1.0625rem;
+      line-height: 1.4;
+    }
+  }
+
+  .links {
+    column-gap: 1.1rem;
+    margin-top: 0.25rem;
+
+    a {
+      font-size: 1rem;
+    }
+  }
+}
+
+// The site's bottom bar lies over the end of the page.
+@media (max-width: 47.99rem) {
+  .ending {
+    --foot: 10rem;
+  }
+
+  .foot {
+    padding-bottom: 6.75rem;
+  }
+}
